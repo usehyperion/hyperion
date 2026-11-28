@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { User } from "#lib/models/user.svelte.js";
+	import type { User } from "@usehyperion/types";
 
 	interface Props {
 		user?: User;

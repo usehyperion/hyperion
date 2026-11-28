@@ -57,43 +57,35 @@ export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 	}
 
 	/**
-	 * Loads the emotes from the enabled providers that haven't been loaded yet
-	 * and removes the emotes from disabled and unregistered ones. A provider
-	 * that fails to load is skipped and retried on the next call.
+	 * The provider's emote with the given name, if it has one.
 	 */
-	public async fetch(force = false) {
-		if (force) this.clear();
+	public getFrom(provider: string, name: string) {
+		const emote = this.get(name);
+		return emote?.provider === provider ? emote : undefined;
+	}
 
-		for (const name of this.#requests.keys()) {
-			if (!emoteProviders.has(name)) {
-				this.clear(name);
-				this.#requests.delete(name);
-			}
+	/**
+	 * Adds or replaces an emote from the provider, e.g. after a live update.
+	 */
+	public setFrom(provider: string, emote: EmoteData) {
+		this.set(emote.displayName, { ...emote, provider });
+	}
+
+	/**
+	 * Removes the provider's emote with the given name, leaving other
+	 * providers' emotes with that name alone.
+	 */
+	public deleteFrom(provider: string, name: string) {
+		if (this.getFrom(provider, name)) {
+			this.delete(name);
 		}
-
-		await Promise.all(
-			emoteProviders.values().map(async (provider) => {
-				if (!provider.enabled() || !this.source(provider)) {
-					this.clear(provider.name);
-					return;
-				}
-
-				if (this.#loaded.has(provider.name)) return;
-
-				try {
-					await this.load(provider.name, force);
-				} catch (error) {
-					log.warn(`Failed to load ${provider.name} emotes`, error);
-				}
-			}),
-		);
 	}
 
 	/**
 	 * Replaces the emotes from the specified provider, reusing cached ones
 	 * unless `force` is set.
 	 */
-	protected async load(name: string, force = false) {
+	public async load(name: string, force = false) {
 		const provider = emoteProviders.get(name);
 		const source = provider && this.source(provider);
 
@@ -135,6 +127,38 @@ export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 		if (update(emotes)) {
 			this.#loaded.add(name);
 		}
+	}
+
+	/**
+	 * Loads the emotes from the enabled providers that haven't been loaded yet
+	 * and removes the emotes from disabled and unregistered ones.
+	 */
+	public async fetch(force = false) {
+		if (force) this.clear();
+
+		for (const name of this.#requests.keys()) {
+			if (!emoteProviders.has(name)) {
+				this.clear(name);
+				this.#requests.delete(name);
+			}
+		}
+
+		await Promise.all(
+			emoteProviders.values().map(async (provider) => {
+				if (!provider.enabled() || !this.source(provider)) {
+					this.clear(provider.name);
+					return;
+				}
+
+				if (this.#loaded.has(provider.name)) return;
+
+				try {
+					await this.load(provider.name, force);
+				} catch (error) {
+					log.warn(`Failed to load ${provider.name} emotes`, error);
+				}
+			}),
+		);
 	}
 
 	#abort(provider: string) {

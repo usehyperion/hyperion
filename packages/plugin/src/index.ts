@@ -1,15 +1,7 @@
-/**
- * The Hyperion plugin API.
- *
- * Every export in this module is public, so keep the surface small. Describe
- * data with plain interfaces, not with the app's own classes. The app
- * implements these types, and this module never imports from the app.
- *
- * The only runtime code here is {@linkcode definePlugin}, which returns its
- * argument unchanged. A plugin reaches the app through the
- * {@linkcode PluginContext} that it gets in {@linkcode PluginDefinition.setup}.
- */
-import type { Component } from "svelte";
+import type { Channel, Emote, User } from "@usehyperion/types";
+import type { Component, ComponentProps, Snippet } from "svelte";
+
+export type { Channel, Emote, User } from "@usehyperion/types";
 
 export interface PluginManifest {
 	/**
@@ -54,83 +46,28 @@ export interface BuiltManifest extends PluginManifest {
 	readonly entry: string;
 }
 
-export interface Emote {
-	/**
-	 * The {@linkcode EmoteProviderOptions.name} of the provider that supplied
-	 * the emote.
-	 */
-	readonly provider: string;
-
-	/**
-	 * The emote's id at its provider.
-	 */
-	readonly id: string;
-
-	/**
-	 * The name the provider gives the emote.
-	 */
-	readonly name: string;
-
-	/**
-	 * A different name the emote has in one channel, if the channel renamed it.
-	 */
-	alias?: string;
-
-	/**
-	 * The name that users see and type. Set it to the alias if there is one,
-	 * and to the name if there is not.
-	 */
-	displayName: string;
-
-	/**
-	 * The width of the source image in pixels.
-	 */
-	readonly width: number;
-
-	/**
-	 * The height of the source image in pixels.
-	 */
-	readonly height: number;
-
-	/**
-	 * The width in pixels that the emote takes up in a chat message. It can be
-	 * different from the image width.
-	 */
-	readonly displayWidth: number;
-
-	/**
-	 * The height in pixels that the emote takes up in a chat message.
-	 */
-	readonly displayHeight: number;
-
-	/**
-	 * The image candidates for the `srcset` attribute. Each entry has the
-	 * format `<url> <density>x`, for example `https://cdn.example/1x 1x`.
-	 */
-	readonly srcset: string[];
-
-	/**
-	 * When true, the emote has no width of its own and the app draws it on top
-	 * of the emote before it.
-	 */
-	readonly zeroWidth?: boolean;
-}
-
 export type EmoteData = Omit<Emote, "provider">;
 
 /**
- * The channel fields that the app guarantees to plugins.
+ * Emotes that the current user can use in every channel, such as a
+ * subscription to the provider. Shown as one group in the emote picker.
  */
-export interface PluginChannel {
+export interface EmoteSetData {
 	/**
-	 * The Twitch user id of the channel owner.
+	 * Unique among the sets of every provider.
 	 */
 	readonly id: string;
+	readonly name: string;
+	readonly emotes: EmoteData[];
+}
 
+export interface ChannelEventOptions {
 	/**
-	 * The lowercase Twitch login name of the channel owner.
+	 * Set as the event's `data-type` attribute so themes can style it. The
+	 * plugin id is set as `data-plugin`, so types only need to be unique
+	 * within the plugin.
 	 */
-	readonly login: string;
+	readonly type?: string;
 }
 
 export interface LoadContext {
@@ -140,6 +77,23 @@ export interface LoadContext {
 	 * load. Pass it to {@linkcode PluginHttp.json} so the request stops too.
 	 */
 	readonly signal: AbortSignal;
+}
+
+export interface EmoteLoadContext extends LoadContext {
+	/**
+	 * Whether the user asked for a reload, so cached emotes shouldn't be used.
+	 * Only relevant when the provider caches emotes itself, see
+	 * {@linkcode EmoteProviderOptions.fresh}.
+	 */
+	readonly force: boolean;
+
+	/**
+	 * Replaces the emotes that the load resolved with, for example after a
+	 * provider that caches emotes itself finds that they changed. Returns
+	 * whether the emotes were applied, which they aren't once
+	 * {@linkcode signal} has aborted.
+	 */
+	update(emotes: EmoteData[]): boolean;
 }
 
 /**
@@ -175,7 +129,7 @@ export interface EmoteProviderOptions {
 	/**
 	 * Loads the emotes that users can use in every channel.
 	 */
-	readonly global?: (ctx: LoadContext) => Promise<EmoteData[]>;
+	readonly global?: (ctx: EmoteLoadContext) => Promise<EmoteData[]>;
 
 	/**
 	 * Loads the emotes of one channel. Resolve to an empty array when the
@@ -183,13 +137,77 @@ export interface EmoteProviderOptions {
 	 * with 404 for such a channel, pass {@linkcode RequestOptions.notFound} to
 	 * {@linkcode PluginHttp.json}.
 	 */
-	readonly channel?: (channel: PluginChannel, ctx: LoadContext) => Promise<EmoteData[]>;
+	readonly channel?: (channel: Channel, ctx: EmoteLoadContext) => Promise<EmoteData[]>;
+
+	/**
+	 * Finds an emote that only the given user can use, in any channel, by the
+	 * name it's typed as. The app calls it for every word of the user's
+	 * messages and prefers its result over other emotes, so it must be
+	 * synchronous and cheap.
+	 */
+	readonly personal?: (userId: string, name: string) => EmoteData | undefined;
+
+	/**
+	 * Loads the sets of emotes that the current user can use in every
+	 * channel, for the emote picker and autocompletion.
+	 */
+	readonly userSets?: (user: User, ctx: LoadContext) => Promise<EmoteSetData[]>;
 
 	/**
 	 * How many seconds the app uses cached emotes before it fetches them again.
-	 * The default is 5 minutes.
+	 * The default is 5 minutes. Pass `false` to cache emotes yourself with
+	 * {@linkcode PluginContext.cache}, for example to check whether they
+	 * changed rather than refetching them after a fixed time.
 	 */
-	readonly fresh?: number;
+	readonly fresh?: number | false;
+}
+
+/**
+ * A provider's emotes in one place, either globally or in one channel.
+ */
+export interface EmoteScope {
+	/**
+	 * Whether the provider's emotes have loaded here.
+	 */
+	readonly loaded: boolean;
+
+	/**
+	 * Finds one of the provider's emotes by the name it's typed as.
+	 */
+	get(name: string): Emote | undefined;
+
+	/**
+	 * Adds an emote or replaces the one with the same
+	 * {@linkcode Emote.displayName}, for example after a live update.
+	 */
+	set(emote: EmoteData): void;
+
+	/**
+	 * Removes one of the provider's emotes by the name it's typed as.
+	 */
+	delete(name: string): void;
+
+	/**
+	 * Loads the provider's emotes again if it's enabled. With `force`, the
+	 * load skips the cache.
+	 */
+	reload(force?: boolean): Promise<void>;
+
+	/**
+	 * Removes the provider's emotes until they're loaded again.
+	 */
+	clear(): void;
+}
+
+export interface EmoteProviderHandle {
+	readonly global: EmoteScope;
+
+	/**
+	 * The provider's emotes in a channel, or `undefined` if the app doesn't
+	 * know the channel.
+	 */
+	channel(id: string): EmoteScope | undefined;
+	readonly dispose: Dispose;
 }
 
 export interface BadgeData {
@@ -247,9 +265,100 @@ export interface BadgeProviderOptions {
 	readonly enabled?: () => boolean;
 
 	/**
-	 * Loads all of the provider's badges and the users who have them.
+	 * Loads all of the provider's badges and the users who have them. Omit it
+	 * if the badges arrive some other way, and add them with
+	 * {@linkcode BadgeProviderHandle}.
 	 */
-	readonly load: (ctx: LoadContext) => Promise<BadgeSet>;
+	readonly load?: (ctx: LoadContext) => Promise<BadgeSet>;
+}
+
+export interface BadgeProviderHandle {
+	/**
+	 * Adds a badge or replaces the one with the same version.
+	 */
+	set(badge: BadgeData): void;
+
+	/**
+	 * Gives a badge that was added with {@linkcode set} or loaded to a user.
+	 * Does nothing if the provider has no badge with that version.
+	 */
+	give(userId: string, version: string): void;
+	readonly dispose: Dispose;
+}
+
+export interface EmbedCardProps {
+	/**
+	 * Where clicking the card leads.
+	 */
+	readonly href: string;
+
+	/**
+	 * The accessible name of the card's link.
+	 */
+	readonly label: string;
+
+	/**
+	 * Set as the card's `data-type` attribute so themes can style it.
+	 */
+	readonly type: string;
+
+	/**
+	 * The square area at the start of the card, usually an image.
+	 */
+	readonly media: Snippet;
+
+	/**
+	 * The text next to the media.
+	 */
+	readonly children: Snippet;
+}
+
+/**
+ * Components from the app for plugins to render, so plugin UI looks like the
+ * rest of the app.
+ */
+export interface PluginUi {
+	/**
+	 * A user's name in their color and decorations.
+	 */
+	readonly Username: Component<{ user: User }>;
+
+	/**
+	 * An emote at its chat size, with its tooltip.
+	 */
+	readonly Emote: Component<{ emote: Emote }>;
+
+	/**
+	 * The card that link embeds use.
+	 */
+	readonly EmbedCard: Component<EmbedCardProps>;
+}
+
+export interface EmbedProps<T> {
+	readonly url: URL;
+
+	/**
+	 * What {@linkcode EmbedProviderOptions.match} returned for the URL.
+	 */
+	readonly data: T;
+	readonly ui: PluginUi;
+}
+
+/**
+ * Registers a kind of link embed with {@linkcode PluginContext.embeds}.
+ */
+export interface EmbedProviderOptions<T> {
+	/**
+	 * Returns what the component needs to embed the URL, or `null` if the
+	 * provider doesn't embed it. The app calls it for every link in chat, so
+	 * it must be synchronous and cheap.
+	 */
+	match(url: URL): T | null;
+
+	/**
+	 * Renders the embed. It can load more data itself.
+	 */
+	readonly component: Component<EmbedProps<T>>;
 }
 
 interface SettingBase {
@@ -384,6 +493,75 @@ export interface PluginHttp {
 }
 
 /**
+ * Stores data across launches in the app's cache. Keys are scoped to the
+ * plugin, and the user can clear the cache at any time.
+ */
+export interface PluginCache {
+	get<T>(key: string): Promise<T | null>;
+
+	/**
+	 * @param ttl Seconds until the entry is removed. The default is 30 days.
+	 */
+	set(key: string, value: unknown, ttl?: number): Promise<void>;
+}
+
+export interface PluginChannels {
+	/**
+	 * A channel that the app knows, or `undefined`.
+	 */
+	get(id: string): Channel | undefined;
+
+	/**
+	 * Runs whenever the current user joins a channel's chat, including after a
+	 * reconnect.
+	 */
+	onJoin(callback: (channel: Channel) => void): Dispose;
+
+	/**
+	 * Runs when the current user leaves a channel's chat.
+	 */
+	onLeave(callback: (channel: Channel) => void): Dispose;
+
+	/**
+	 * Runs after the current user sent a message in a channel.
+	 */
+	onMessageSent(callback: (channel: Channel) => void): Dispose;
+
+	/**
+	 * Adds an event to the channel's chat, rendered by the given component
+	 * with the event chrome around it. Does nothing if the app no longer knows
+	 * the channel.
+	 */
+	event<C extends Component<any>>(
+		channel: Channel,
+		component: C,
+		props: ComponentProps<C>,
+		options?: ChannelEventOptions,
+	): void;
+
+	/**
+	 * Resolves a user as a viewer of the channel, fetching them if the app
+	 * hasn't seen them yet. Resolves to `null` if the user doesn't exist or
+	 * the app no longer knows the channel.
+	 */
+	fetchUser(channel: Channel, userId: string): Promise<User | null>;
+}
+
+export interface PluginUsers {
+	/**
+	 * The signed in user, or `null` while nobody is signed in. Reactive.
+	 */
+	readonly current: User | null;
+
+	/**
+	 * Adds CSS that styles a user's name, for example a gradient. The app
+	 * reads it in a reactive context and uses the first decoration that
+	 * returns a value, after the user's color.
+	 */
+	decorate(style: (userId: string) => string | undefined): Dispose;
+}
+
+/**
  * Writes to the app's log. Each message starts with the plugin id in
  * brackets, so you do not need to add it.
  */
@@ -396,10 +574,10 @@ export interface PluginLogger {
 
 /**
  * Registers providers of one kind. Each call registers one provider and
- * returns a function that removes it.
+ * returns a way to remove it.
  */
-interface Provider<T> {
-	provide(options: T): Dispose;
+interface Provider<T, R = Dispose> {
+	provide(options: T): R;
 }
 
 /**
@@ -422,19 +600,30 @@ export interface PluginContext<S extends PluginSettings = PluginSettings> {
 	readonly settings: SettingValues<S>;
 	readonly log: PluginLogger;
 	readonly http: PluginHttp;
+	readonly cache: PluginCache;
+	readonly channels: PluginChannels;
+	readonly users: PluginUsers;
+	readonly ui: PluginUi;
 
 	/**
 	 * Registers emote providers. A plugin can register more than one, but each
 	 * one needs a unique name.
 	 */
-	readonly emotes: Provider<EmoteProviderOptions>;
+	readonly emotes: Provider<EmoteProviderOptions, EmoteProviderHandle>;
 
 	/**
 	 * Registers the plugin's badge provider. The app stores badges under the
 	 * plugin id, so a plugin can register only one badge provider at a time.
 	 * Attempting to register more than one will throw an error.
 	 */
-	readonly badges: Provider<BadgeProviderOptions>;
+	readonly badges: Provider<BadgeProviderOptions, BadgeProviderHandle>;
+
+	/**
+	 * Registers link embeds. The first provider that matches a link embeds it.
+	 */
+	readonly embeds: {
+		provide<T>(options: EmbedProviderOptions<T>): Dispose;
+	};
 
 	/**
 	 * Adds a function that runs when the plugin is disabled. Cleanup functions

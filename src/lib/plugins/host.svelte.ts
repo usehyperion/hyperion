@@ -1,27 +1,44 @@
 import type {
 	Dispose,
+	EmoteData,
+	EmoteLoadContext,
+	EmoteProviderOptions,
+	EmoteScope,
+	PluginChannels,
 	PluginContext,
 	PluginHttp,
-	PluginLogger,
 	PluginSettings,
+	PluginUsers,
 	SettingValues,
 } from "@usehyperion/plugin";
 import { flushSync, untrack } from "svelte";
 
+import type { BaseEmoteManager } from "#lib/managers/base-emote-manager.js";
+
+import { app } from "#lib/app.svelte.js";
+import * as cache from "#lib/cache.js";
 import { fetchJson } from "#lib/http.js";
 import { log } from "#lib/log.js";
 import { settings } from "#lib/settings.js";
 import { MINUTE } from "#lib/util/time.js";
 
 import type { InstalledPlugin } from "./internal";
+import type { EmoteSourceContext } from "./registry";
 
-import { registerSeventv } from "../providers/seventv";
 import { plugins } from "./internal";
-import { registerBadgeProvider, registerEmoteProvider } from "./registry";
+import {
+	onChannel,
+	registerBadgeProvider,
+	registerEmbedProvider,
+	registerEmoteProvider,
+	registerUserDecorator,
+} from "./registry";
 import { enabledKey, settingKey } from "./settings";
+import { pluginUi } from "./ui";
 
 const DEFAULT_EMOTE_FRESHNESS = 5 * MINUTE;
 
+// Only need to create this once since it's stateless
 const http: PluginHttp = {
 	json: (url, options) => fetchJson(url, options),
 };
@@ -33,17 +50,14 @@ export function isPluginEnabled(plugin: InstalledPlugin) {
 let started = false;
 
 /**
- * Registers the built-in providers and enables the plugins that are turned on,
- * enabling and disabling them as their setting changes.
+ * Enables the plugins that are turned on, enabling and disabling them as their
+ * setting changes.
  */
 export function startPlugins() {
 	if (started) return;
 	started = true;
 
 	$effect.root(() => {
-		// TODO: move to plugin
-		registerSeventv();
-
 		for (const plugin of plugins) {
 			$effect(() => {
 				return isPluginEnabled(plugin) ? untrack(() => activate(plugin)) : undefined;
@@ -95,55 +109,107 @@ function activate(plugin: InstalledPlugin): Dispose | undefined {
 
 function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginContext {
 	const { id } = plugin.manifest;
-	const prefix = `[${id}]`;
+	const prefix = `[plugin:${id}]`;
 
 	function track(dispose: Dispose) {
 		disposers.push(dispose);
 		return dispose;
 	}
 
-	const logger: PluginLogger = {
-		debug: (message) => log.debug(`${prefix} ${message}`),
-		info: (message) => log.info(`${prefix} ${message}`),
-		warn: (message, cause) => log.warn(`${prefix} ${message}`, cause),
-		error: (message, cause) => log.error(`${prefix} ${message}`, cause),
+	const channels: PluginChannels = {
+		get: (channelId) => app.channels.get(channelId),
+		onJoin(callback) {
+			const dispose = track(onChannel("join", callback));
+
+			// Channels joined before the plugin was enabled count too.
+			for (const channel of app.channels.values()) {
+				if (channel.joined) callback(channel);
+			}
+
+			return dispose;
+		},
+		onLeave: (callback) => track(onChannel("leave", callback)),
+		onMessageSent: (callback) => track(onChannel("messageSent", callback)),
+		event(channel, component, props, options) {
+			app.channels.get(channel.id)?.chat.event(component, props, {
+				type: options?.type,
+				plugin: id,
+			});
+		},
+		async fetchUser(channel, userId) {
+			const known = app.channels.get(channel.id);
+			const viewer = await known?.viewers.fetch(userId).catch(() => null);
+
+			return viewer?.user ?? null;
+		},
+	};
+
+	const users: PluginUsers = {
+		get current() {
+			return app.user;
+		},
+		decorate: (style) => track(registerUserDecorator(style)),
 	};
 
 	return {
 		id,
 		settings: createSettings(plugin),
-		log: logger,
+		log: {
+			debug: (message) => log.debug(`${prefix} ${message}`),
+			info: (message) => log.info(`${prefix} ${message}`),
+			warn: (message, cause) => log.warn(`${prefix} ${message}`, cause),
+			error: (message, cause) => log.error(`${prefix} ${message}`, cause),
+		},
 		http,
+		cache: {
+			get: (key) => cache.get(`plugin:${id}:${key}`),
+			set: (key, value, ttl) => cache.set(`plugin:${id}:${key}`, value, ttl),
+		},
+		channels,
+		users,
+		ui: pluginUi,
 		emotes: {
 			provide(options) {
-				const { global, channel } = options;
+				const dispose = track(registerEmoteProvider(toEmoteProvider(options)));
+				const enabled = options.enabled ?? (() => true);
 
-				return track(
-					registerEmoteProvider({
-						name: options.name,
-						icon: options.icon,
-						logo: options.logo,
-						enabled: options.enabled ?? (() => true),
-						global: global && ((_, { signal }) => global({ signal })),
-						channel:
-							channel &&
-							((scope, { signal }) =>
-								channel({ id: scope.id, login: scope.user.username }, { signal })),
-						cache: {
-							fresh: options.fresh ?? DEFAULT_EMOTE_FRESHNESS,
-						},
-					}),
-				);
+				return {
+					global: emoteScope(options.name, enabled, () => app.emotes),
+					channel(channelId) {
+						const channel = app.channels.get(channelId);
+						return channel && emoteScope(options.name, enabled, () => channel.emotes);
+					},
+					dispose,
+				};
 			},
 		},
 		badges: {
 			provide(options) {
-				return track(
+				const { load } = options;
+
+				const dispose = track(
 					registerBadgeProvider({
 						setId: id,
 						name: options.name,
 						enabled: options.enabled ?? (() => true),
-						load: (signal) => options.load({ signal }),
+						load: load && ((signal) => load({ signal })),
+					}),
+				);
+
+				return {
+					set: (badge) => void app.badges.setBadge(id, badge),
+					give: (userId, version) => app.badges.giveVersion(id, userId, version),
+					dispose,
+				};
+			},
+		},
+		embeds: {
+			provide(options) {
+				return track(
+					registerEmbedProvider({
+						pluginId: id,
+						match: (url) => options.match(url),
+						component: options.component,
 					}),
 				);
 			},
@@ -151,6 +217,54 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		onDispose(cleanup) {
 			track(cleanup);
 		},
+	};
+}
+
+function toEmoteProvider(
+	options: EmoteProviderOptions,
+): Parameters<typeof registerEmoteProvider>[0] {
+	const { global, channel, userSets } = options;
+
+	return {
+		name: options.name,
+		icon: options.icon,
+		logo: options.logo,
+		enabled: options.enabled ?? (() => true),
+		global: global && ((_, ctx) => global(loadContext(ctx))),
+		channel: channel && ((scope, ctx) => channel(scope, loadContext(ctx))),
+		personal: options.personal,
+		userSets: userSets && ((user, signal) => userSets(user, { signal })),
+		cache:
+			options.fresh === false ? false : { fresh: options.fresh ?? DEFAULT_EMOTE_FRESHNESS },
+	};
+}
+
+function loadContext(ctx: EmoteSourceContext): EmoteLoadContext {
+	return {
+		signal: ctx.signal,
+		force: ctx.force,
+		update: (emotes) => ctx.update(emotes),
+	};
+}
+
+function emoteScope(
+	provider: string,
+	enabled: () => boolean,
+	manager: () => BaseEmoteManager,
+): EmoteScope {
+	return {
+		get loaded() {
+			return manager().isLoaded(provider);
+		},
+		get: (name) => manager().getFrom(provider, name),
+		set: (emote: EmoteData) => manager().setFrom(provider, emote),
+		delete: (name) => manager().deleteFrom(provider, name),
+		async reload(force = false) {
+			if (enabled()) {
+				await manager().load(provider, force);
+			}
+		},
+		clear: () => manager().clear(provider),
 	};
 }
 

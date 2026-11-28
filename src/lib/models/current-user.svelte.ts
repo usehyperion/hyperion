@@ -4,17 +4,16 @@ import type { EmoteSet } from "#lib/emotes.js";
 import type { TwitchClient } from "#lib/twitch/client.js";
 
 import * as cache from "#lib/cache.js";
-import { transformGql7tvEmote, transformTwitchEmote } from "#lib/emotes.js";
-import { execute7tvQuery, userEmoteSetsQuery } from "#lib/graphql/7tv.js";
+import { fromProvider, transformTwitchEmote } from "#lib/emotes.js";
 import {
 	emoteSetsQuery,
 	followsQuery,
 	moderatesQuery,
 	whispersQuery,
 } from "#lib/graphql/twitch.js";
-import { fetchJson } from "#lib/http.js";
 import { log } from "#lib/log.js";
-import { once } from "#lib/util/resource.js";
+import { emoteProviders, type EmoteProvider } from "#lib/plugins/registry.js";
+import { latest, once, type Latest, type Once } from "#lib/util/resource.js";
 
 import { Stream } from "./stream.svelte";
 import { User } from "./user.svelte";
@@ -80,10 +79,12 @@ export class CurrentUser extends User {
 	public readonly loadWhispers = once(() => this.#loadWhispers());
 	public onFollowingRevalidated: ((follows: Followed[]) => void) | null = null;
 
-	public seventvId: string | null = null;
-
-	readonly #seventvSets = once(() => this.#fetch7tvSets());
 	readonly #twitchSets = once(() => this.#fetchTwitchEmotes());
+
+	/**
+	 * The loads of each provider's sets, keyed by provider name.
+	 */
+	readonly #providerSets = new Map<string, { load: Once<void>; request: Latest }>();
 
 	public constructor(user: User) {
 		super(user.client, user.data);
@@ -115,43 +116,35 @@ export class CurrentUser extends User {
 		}
 	}
 
-	public async sendPresence(channelId: string) {
-		// The 7TV account is resolved along with the emote sets.
-		await this.loadEmoteSets();
-		if (!this.seventvId) return;
+	/**
+	 * Loads the emote sets from Twitch and the enabled providers that haven't
+	 * been loaded yet, and removes the sets of providers that were disabled or
+	 * unregistered since.
+	 */
+	public async loadEmoteSets() {
+		this.#pruneProviderSets();
 
-		try {
-			await fetchJson(`https://7tv.io/v3/users/${this.seventvId}/presences`, {
-				method: "POST",
-				body: {
-					kind: 1,
-					passive: false,
-					session_id: null,
-					data: {
-						platform: "TWITCH",
-						id: channelId,
-					},
-				},
+		const loads: [string, Once<void>][] = [["Twitch", this.#twitchSets]];
+
+		for (const provider of emoteProviders.values()) {
+			if (!provider.userSets || !provider.enabled()) continue;
+
+			const entry = this.#providerSets.getOrInsertComputed(provider.name, () => {
+				const request = latest();
+				const load = once(() => this.#fetchProviderSets(provider, request.next()));
+
+				return { load, request };
 			});
 
-			log.info(`Presence sent in ${channelId}`);
-		} catch (error) {
-			log.error("Failed to send presence", error);
+			loads.push([provider.name, entry.load]);
 		}
-	}
-
-	public async loadEmoteSets() {
-		const loads = {
-			"7TV": this.#seventvSets,
-			Twitch: this.#twitchSets,
-		};
 
 		await Promise.all(
-			Object.entries(loads).map(async ([provider, load]) => {
+			loads.map(async ([name, load]) => {
 				try {
 					await load();
 				} catch (error) {
-					log.warn(`Failed to load ${provider} emote sets`, error);
+					log.warn(`Failed to load ${name} emote sets`, error);
 				}
 			}),
 		);
@@ -201,38 +194,31 @@ export class CurrentUser extends User {
 		}
 	}
 
-	async #fetch7tvSets() {
-		const { users } = await execute7tvQuery(userEmoteSetsQuery, { id: this.id });
+	async #fetchProviderSets(provider: EmoteProvider, signal: AbortSignal) {
+		const sets = (await provider.userSets?.(this, signal)) ?? [];
+		if (signal.aborted) return;
 
-		this.seventvId = users.userByConnection?.id ?? null;
-
-		if (users.userByConnection?.personalEmoteSet) {
-			const set = users.userByConnection.personalEmoteSet;
-
+		for (const set of sets) {
 			this.emoteSets.set(set.id, {
 				id: set.id,
-				provider: "7TV",
-				name: `${this.displayName}: 7TV Personal Emotes`,
+				provider: provider.name,
+				name: set.name,
 				owner: this,
 				global: true,
-				emotes: set.emotes.items.map((item) =>
-					transformGql7tvEmote(item.emote, item.alias),
-				),
+				emotes: set.emotes.map((emote) => fromProvider(emote, provider.name)),
 			});
 		}
+	}
 
-		if (users.userByConnection?.specialEmoteSets) {
-			for (const set of users.userByConnection.specialEmoteSets) {
-				this.emoteSets.set(set.id, {
-					id: set.id,
-					provider: "7TV",
-					name: set.name,
-					owner: this,
-					global: true,
-					emotes: set.emotes.items.map((item) =>
-						transformGql7tvEmote(item.emote, item.alias),
-					),
-				});
+	#pruneProviderSets() {
+		for (const [name, entry] of this.#providerSets) {
+			if (emoteProviders.get(name)?.enabled()) continue;
+
+			entry.request.abort();
+			this.#providerSets.delete(name);
+
+			for (const [id, set] of this.emoteSets) {
+				if (set.provider === name) this.emoteSets.delete(id);
 			}
 		}
 	}

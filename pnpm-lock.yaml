@@ -235,12 +235,18 @@ importers:
       '@usehyperion/plugin':
         specifier: workspace:^
         version: link:packages/plugin
+      '@usehyperion/plugin-7tv':
+        specifier: workspace:^
+        version: link:packages/plugin-7tv
       '@usehyperion/plugin-bttv':
         specifier: workspace:^
         version: link:packages/plugin-bttv
       '@usehyperion/plugin-ffz':
         specifier: workspace:^
         version: link:packages/plugin-ffz
+      '@usehyperion/types':
+        specifier: workspace:^
+        version: link:packages/types
       colord:
         specifier: ^2.14.0
         version: 2.14.1
@@ -332,6 +338,9 @@ importers:
 
   packages/plugin:
     dependencies:
+      '@usehyperion/types':
+        specifier: workspace:^
+        version: link:../types
       vite:
         specifier: npm:@voidzero-dev/vite-plus-core@8.4.0
         version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)'
@@ -345,6 +354,25 @@ importers:
       svelte:
         specifier: ^5.57.3
         version: 5.60.2(@typescript-eslint/types@8.74.0)
+
+  packages/plugin-7tv:
+    dependencies:
+      gql.tada:
+        specifier: ^1.11.4
+        version: 1.11.5(@gql.tada/svelte-support@1.0.3(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3))(graphql@17.1.0)(typescript@6.0.3)
+      graphql-web-lite:
+        specifier: 16.6.0-4
+        version: 16.6.0-4(graphql@17.1.0)
+    devDependencies:
+      '@usehyperion/plugin':
+        specifier: workspace:^
+        version: link:../plugin
+      svelte:
+        specifier: ^5.57.3
+        version: 5.59.2(@typescript-eslint/types@8.74.0)
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.7)(jiti@2.7.0)(typescript@6.0.3)'
 
   packages/plugin-bttv:
     devDependencies:
@@ -369,6 +397,8 @@ importers:
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)'
+
+  packages/types: {}
 
 packages:
 

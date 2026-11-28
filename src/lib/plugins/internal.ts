@@ -1,4 +1,6 @@
 import type { PluginDefinition, PluginManifest } from "@usehyperion/plugin";
+import seventv from "@usehyperion/plugin-7tv";
+import seventvPackage from "@usehyperion/plugin-7tv/package.json";
 import bttv from "@usehyperion/plugin-bttv";
 import bttvPackage from "@usehyperion/plugin-bttv/package.json";
 import ffz from "@usehyperion/plugin-ffz";
@@ -15,14 +17,13 @@ interface PluginPackage {
 }
 
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-/**
- * The setting every plugin has for turning it on and off.
- */
 const RESERVED_SETTINGS = new Set(["enabled"]);
 
 function bundled(pkg: PluginPackage, definition: PluginDefinition): InstalledPlugin {
-	const manifest = { ...pkg.hyperion, version: pkg.version };
+	const manifest = {
+		...pkg.hyperion,
+		version: pkg.version,
+	};
 
 	if (!ID_REGEX.test(manifest.id)) {
 		throw new Error(`Plugin id "${manifest.id}" must be lowercase letters, digits, and dashes`);
@@ -38,9 +39,10 @@ function bundled(pkg: PluginPackage, definition: PluginDefinition): InstalledPlu
 }
 
 export const plugins: readonly InstalledPlugin[] = [
+	bundled(seventvPackage, seventv),
 	bundled(bttvPackage, bttv),
 	bundled(ffzPackage, ffz),
-].toSorted((a, b) => a.manifest.name.localeCompare(b.manifest.name));
+];
 
 const ids = new Set<string>();
 

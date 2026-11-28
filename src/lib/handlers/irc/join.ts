@@ -1,6 +1,7 @@
 import { app } from "#lib/app.svelte.js";
 import Join from "#lib/components/message/events/Join.svelte";
 import { log } from "#lib/log.js";
+import { emitChannel } from "#lib/plugins/registry.js";
 
 import { defineHandler } from "../helper";
 
@@ -12,7 +13,7 @@ export default defineHandler("irc", {
 		const channel = app.channels.getByLogin(data.channel_login);
 		if (!channel || data.user_login !== app.user?.username) return;
 
-		void app.user?.sendPresence(channel.id);
+		emitChannel("join", channel);
 
 		channel.chat.event(Join, { channel });
 

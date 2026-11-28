@@ -1,7 +1,9 @@
+import type { PluginHttp } from "@usehyperion/plugin";
 import { initGraphQLTada } from "gql.tada";
 import type { FragmentOf, ResultOf, TadaDocumentNode } from "gql.tada";
+import { print } from "graphql-web-lite";
 
-import { request, type GqlRequestOptions, type NonNullableDeep } from ".";
+const ENDPOINT = "https://7tv.io/v4/gql";
 
 const gql = initGraphQLTada<{
 	disableMasking: true;
@@ -12,12 +14,49 @@ const gql = initGraphQLTada<{
 	};
 }>();
 
-export function execute7tvQuery<T, U>(
-	query: TadaDocumentNode<T, U>,
-	variables?: U,
-	{ signal }: Pick<GqlRequestOptions, "signal"> = {},
-) {
-	return request("https://7tv.io/v4/gql", query, variables, { signal });
+type GqlResponse<T> = { data: T; errors?: never } | { data?: never; errors: { message: string }[] };
+
+type NonNullableDeep<T, P extends string> = P extends `${infer K}.${infer R}`
+	? K extends keyof T
+		? NonNullableDeep<NonNullable<T[K]>, R>
+		: never
+	: P extends keyof T
+		? NonNullable<T[P]>
+		: never;
+
+export type Query = <T, V>(
+	document: TadaDocumentNode<T, V>,
+	variables?: V,
+	signal?: AbortSignal,
+) => Promise<T>;
+
+/**
+ * Runs queries against 7TV's GraphQL API.
+ */
+export function createQuery(http: PluginHttp): Query {
+	return async function query<T, V>(
+		document: TadaDocumentNode<T, V>,
+		variables?: V,
+		signal?: AbortSignal,
+	) {
+		// @ts-expect-error - outdated types
+		const source: string = print(document);
+
+		const response = await http.json<GqlResponse<T>>(ENDPOINT, {
+			method: "POST",
+			body: { query: source, variables },
+			signal,
+		});
+
+		if (response.errors) {
+			throw new AggregateError(
+				response.errors.map((error) => new Error(error.message)),
+				"7TV GraphQL request failed",
+			);
+		}
+
+		return response.data;
+	};
 }
 
 const emoteDetailsFragment = gql(`

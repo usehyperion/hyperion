@@ -9,6 +9,17 @@ export interface EventMeta {
 	recent: boolean;
 	timestamp: number;
 	bare: boolean;
+
+	/**
+	 * Identifies the kind of event for themes when the component isn't one of
+	 * the app's own.
+	 */
+	type?: string;
+
+	/**
+	 * The id of the plugin that added the event.
+	 */
+	plugin?: string;
 }
 
 /**
@@ -24,6 +35,8 @@ export class EventMessage<C extends Component<any> = Component<any>> extends Mes
 	 * Whether to render the component without the event chrome.
 	 */
 	public readonly bare: boolean;
+	public readonly type?: string;
+	public readonly plugin?: string;
 
 	public constructor(
 		channel: Channel,
@@ -38,5 +51,7 @@ export class EventMessage<C extends Component<any> = Component<any>> extends Mes
 		});
 
 		this.bare = meta?.bare ?? false;
+		this.type = meta?.type;
+		this.plugin = meta?.plugin;
 	}
 }
