@@ -17,6 +17,7 @@ export interface NotificationAction {
 }
 
 export interface NotificationOptions {
+	id?: string;
 	title: string;
 
 	/**
@@ -59,6 +60,7 @@ export async function notifyWhisper(whisper: Whisper, message: WhisperMessage) {
 	if (viewing) return;
 
 	const response = await app.notify({
+		id: `whisper:${sender.id}`,
 		title: sender.displayName,
 		body: message.text,
 		actions: [{ id: "view", label: "View" }],
@@ -98,6 +100,7 @@ export async function notifyMention(message: UserMessage) {
 	if (viewing) return;
 
 	const response = await app.notify({
+		id: `mention:${channel.id}`,
 		title: `${author.displayName} (in @${channel.user.displayName})`,
 		body: message.text,
 		reply: `Reply to ${author.displayName}`,

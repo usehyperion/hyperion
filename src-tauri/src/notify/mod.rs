@@ -1,8 +1,11 @@
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, State};
 
+pub use self::listeners::Listeners;
 use crate::MAIN_WINDOW_LABEL;
 use crate::error::Error;
+
+mod listeners;
 
 const REPLY_ACTION: &str = "__reply";
 const REPLY_LABEL: &str = "Reply";
@@ -16,6 +19,9 @@ pub struct NotifyAction {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotifyOptions {
+    /// Showing another notification with the same id stops listening for
+    /// responses to this one.
+    id: Option<String>,
     title: String,
     subtitle: Option<String>,
     #[serde(default)]
@@ -53,8 +59,20 @@ impl NotifyResponse {
 
 #[tauri::command]
 #[tracing::instrument(skip_all, fields(title = %options.title))]
-pub async fn notify(app: AppHandle, options: NotifyOptions) -> Result<NotifyResponse, Error> {
-    let response = platform::show(&app, &options).await?;
+pub async fn notify(
+    app: AppHandle,
+    listeners: State<'_, Listeners>,
+    options: NotifyOptions,
+) -> Result<NotifyResponse, Error> {
+    let shown = platform::show(&app, &options);
+
+    let Some(response) = listeners
+        .track(options.id.clone(), shown)
+        .await
+        .transpose()?
+    else {
+        return Ok(NotifyResponse::Closed);
+    };
 
     if response.activates() {
         focus_main_window(&app);
@@ -82,7 +100,7 @@ fn focus_main_window(app: &AppHandle) {
 mod platform {
     use std::time::Duration;
 
-    use mac_usernotifications::{Action, InterruptionLevel, Notification, NotificationResponse};
+    use mac_usernotifications::{Action, Notification, NotificationResponse};
     use tauri::AppHandle;
 
     use super::{NotifyOptions, NotifyResponse, REPLY_ACTION, REPLY_LABEL};
@@ -104,6 +122,12 @@ mod platform {
             .title(&options.title)
             .message(&options.body)
             .maybe_subtitle(options.subtitle.as_deref());
+
+        // Reusing an identifier replaces the delivered notification, which
+        // matches the listener for it being replaced.
+        if let Some(id) = &options.id {
+            notification = notification.id(id);
+        }
 
         // Without a timeout the notification stays in Notification Center.
         if let Some(ms) = options.timeout.filter(|&ms| ms > 0) {

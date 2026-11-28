@@ -115,6 +115,7 @@ pub fn run() {
             }
 
             app.manage(Cache::open(&cache_dir.join("cache.db")));
+            app.manage(notify::Listeners::default());
 
             let http = reqwest::Client::builder().timeout(HTTP_TIMEOUT).build()?;
             let mut state = AppState::new(http);
