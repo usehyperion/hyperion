@@ -12,14 +12,13 @@ import type { AutoModFragment } from "#lib/twitch/pubsub.js";
 import type { ChannelPointReward } from "#lib/twitch/pubsub.js";
 
 import { app } from "#lib/app.svelte.js";
-import { THIRD_PARTY_PROVIDERS } from "#lib/emotes.js";
 import {
 	allowHeldMessageMutation,
 	deleteMessageMutation,
 	denyHeldMessageMutation,
 } from "#lib/graphql/twitch.js";
 import { log } from "#lib/log.js";
-import { settings } from "#lib/settings.js";
+import { badgeProviders } from "#lib/plugins/registry.js";
 
 import type { Channel } from "../channel.svelte";
 import type { Node } from "./parse";
@@ -362,10 +361,11 @@ export class UserMessage extends Message {
 	}
 
 	#externalBadges() {
-		const enabled = new Set<string>(
-			THIRD_PARTY_PROVIDERS.filter((p) => settings.state[p.badgesSetting]).map(
-				(p) => p.badgeSetId,
-			),
+		const enabled = new Set(
+			badgeProviders
+				.values()
+				.filter((provider) => provider.enabled())
+				.map((provider) => provider.setId),
 		);
 
 		return (app.badges.users.get(this.author.id) ?? [])

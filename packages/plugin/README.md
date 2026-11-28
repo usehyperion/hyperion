@@ -1,12 +1,12 @@
 # `@usehyperion/plugin`
 
 ```ts
+import { hyperion } from "@usehyperion/plugin/vite";
 // vite.config.ts
 import { defineConfig } from "vite";
-import { hyperion } from "@usehyperion/plugin/vite";
 
 export default defineConfig({
-  plugins: [hyperion()],
+	plugins: [hyperion()],
 });
 ```
 

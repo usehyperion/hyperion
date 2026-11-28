@@ -1,69 +1,23 @@
+import type { Emote } from "@usehyperion/plugin";
 import type { Component } from "svelte";
 
-import SevenTvIcon from "~icons/logos/7tv";
-import BttvIcon from "~icons/logos/bttv";
-import FfzIcon from "~icons/logos/ffz";
 import TwitchIcon from "~icons/logos/twitch";
 
 import type { Emote as SevenTvEmote } from "./graphql/7tv";
 import type { User } from "./models/user.svelte";
-import type { Settings } from "./settings";
+import type { EmoteProvider as RegisteredProvider } from "./plugins/registry";
 import type { EmoteChange } from "./seventv";
 
-import stv from "../assets/logos/7tv.svg";
-import bttv from "../assets/logos/bttv.svg";
-import ffz from "../assets/logos/ffz.svg";
-import { BADGE_SETS } from "./models/badge";
+import { emoteProviders } from "./plugins/registry";
 import { sevenTvFileUrl } from "./seventv";
 
-export type EmoteProvider = "Twitch" | "FrankerFaceZ" | "BetterTTV" | "7TV";
+/**
+ * The name of the provider an emote is from: `Twitch` or a registered
+ * provider.
+ */
+export type EmoteProvider = string;
 
-export interface Emote {
-	readonly provider: EmoteProvider;
-	readonly id: string;
-
-	/**
-	 * The canonical name of the emote as given by its provider.
-	 */
-	readonly name: string;
-
-	/**
-	 * The channel-specific name the emote has been renamed to if any.
-	 * 7TV only.
-	 */
-	alias?: string;
-
-	/**
-	 * The name the emote is shown and typed as i.e. its alias if it has one
-	 * and its canonical name otherwise.
-	 */
-	displayName: string;
-
-	readonly width: number;
-	readonly height: number;
-
-	/**
-	 * The width the emote occupies inline in chat.
-	 */
-	readonly displayWidth: number;
-
-	/**
-	 * The height the emote occupies inline in chat.
-	 */
-	readonly displayHeight: number;
-
-	/**
-	 * Image candidates as `<url> <density>x`. Which densities exist and their
-	 * order depend on the provider.
-	 */
-	readonly srcset: string[];
-
-	/**
-	 * Whether the emote is zero-width i.e. can be used to modify other emotes.
-	 * 7TV only.
-	 */
-	readonly zeroWidth?: boolean;
-}
+export type { Emote };
 
 export interface EmoteSet {
 	readonly id: string;
@@ -161,78 +115,28 @@ export function describeTwitchSet(
 	return known;
 }
 
-export const PROVIDER_ICONS: Record<EmoteProvider, Component> = {
-	Twitch: TwitchIcon,
-	"7TV": SevenTvIcon,
-	BetterTTV: BttvIcon,
-	FrankerFaceZ: FfzIcon,
-};
+export function providerIcon(provider: EmoteProvider): Component | undefined {
+	return provider === "Twitch" ? TwitchIcon : emoteProviders.get(provider)?.icon;
+}
 
-export const THIRD_PARTY_PROVIDERS = [
-	{
-		id: "7TV",
-		badgeSetId: BADGE_SETS.seventv,
-		emotesSetting: "chat.emotes.seventv",
-		badgesSetting: "chat.badges.seventv",
-		global: {
-			owner: {
-				id: "7tv_global",
-				displayName: "7TV Global",
-				avatarUrl: stv,
-			},
-		},
-	},
-	{
-		id: "BetterTTV",
-		badgeSetId: BADGE_SETS.bttv,
-		emotesSetting: "chat.emotes.bttv",
-		badgesSetting: "chat.badges.bttv",
-		global: {
-			owner: {
-				id: "bttv_global",
-				displayName: "BetterTTV Global",
-				avatarUrl: bttv,
-			},
-		},
-	},
-	{
-		id: "FrankerFaceZ",
-		badgeSetId: BADGE_SETS.ffz,
-		emotesSetting: "chat.emotes.ffz",
-		badgesSetting: "chat.badges.ffz",
-		global: {
-			owner: {
-				id: "ffz_global",
-				displayName: "FrankerFaceZ Global",
-				avatarUrl: ffz,
-			},
-		},
-	},
-] as const satisfies readonly {
-	id: EmoteProvider;
-	badgeSetId: string;
-	emotesSetting: keyof Settings;
-	badgesSetting: keyof Settings;
-	global: Pick<EmoteSet, "owner">;
-}[];
+type SetMeta = Omit<EmoteSet, "provider" | "emotes">;
 
-type ThirdPartyProviderInfo = (typeof THIRD_PARTY_PROVIDERS)[number];
-
-export type ThirdPartyProvider = ThirdPartyProviderInfo["id"];
-
+/**
+ * Groups emotes into a set per registered provider, in registration order.
+ */
 export function toProviderSets(
 	emotes: Iterable<Emote>,
-	meta: (provider: ThirdPartyProviderInfo) => Omit<EmoteSet, "provider" | "emotes">,
+	meta: (provider: RegisteredProvider) => SetMeta,
 ): EmoteSet[] {
 	const groups = Map.groupBy(emotes, (emote) => emote.provider);
 	const sets: EmoteSet[] = [];
 
-	for (const provider of THIRD_PARTY_PROVIDERS) {
-		const group = groups.get(provider.id);
+	for (const provider of emoteProviders.values()) {
+		const group = groups.get(provider.name);
 		if (!group?.length) continue;
 
 		sets.push({
-			provider: provider.id,
+			provider: provider.name,
 			emotes: group,
 			...meta(provider),
 		});
@@ -241,27 +145,19 @@ export function toProviderSets(
 	return sets;
 }
 
-export interface FfzEmote {
-	id: number;
-	name: string;
-	height: number;
-	width: number;
-	urls: Record<number, string>;
-}
+export function globalSetMeta(provider: RegisteredProvider): SetMeta {
+	const id = `global:${provider.name}`;
 
-export interface FfzEmoteSet {
-	emoticons: FfzEmote[];
-}
-
-export interface GlobalSet {
-	sets: Record<number, FfzEmoteSet>;
-}
-
-export interface BttvEmote {
-	id: string;
-	code: string;
-	width?: number;
-	height?: number;
+	return {
+		id,
+		name: "Global",
+		owner: {
+			id,
+			displayName: `${provider.name} Global`,
+			avatarUrl: provider.logo,
+		},
+		global: true,
+	};
 }
 
 interface EmoteSource {
@@ -295,37 +191,6 @@ export function transformTwitchEmote(id: string, name: string): Emote {
 			(density) =>
 				`https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/${density}.0 ${density}x`,
 		),
-	};
-}
-
-export function transformFfzEmote(emote: FfzEmote): Emote {
-	return {
-		provider: "FrankerFaceZ",
-		id: emote.id.toString(),
-		name: emote.name,
-		displayName: emote.name,
-		width: emote.width,
-		height: emote.height,
-		displayWidth: emote.width,
-		displayHeight: emote.height,
-		srcset: Object.entries(emote.urls).map(([n, url]) => `${url} ${n}x`),
-	};
-}
-
-export function transformBttvEmote(emote: BttvEmote): Emote {
-	const width = emote.width ?? 28;
-	const height = emote.height ?? 28;
-
-	return {
-		provider: "BetterTTV",
-		id: emote.id,
-		name: emote.code,
-		displayName: emote.code,
-		width,
-		height,
-		displayWidth: width,
-		displayHeight: height,
-		srcset: [1, 2, 3].map((n) => `https://cdn.betterttv.net/emote/${emote.id}/${n}x ${n}x`),
 	};
 }
 

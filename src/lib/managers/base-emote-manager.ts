@@ -1,55 +1,38 @@
+import type { EmoteData } from "@usehyperion/plugin";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { Emote, EmoteProvider, ThirdPartyProvider } from "#lib/emotes.js";
+import type { Emote } from "#lib/emotes.js";
+import type { EmoteProvider, EmoteSourceContext } from "#lib/plugins/registry.js";
 
 import * as cache from "#lib/cache.js";
-import { THIRD_PARTY_PROVIDERS } from "#lib/emotes.js";
 import { log } from "#lib/log.js";
-import { settings } from "#lib/settings.js";
+import { emoteProviders } from "#lib/plugins/registry.js";
 import { latest, type Latest } from "#lib/util/resource.js";
-import { MINUTE } from "#lib/util/time.js";
 
-export interface SetVersion {
-	setId: string;
-	updatedAt: string;
-}
+export type ScopedSource = (ctx: EmoteSourceContext) => Promise<EmoteData[]>;
 
-export interface Versioned7tvEmotes {
-	emotes: Emote[];
-	version: SetVersion | null;
-}
-
+/**
+ * Emotes from the registered providers keyed by the name they're typed as.
+ */
 export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
-	protected abstract readonly loaders: Record<
-		Exclude<ThirdPartyProvider, "7TV">,
-		(signal: AbortSignal) => Promise<Emote[]>
-	>;
-
 	/**
 	 * Identifies this manager's entries in the cache.
 	 */
 	protected abstract readonly cacheId: string;
 
-	readonly #loaded = new Set<EmoteProvider>();
-	readonly #requests = new Map<EmoteProvider, Latest>();
+	readonly #loaded = new Set<string>();
+	readonly #requests = new Map<string, Latest>();
 
 	/**
-	 * Retrieves the 7TV emotes along with the version of their set from the
-	 * same response.
+	 * The provider's loader for this manager's emotes, if it has one.
 	 */
-	protected abstract fetch7tv(signal?: AbortSignal): Promise<Versioned7tvEmotes>;
-
-	/**
-	 * Retrieves only the version of the 7TV set, to check whether cached
-	 * emotes are outdated.
-	 */
-	protected abstract fetch7tvVersion(signal?: AbortSignal): Promise<SetVersion | null>;
+	protected abstract source(provider: EmoteProvider): ScopedSource | undefined;
 
 	/**
 	 * Removes all emotes from the specified provider or all emotes if no
 	 * provider is given.
 	 */
-	public override clear(provider?: EmoteProvider) {
+	public override clear(provider?: string) {
 		if (provider) {
 			this.#abort(provider);
 			this.#loaded.delete(provider);
@@ -60,8 +43,8 @@ export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 				}
 			}
 		} else {
-			for (const { id } of THIRD_PARTY_PROVIDERS) {
-				this.#abort(id);
+			for (const name of this.#requests.keys()) {
+				this.#abort(name);
 			}
 
 			this.#loaded.clear();
@@ -69,105 +52,104 @@ export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 		}
 	}
 
-	public isLoaded(provider: EmoteProvider) {
+	public isLoaded(provider: string) {
 		return this.#loaded.has(provider);
 	}
 
 	/**
-	 * Loads the emotes from the providers enabled in the settings that haven't
-	 * been loaded yet and removes the emotes from disabled providers. A
-	 * provider that fails to load is skipped and retried on the next call.
+	 * Loads the emotes from the enabled providers that haven't been loaded yet
+	 * and removes the emotes from disabled and unregistered ones. A provider
+	 * that fails to load is skipped and retried on the next call.
 	 */
 	public async fetch(force = false) {
 		if (force) this.clear();
 
+		for (const name of this.#requests.keys()) {
+			if (!emoteProviders.has(name)) {
+				this.clear(name);
+				this.#requests.delete(name);
+			}
+		}
+
 		await Promise.all(
-			THIRD_PARTY_PROVIDERS.map(async ({ id, emotesSetting }) => {
-				if (!settings.state[emotesSetting]) {
-					this.clear(id);
+			emoteProviders.values().map(async (provider) => {
+				if (!provider.enabled() || !this.source(provider)) {
+					this.clear(provider.name);
 					return;
 				}
 
-				if (this.#loaded.has(id)) return;
+				if (this.#loaded.has(provider.name)) return;
 
 				try {
-					await this.load(id, force);
+					await this.load(provider.name, force);
 				} catch (error) {
-					log.warn(`Failed to load ${id} emotes`, error);
+					log.warn(`Failed to load ${provider.name} emotes`, error);
 				}
 			}),
 		);
 	}
 
 	/**
-	 * Whether cached 7TV emotes from the given set can be shown while they're
-	 * revalidated, i.e. it isn't known to have been replaced by another set.
-	 */
-	protected isCurrent7tvSet(_setId: string | null) {
-		return true;
-	}
-
-	/**
 	 * Replaces the emotes from the specified provider, reusing cached ones
 	 * unless `force` is set.
 	 */
-	protected async load(provider: ThirdPartyProvider, force = false) {
-		const signal = this.#request(provider).next();
+	protected async load(name: string, force = false) {
+		const provider = emoteProviders.get(name);
+		const source = provider && this.source(provider);
+
+		if (!source) return;
+
+		const signal = this.#request(name).next();
 
 		// Applies emotes unless the provider has been cleared or loaded again
 		// since, e.g. by a reload or a 7TV set change.
-		const apply = (emotes: Emote[]) => {
+		const update = (emotes: EmoteData[]) => {
 			if (signal.aborted) {
 				return false;
 			}
 
-			this.#replace(provider, emotes);
+			this.#replace(name, emotes);
 			return true;
 		};
 
-		let emotes: Emote[];
+		const key = `emotes:${name.toLowerCase()}:${this.cacheId}`;
+		const ctx: EmoteSourceContext = { signal, force, key, update };
+
+		let emotes: EmoteData[];
 
 		try {
 			emotes =
-				provider === "7TV"
-					? await this.#load7tv(force, signal, apply)
-					: await cache.revalidate(
-							this.#key(provider),
-							() => this.loaders[provider](signal),
-							{
-								fresh: 5 * MINUTE,
-								force,
-								signal,
-								onRevalidate: apply,
-							},
-						);
+				provider.cache === false
+					? await source(ctx)
+					: await cache.revalidate(key, () => source(ctx), {
+							fresh: provider.cache.fresh,
+							force,
+							signal,
+							onRevalidate: update,
+						});
 		} catch (error) {
 			if (signal.aborted) return;
 			throw error;
 		}
 
-		if (apply(emotes)) {
-			this.#loaded.add(provider);
+		if (update(emotes)) {
+			this.#loaded.add(name);
 		}
 	}
 
-	#abort(provider: EmoteProvider) {
+	#abort(provider: string) {
 		this.#requests.get(provider)?.abort();
 	}
 
-	#request(provider: EmoteProvider) {
+	#request(provider: string) {
 		return this.#requests.getOrInsertComputed(provider, latest);
-	}
-
-	#key(provider: ThirdPartyProvider) {
-		return `emotes:${provider.toLowerCase()}:${this.cacheId}`;
 	}
 
 	/**
 	 * Replaces the emotes from the specified provider, only touching the
 	 * entries that changed.
 	 */
-	#replace(provider: ThirdPartyProvider, emotes: Emote[]) {
+	#replace(provider: string, emotes: EmoteData[]) {
 		const next = new Map(emotes.map((emote) => [emote.displayName, emote]));
 
 		for (const [name, emote] of this) {
@@ -179,58 +161,9 @@ export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 		for (const [name, emote] of next) {
 			const current = this.get(name);
 
-			if (current?.id !== emote.id || current.provider !== emote.provider) {
-				this.set(name, emote);
+			if (current?.id !== emote.id || current.provider !== provider) {
+				this.set(name, { ...emote, provider });
 			}
 		}
-	}
-
-	/**
-	 * Returns cached 7TV emotes immediately and checks whether the set has
-	 * changed since in the background, applying the new emotes if it has.
-	 */
-	async #load7tv(force: boolean, signal: AbortSignal, apply: (emotes: Emote[]) => void) {
-		const key = this.#key("7TV");
-		const entry = force ? null : await cache.get<Versioned7tvEmotes>(key);
-
-		if (entry && this.isCurrent7tvSet(entry.version?.setId ?? null)) {
-			log.debug(`Cache hit for ${key}, revalidating`);
-
-			this.#revalidate7tv(key, entry.version, signal, apply).catch((error) => {
-				if (!signal.aborted) {
-					log.warn(`Failed to revalidate ${key}`, error);
-				}
-			});
-
-			return entry.emotes;
-		}
-
-		log.debug(`Cache miss for ${key}`);
-
-		const fetched = await this.fetch7tv(signal);
-		cache.set(key, fetched);
-
-		return fetched.emotes;
-	}
-
-	async #revalidate7tv(
-		key: string,
-		cached: SetVersion | null,
-		signal: AbortSignal,
-		apply: (emotes: Emote[]) => void,
-	) {
-		const version = await this.fetch7tvVersion(signal);
-
-		if (version?.setId === cached?.setId && version?.updatedAt === cached?.updatedAt) {
-			log.debug(`Cache for ${key} is up to date`);
-			return;
-		}
-
-		log.debug(`Cache for ${key} is outdated, refetching`);
-
-		const fetched = await this.fetch7tv(signal);
-		cache.set(key, fetched);
-
-		apply(fetched.emotes);
 	}
 }

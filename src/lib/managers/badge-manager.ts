@@ -1,30 +1,16 @@
+import type { BadgeSet } from "@usehyperion/plugin";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { BttvBadge, FfzBadge } from "#lib/models/badge.js";
 import type { TwitchClient } from "#lib/twitch/client.js";
 
 import * as cache from "#lib/cache.js";
 import { globalBadgesQuery } from "#lib/graphql/twitch.js";
 import { log } from "#lib/log.js";
-import { BADGE_SETS, Badge } from "#lib/models/badge.js";
-import { fetchJson } from "#lib/util/http.js";
+import { Badge } from "#lib/models/badge.js";
+import { badgeProviders } from "#lib/plugins/registry.js";
 import { latest, once, type Latest, type Once } from "#lib/util/resource.js";
 
-interface BttvUser {
-	providerId: string;
-	badge: BttvBadge;
-}
-
-interface FfzResponse {
-	badges: FfzBadge[];
-	users: Record<string, number[]>;
-}
-
-const FFZ_BOT_BADGE = 2;
-
-export const BADGE_PROVIDERS = ["twitch", "bttv", "ffz"] as const;
-
-export type BadgeProvider = (typeof BADGE_PROVIDERS)[number];
+const TWITCH = "twitch";
 
 export class BadgeManager extends SvelteMap<string, Badge> {
 	/**
@@ -35,93 +21,31 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	/**
 	 * Providers whose next load should bypass the cache.
 	 */
-	readonly #forced = new Set<BadgeProvider>();
+	readonly #forced = new Set<string>();
 
-	readonly #loads: Record<BadgeProvider, Once<void>> = {
-		twitch: this.#cached(
-			"twitch",
-			async (signal) => {
-				const { badges } = await this.client.gql(globalBadgesQuery, undefined, { signal });
-				return (badges ?? []).filter((data) => data != null);
-			},
-			(badges) => {
-				for (const data of badges) {
-					const badge = Badge.fromGql(data);
-					this.set(badge.id, badge);
-				}
-			},
-		),
-		bttv: this.#cached(
-			"bttv",
-			(signal) =>
-				fetchJson<BttvUser[]>("https://api.betterttv.net/3/cached/badges", { signal }),
-			(users) => {
-				for (const user of users) {
-					const badge = this.getOrInsertComputed(
-						Badge.key(BADGE_SETS.bttv, user.badge.type.toString()),
-						() =>
-							new Badge({
-								setId: BADGE_SETS.bttv,
-								version: user.badge.type.toString(),
-								title: user.badge.description,
-								description: user.badge.description,
-								imageUrl: user.badge.svg,
-							}),
-					);
-
-					this.give(user.providerId, badge);
-				}
-			},
-		),
-		ffz: this.#cached(
-			"ffz",
-			(signal) =>
-				fetchJson<FfzResponse>("https://api.frankerfacez.com/v1/badges/ids", { signal }),
-			(data) => {
-				const badges = new Map<string, Badge>();
-
-				for (const info of data.badges) {
-					// Twitch already has a bot badge so we don't need the FFZ one
-					if (info.id === FFZ_BOT_BADGE) continue;
-
-					const badge = new Badge({
-						setId: BADGE_SETS.ffz,
-						version: info.id.toString(),
-						title: info.title,
-						description: info.title,
-						color: info.color,
-						imageUrl: info.urls["4"],
-					});
-
-					badges.set(badge.version, badge);
-					this.set(badge.id, badge);
-				}
-
-				for (const [version, users] of Object.entries(data.users)) {
-					const badge = badges.get(version);
-					if (!badge) continue;
-
-					for (const id of users) {
-						this.give(id.toString(), badge);
-					}
-				}
-			},
-		),
-	};
-
-	readonly #requests: Record<BadgeProvider, Latest> = {
-		twitch: latest(),
-		bttv: latest(),
-		ffz: latest(),
-	};
+	readonly #loads = new Map<string, Once<void>>();
+	readonly #requests = new Map<string, Latest>();
 
 	public constructor(public readonly client: TwitchClient) {
 		super();
 	}
 
+	/**
+	 * The providers whose badges can be loaded.
+	 */
+	public get providers() {
+		return [
+			TWITCH,
+			...badgeProviders
+				.values()
+				.filter((provider) => provider.load)
+				.map((provider) => provider.setId),
+		];
+	}
+
 	public override clear() {
-		for (const provider of BADGE_PROVIDERS) {
-			this.#reset(provider);
+		for (const name of this.#loads.keys()) {
+			this.#reset(name);
 		}
 
 		this.users.clear();
@@ -129,22 +53,29 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	}
 
 	/**
-	 * Retrieves the global badges of the given providers once until cleared or
-	 * a reload is forced. Cached badges are used immediately and refreshed in
-	 * the background if stale.
+	 * Retrieves the global badges of the given providers, or every enabled one,
+	 * once until cleared or a reload is forced. Cached badges are used
+	 * immediately and refreshed in the background if stale. Badges from
+	 * providers that are no longer registered are removed.
 	 */
-	public async fetch(providers: readonly BadgeProvider[] = BADGE_PROVIDERS, force = false) {
+	public async fetch(providers?: readonly string[], force = false) {
+		this.#prune();
+
+		const names =
+			providers ??
+			this.providers.filter((name) => name === TWITCH || badgeProviders.get(name)?.enabled());
+
 		await Promise.all(
-			providers.map(async (provider) => {
+			names.map(async (name) => {
 				if (force) {
-					this.#forced.add(provider);
-					this.#reset(provider);
+					this.#forced.add(name);
+					this.#reset(name);
 				}
 
 				try {
-					await this.#loads[provider]();
+					await this.#load(name)?.();
 				} catch (error) {
-					log.warn(`Failed to load ${provider} badges`, error);
+					log.warn(`Failed to load ${name} badges`, error);
 				}
 			}),
 		);
@@ -162,9 +93,102 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 		this.users.set(userId, index === -1 ? [...badges, badge] : badges.with(index, badge));
 	}
 
-	#reset(provider: BadgeProvider) {
-		this.#requests[provider].abort();
-		this.#loads[provider].reset();
+	#load(name: string) {
+		const existing = this.#loads.get(name);
+		if (existing) return existing;
+
+		let load: Once<void>;
+
+		if (name === TWITCH) {
+			load = this.#cached(
+				TWITCH,
+				`badges:${TWITCH}:global`,
+				async (signal) => {
+					const { badges } = await this.client.gql(globalBadgesQuery, undefined, {
+						signal,
+					});
+
+					return (badges ?? []).filter((data) => data != null);
+				},
+				(badges) => {
+					for (const data of badges) {
+						const badge = Badge.fromGql(data);
+						this.set(badge.id, badge);
+					}
+				},
+			);
+		} else {
+			const provider = badgeProviders.get(name);
+			const fetcher = provider?.load;
+
+			if (!fetcher) return undefined;
+
+			load = this.#cached(name, `badges:${name}`, fetcher, (set) => this.#apply(name, set));
+		}
+
+		this.#loads.set(name, load);
+
+		return load;
+	}
+
+	#apply(setId: string, set: BadgeSet) {
+		const badges = new Map<string, Badge>();
+
+		for (const data of set.badges) {
+			const badge = new Badge({
+				setId,
+				version: data.version,
+				title: data.title,
+				description: data.description ?? data.title,
+				color: data.color,
+				imageUrl: data.imageUrl,
+			});
+
+			badges.set(badge.version, badge);
+			this.set(badge.id, badge);
+		}
+
+		for (const [version, users] of Object.entries(set.users)) {
+			const badge = badges.get(version);
+			if (!badge) continue;
+
+			for (const id of users) {
+				this.give(id, badge);
+			}
+		}
+	}
+
+	/**
+	 * Removes the badges of providers that have been unregistered, e.g. because
+	 * their plugin was disabled.
+	 */
+	#prune() {
+		for (const name of this.#loads.keys()) {
+			if (name === TWITCH || badgeProviders.has(name)) continue;
+
+			this.#reset(name);
+			this.#loads.delete(name);
+
+			for (const [id, badge] of this) {
+				if (badge.setId === name) this.delete(id);
+			}
+
+			for (const [userId, badges] of this.users) {
+				const kept = badges.filter((badge) => badge.setId !== name);
+				if (kept.length === badges.length) continue;
+
+				if (kept.length) {
+					this.users.set(userId, kept);
+				} else {
+					this.users.delete(userId);
+				}
+			}
+		}
+	}
+
+	#reset(name: string) {
+		this.#requests.get(name)?.abort();
+		this.#loads.get(name)?.reset();
 	}
 
 	/**
@@ -172,17 +196,18 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	 * reapplying newer ones once they've been revalidated.
 	 */
 	#cached<T>(
-		provider: BadgeProvider,
+		name: string,
+		key: string,
 		fetcher: (signal: AbortSignal) => Promise<T>,
 		apply: (data: T) => void,
 	) {
 		return once(async () => {
-			const force = this.#forced.delete(provider);
-			const signal = this.#requests[provider].next();
+			const force = this.#forced.delete(name);
+			const signal = this.#requests.getOrInsertComputed(name, latest).next();
 			let data: T;
 
 			try {
-				data = await cache.revalidate(`badges:${provider}:global`, () => fetcher(signal), {
+				data = await cache.revalidate(key, () => fetcher(signal), {
 					force,
 					signal,
 					onRevalidate: apply,
