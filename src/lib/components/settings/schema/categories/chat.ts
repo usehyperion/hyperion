@@ -43,18 +43,6 @@ export default {
 			label: "Badges",
 			fields: [
 				{
-					id: "chat.badges.ffz",
-					type: "switch",
-					label: "Enable FrankerFaceZ badges",
-					description: "Show badges from [FrankerFaceZ](https://www.frankerfacez.com/).",
-				},
-				{
-					id: "chat.badges.bttv",
-					type: "switch",
-					label: "Enable BetterTTV badges",
-					description: "Show badges from [BetterTTV](https://betterttv.com/).",
-				},
-				{
 					id: "chat.badges.seventv",
 					type: "switch",
 					label: "Enable 7TV badges",
@@ -111,20 +99,6 @@ export default {
 			type: "group",
 			label: "Emotes",
 			fields: [
-				{
-					id: "chat.emotes.ffz",
-					type: "switch",
-					label: "Enable FrankerFaceZ emotes",
-					description:
-						"Show and autocomplete emotes from [FrankerFaceZ](https://www.frankerfacez.com/).",
-				},
-				{
-					id: "chat.emotes.bttv",
-					type: "switch",
-					label: "Enable BetterTTV emotes",
-					description:
-						"Show and autocomplete emotes from [BetterTTV](https://betterttv.com/).",
-				},
 				{
 					id: "chat.emotes.seventv",
 					type: "switch",

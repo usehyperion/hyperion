@@ -1,0 +1,24 @@
+{
+	"name": "@usehyperion/plugin-ffz",
+	"version": "0.1.0",
+	"private": true,
+	"description": "FrankerFaceZ emotes and badges for Hyperion",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
+	},
+	"devDependencies": {
+		"@usehyperion/plugin": "workspace:^",
+		"svelte": "^5.57.3",
+		"vite": "catalog:"
+	},
+	"peerDependencies": {
+		"svelte": "^5.57.3"
+	},
+	"hyperion": {
+		"id": "ffz",
+		"name": "FrankerFaceZ",
+		"description": "Emotes and badges from [FrankerFaceZ](https://www.frankerfacez.com/)."
+	}
+}

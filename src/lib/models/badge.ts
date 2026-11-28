@@ -1,19 +1,5 @@
 import type { Badge as ApiBadge } from "#lib/graphql/twitch.js";
 
-export interface BttvBadge {
-	type: number;
-	description: string;
-	svg: string;
-}
-
-export interface FfzBadge {
-	id: number;
-	name: string;
-	title: string;
-	color: string;
-	urls: Record<string, string>;
-}
-
 interface BadgeData {
 	setId: string;
 	version: string;
@@ -25,8 +11,6 @@ interface BadgeData {
 
 export const BADGE_SETS = {
 	seventv: "7tv",
-	bttv: "bttv",
-	ffz: "ffz",
 } as const;
 
 export class Badge {

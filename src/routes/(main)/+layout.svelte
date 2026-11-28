@@ -9,9 +9,8 @@
 	import Sidebar from "#lib/components/Sidebar.svelte";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
 	import { dialogs, openDialog } from "#lib/dialog.js";
-	import { THIRD_PARTY_PROVIDERS } from "#lib/emotes.js";
 	import { log } from "#lib/log.js";
-	import { settings } from "#lib/settings.js";
+	import { badgeProviders, emoteProviders } from "#lib/plugins/registry.js";
 	import { onDragStart, onDragOver, onDragMove, onDragEnd } from "#lib/splits/events.js";
 	import { updater } from "#lib/updater.svelte.js";
 
@@ -31,12 +30,14 @@
 	});
 
 	$effect(() => {
-		for (const { emotesSetting } of THIRD_PARTY_PROVIDERS) {
-			void settings.state[emotesSetting];
-		}
+		// Load or remove emotes and badges as providers are registered,
+		// unregistered, enabled, or disabled.
+		for (const provider of emoteProviders.values()) provider.enabled();
+		for (const provider of badgeProviders.values()) provider.enabled();
 
 		untrack(() => {
 			void app.emotes.fetch();
+			void app.badges.fetch();
 
 			for (const channel of app.channels.values()) {
 				if (channel.joined) void channel.emotes.fetch();

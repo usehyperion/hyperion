@@ -1,10 +1,13 @@
 <script lang="ts">
+	import TwitchIcon from "~icons/logos/twitch";
+
 	import type { Emote, EmoteProvider, EmoteSet } from "#lib/emotes.js";
 	import type { Channel } from "#lib/models/channel.svelte.js";
 
 	import { app } from "#lib/app.svelte.js";
-	import { PROVIDER_ICONS, THIRD_PARTY_PROVIDERS, toProviderSets } from "#lib/emotes.js";
+	import { globalSetMeta, toProviderSets } from "#lib/emotes.js";
 	import { IconEmotes, IconSearch } from "#lib/icons.js";
+	import { emoteProviders } from "#lib/plugins/registry.js";
 
 	import Button from "../ui/Button.svelte";
 	import InputGroup from "../ui/InputGroup.svelte";
@@ -19,12 +22,10 @@
 
 	const { channel }: Props = $props();
 
-	const TABS = (["Twitch", ...THIRD_PARTY_PROVIDERS.map((p) => p.id)] as const).map(
-		(provider) => ({
-			provider,
-			icon: PROVIDER_ICONS[provider],
-		}),
-	);
+	const tabs = $derived([
+		{ provider: "Twitch", icon: TwitchIcon },
+		...emoteProviders.values().map((p) => ({ provider: p.name, icon: p.icon })),
+	]);
 
 	let query = $state("");
 	let activeProvider = $state<EmoteProvider>("Twitch");
@@ -32,18 +33,13 @@
 	const providerSets = $derived.by(() => {
 		const sets = [
 			...toProviderSets(channel.emotes.values(), (provider) => ({
-				id: `${provider.id}:${channel.id}`,
-				name: `${channel.user.displayName}: ${provider.id}`,
+				id: `${provider.name}:${channel.id}`,
+				name: `${channel.user.displayName}: ${provider.name}`,
 				owner: channel.user,
 				global: false,
 			})),
 			...(app.user?.emoteSets.values() ?? []),
-			...toProviderSets(app.emotes.values(), ({ global }) => ({
-				id: global.owner.id,
-				name: global.name,
-				owner: global.owner,
-				global: true,
-			})),
+			...toProviderSets(app.emotes.values(), globalSetMeta),
 		];
 
 		const grouped: Partial<Record<EmoteProvider, EmoteSet[]>> = {};
@@ -105,13 +101,13 @@
 		bind:value={
 			() => activeProvider,
 			(value) => {
-				if (value) activeProvider = value as EmoteProvider;
+				if (value) activeProvider = value;
 			}
 		}
 	>
 		<div class="emote-picker-header flex shrink-0 flex-col gap-2 border-b border-line p-2">
 			<Tabs.List aria-label="Emote provider">
-				{#each TABS as tab (tab.provider)}
+				{#each tabs as tab (tab.provider)}
 					<Tabs.Tab
 						value={tab.provider}
 						disabled={!providerSets[tab.provider]?.length}
@@ -135,7 +131,7 @@
 			</InputGroup>
 		</div>
 
-		{#each TABS as tab (tab.provider)}
+		{#each tabs as tab (tab.provider)}
 			<Tabs.Panel class="flex min-h-0 flex-1 flex-col rounded-none" value={tab.provider}>
 				{#if query}
 					<Results emotes={results} onpick={appendEmote} />
