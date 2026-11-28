@@ -1,0 +1,32 @@
+{
+	"name": "@usehyperion/plugin",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Types and build tooling for Hyperion plugins",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./vite": "./src/vite.ts",
+		"./tsconfig.json": "./tsconfig.base.json",
+		"./package.json": "./package.json"
+	},
+	"devDependencies": {
+		"@sveltejs/vite-plugin-svelte": "^7.0.0",
+		"@types/node": "^26.6.6",
+		"svelte": "^5.57.3",
+		"vite": "catalog:"
+	},
+	"peerDependencies": {
+		"@sveltejs/vite-plugin-svelte": "^7.0.0",
+		"svelte": "^5.57.3",
+		"vite": "*"
+	},
+	"peerDependenciesMeta": {
+		"@sveltejs/vite-plugin-svelte": {
+			"optional": true
+		},
+		"vite": {
+			"optional": true
+		}
+	}
+}
