@@ -20,13 +20,10 @@ export type Settings = {
 	"chat.newSeparator": boolean;
 	"chat.embeds": boolean;
 	"chat.gifs": boolean;
-	"chat.badges.seventv": boolean;
 	"chat.usernames.localized": boolean;
 	"chat.usernames.readable": boolean;
 	"chat.usernames.randomColor": boolean;
-	"chat.usernames.paint": boolean;
 	"chat.usernames.mentionStyle": "none" | "colored" | "painted";
-	"chat.emotes.seventv": boolean;
 	"chat.emotes.padding": number;
 	"chat.messages.duplicateBypass": boolean;
 	"chat.messages.history.enabled": boolean;
@@ -64,13 +61,10 @@ const defaults: Settings = {
 	"chat.newSeparator": false,
 	"chat.embeds": true,
 	"chat.gifs": true,
-	"chat.badges.seventv": true,
 	"chat.usernames.localized": true,
 	"chat.usernames.readable": true,
 	"chat.usernames.randomColor": false,
-	"chat.usernames.paint": true,
 	"chat.usernames.mentionStyle": "painted",
-	"chat.emotes.seventv": true,
 	"chat.emotes.padding": 0,
 	"chat.messages.duplicateBypass": true,
 	"chat.messages.history.enabled": true,

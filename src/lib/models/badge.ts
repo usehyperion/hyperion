@@ -9,10 +9,6 @@ interface BadgeData {
 	imageUrl: string;
 }
 
-export const BADGE_SETS = {
-	seventv: "7tv",
-} as const;
-
 export class Badge {
 	public static key(setId: string, version: string) {
 		return `${setId}:${version}`;

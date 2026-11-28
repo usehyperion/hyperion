@@ -4,7 +4,7 @@ import type { Handler, Source } from "./helper";
 
 const handlers = new Map<string, Handler>();
 
-const imports = import.meta.glob<Handler>(["./irc/*.ts", "./pubsub/*.ts", "./seventv/*.ts"], {
+const imports = import.meta.glob<Handler>(["./irc/*.ts", "./pubsub/*.ts"], {
 	eager: true,
 	import: "default",
 });

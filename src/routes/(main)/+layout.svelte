@@ -32,12 +32,18 @@
 	$effect(() => {
 		// Load or remove emotes and badges as providers are registered,
 		// unregistered, enabled, or disabled.
-		for (const provider of emoteProviders.values()) provider.enabled();
-		for (const provider of badgeProviders.values()) provider.enabled();
+		for (const provider of emoteProviders.values()) {
+			provider.enabled();
+		}
+
+		for (const provider of badgeProviders.values()) {
+			provider.enabled();
+		}
 
 		untrack(() => {
 			void app.emotes.fetch();
 			void app.badges.fetch();
+			void app.user?.loadEmoteSets();
 
 			for (const channel of app.channels.values()) {
 				if (channel.joined) void channel.emotes.fetch();

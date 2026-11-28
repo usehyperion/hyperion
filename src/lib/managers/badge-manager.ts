@@ -1,4 +1,4 @@
-import type { BadgeSet } from "@usehyperion/plugin";
+import type { BadgeData, BadgeSet } from "@usehyperion/plugin";
 import { SvelteMap } from "svelte/reactivity";
 
 import type { TwitchClient } from "#lib/twitch/client.js";
@@ -82,6 +82,35 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	}
 
 	/**
+	 * Adds or replaces one of a provider's badges.
+	 */
+	public setBadge(setId: string, data: BadgeData) {
+		const badge = new Badge({
+			setId,
+			version: data.version,
+			title: data.title,
+			description: data.description ?? data.title,
+			color: data.color,
+			imageUrl: data.imageUrl,
+		});
+
+		this.set(badge.id, badge);
+
+		return badge;
+	}
+
+	/**
+	 * Gives one of a provider's badges to a user if the badge is known.
+	 */
+	public giveVersion(setId: string, userId: string, version: string) {
+		const badge = this.get(Badge.key(setId, version));
+
+		if (badge) {
+			this.give(userId, badge);
+		}
+	}
+
+	/**
 	 * Gives a provider badge to a user, replacing an older copy of it.
 	 */
 	public give(userId: string, badge: Badge) {
@@ -135,17 +164,8 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 		const badges = new Map<string, Badge>();
 
 		for (const data of set.badges) {
-			const badge = new Badge({
-				setId,
-				version: data.version,
-				title: data.title,
-				description: data.description ?? data.title,
-				color: data.color,
-				imageUrl: data.imageUrl,
-			});
-
+			const badge = this.setBadge(setId, data);
 			badges.set(badge.version, badge);
-			this.set(badge.id, badge);
 		}
 
 		for (const [version, users] of Object.entries(set.users)) {

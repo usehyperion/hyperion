@@ -10,6 +10,9 @@
 		"./tsconfig.json": "./tsconfig.base.json",
 		"./package.json": "./package.json"
 	},
+	"dependencies": {
+		"@usehyperion/types": "workspace:^"
+	},
 	"devDependencies": {
 		"@sveltejs/vite-plugin-svelte": "^7.0.0",
 		"@types/node": "^26.6.6",

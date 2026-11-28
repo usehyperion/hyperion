@@ -1,15 +1,13 @@
-import type { Emote } from "@usehyperion/plugin";
+import type { EmoteData } from "@usehyperion/plugin";
+import type { Emote } from "@usehyperion/types";
 import type { Component } from "svelte";
 
 import TwitchIcon from "~icons/logos/twitch";
 
-import type { Emote as SevenTvEmote } from "./graphql/7tv";
 import type { User } from "./models/user.svelte";
 import type { EmoteProvider as RegisteredProvider } from "./plugins/registry";
-import type { EmoteChange } from "./seventv";
 
 import { emoteProviders } from "./plugins/registry";
-import { sevenTvFileUrl } from "./seventv";
 
 /**
  * The name of the provider an emote is from: `Twitch` or a registered
@@ -115,6 +113,14 @@ export function describeTwitchSet(
 	return known;
 }
 
+/**
+ * An emote from a provider, attributed to it. Copies the emote since providers
+ * may keep using the objects they returned.
+ */
+export function fromProvider(emote: EmoteData, provider: string): Emote {
+	return { ...emote, provider };
+}
+
 export function providerIcon(provider: EmoteProvider): Component | undefined {
 	return provider === "Twitch" ? TwitchIcon : emoteProviders.get(provider)?.icon;
 }
@@ -192,83 +198,4 @@ export function transformTwitchEmote(id: string, name: string): Emote {
 				`https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/${density}.0 ${density}x`,
 		),
 	};
-}
-
-interface SevenTvImage {
-	url: string;
-	format: string;
-	width: number;
-	height: number;
-	scale: number;
-}
-
-export function transform7tvEmote(
-	emote: { id: string; name: string; alias?: string; zeroWidth: boolean },
-	images: SevenTvImage[],
-): Emote {
-	const format = ["webp", "gif", "png"].find((f) => images.some((img) => img.format === f));
-
-	const candidates = images
-		.filter((img) => img.format === format)
-		.toSorted((a, b) => b.width - a.width);
-
-	const largest = candidates.at(0);
-	const scale = largest?.scale || 1;
-	const alias = emote.alias && emote.alias !== emote.name ? emote.alias : undefined;
-
-	return {
-		provider: "7TV",
-		id: emote.id,
-		name: emote.name,
-		alias,
-		displayName: alias ?? emote.name,
-		width: largest?.width ?? 28,
-		height: largest?.height ?? 28,
-		displayWidth: (largest?.width ?? 28) / scale,
-		displayHeight: (largest?.height ?? 28) / scale,
-		srcset: candidates.map((img) => `${img.url} ${img.scale}x`),
-		zeroWidth: emote.zeroWidth,
-	};
-}
-
-export function transformGql7tvEmote(emote: SevenTvEmote, alias?: string): Emote {
-	return transform7tvEmote(
-		{
-			id: emote.id,
-			name: emote.defaultName,
-			alias,
-			zeroWidth: emote.flags.defaultZeroWidth,
-		},
-		emote.images
-			.filter((img) => !img.url.includes("static"))
-			.map((img) => ({
-				url: img.url,
-				format: img.mime.split("/").at(-1) ?? "",
-				width: img.width,
-				height: img.height,
-				scale: img.scale,
-			})),
-	);
-}
-
-const ZERO_WIDTH_FLAG = 256;
-
-export function transformEvent7tvEmote(emote: EmoteChange): Emote {
-	const { host } = emote.data;
-
-	return transform7tvEmote(
-		{
-			id: emote.id,
-			name: emote.data.name,
-			alias: emote.name,
-			zeroWidth: (emote.data.flags & ZERO_WIDTH_FLAG) === ZERO_WIDTH_FLAG,
-		},
-		host.files.map((file) => ({
-			url: sevenTvFileUrl(host, file),
-			format: file.format.toLowerCase(),
-			width: file.width,
-			height: file.height,
-			scale: Number(file.name[0]) || 1,
-		})),
-	);
 }

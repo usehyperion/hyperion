@@ -2,7 +2,6 @@
 	"name": "@usehyperion/plugin-bttv",
 	"version": "0.1.0",
 	"private": true,
-	"description": "BetterTTV emotes and badges for Hyperion",
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
