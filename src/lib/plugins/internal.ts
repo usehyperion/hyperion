@@ -1,14 +1,20 @@
-import type { PluginDefinition, PluginManifest } from "@usehyperion/plugin";
-import seventv from "@usehyperion/plugin-7tv";
+import type {
+	PluginConstructor,
+	PluginManifest,
+	PluginModule,
+	PluginSettings,
+} from "@usehyperion/plugin";
+import * as seventv from "@usehyperion/plugin-7tv";
 import seventvPackage from "@usehyperion/plugin-7tv/package.json";
-import bttv from "@usehyperion/plugin-bttv";
+import * as bttv from "@usehyperion/plugin-bttv";
 import bttvPackage from "@usehyperion/plugin-bttv/package.json";
-import ffz from "@usehyperion/plugin-ffz";
+import * as ffz from "@usehyperion/plugin-ffz";
 import ffzPackage from "@usehyperion/plugin-ffz/package.json";
 
 export interface InstalledPlugin {
 	readonly manifest: PluginManifest;
-	readonly definition: PluginDefinition;
+	readonly main: PluginConstructor;
+	readonly settings: PluginSettings;
 }
 
 interface PluginPackage {
@@ -19,7 +25,7 @@ interface PluginPackage {
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED_SETTINGS = new Set(["enabled"]);
 
-function bundled(pkg: PluginPackage, definition: PluginDefinition): InstalledPlugin {
+function bundled(pkg: PluginPackage, module: PluginModule): InstalledPlugin {
 	const manifest = {
 		...pkg.hyperion,
 		version: pkg.version,
@@ -29,13 +35,19 @@ function bundled(pkg: PluginPackage, definition: PluginDefinition): InstalledPlu
 		throw new Error(`Plugin id "${manifest.id}" must be lowercase letters, digits, and dashes`);
 	}
 
-	for (const key of Object.keys(definition.settings ?? {})) {
+	const settings = module.default.settings ?? {};
+
+	for (const key of Object.keys(settings)) {
 		if (RESERVED_SETTINGS.has(key)) {
 			throw new Error(`Plugin "${manifest.id}" uses the reserved setting "${key}"`);
 		}
 	}
 
-	return { manifest, definition };
+	return {
+		manifest,
+		settings,
+		main: module.default,
+	};
 }
 
 export const plugins: readonly InstalledPlugin[] = [

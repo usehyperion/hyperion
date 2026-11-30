@@ -20,12 +20,23 @@ function toField(plugin: InstalledPlugin, key: string, setting: PluginSetting): 
 
 	switch (setting.type) {
 		case "switch":
-			return { ...base, type: "switch" };
+			return {
+				...base,
+				type: "switch",
+			};
 		case "input":
-			return { ...base, type: "input", placeholder: setting.placeholder };
+			return {
+				...base,
+				type: "input",
+				placeholder: setting.placeholder,
+			};
 		case "radio":
 		case "select":
-			return { ...base, type: setting.type, items: setting.items };
+			return {
+				...base,
+				type: setting.type,
+				items: setting.items,
+			};
 	}
 
 	return {
@@ -54,7 +65,7 @@ export default {
 				description: plugin.manifest.description,
 				keywords: ["plugin", plugin.manifest.id],
 			},
-			...Object.entries(plugin.definition.settings ?? {}).map(([key, setting]) =>
+			...Object.entries(plugin.settings).map(([key, setting]) =>
 				toField(plugin, key, setting),
 			),
 		],

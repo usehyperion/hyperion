@@ -1,4 +1,11 @@
-import { definePlugin, type BadgeData, type EmoteData } from "@usehyperion/plugin";
+import {
+	Plugin,
+	type BadgeData,
+	type BadgeSet,
+	type Channel,
+	type EmoteData,
+	type LoadContext,
+} from "@usehyperion/plugin";
 
 import Icon from "./Icon.svelte";
 import logo from "./logo.svg";
@@ -43,71 +50,74 @@ function toEmote(emote: BttvEmote): EmoteData {
 	};
 }
 
-export default definePlugin({
-	settings: {
-		emotes: {
-			type: "switch",
-			label: "Enable emotes",
-			description: "Show and autocomplete emotes from BetterTTV.",
-			default: true,
-		},
-		badges: {
-			type: "switch",
-			label: "Enable badges",
-			description: "Show badges from BetterTTV.",
-			default: true,
-		},
+export default class Bttv extends Plugin.withSettings({
+	emotes: {
+		type: "switch",
+		label: "Enable emotes",
+		description: "Show and autocomplete emotes from BetterTTV.",
+		default: true,
 	},
-	setup(ctx) {
-		ctx.emotes.provide({
+	badges: {
+		type: "switch",
+		label: "Enable badges",
+		description: "Show badges from BetterTTV.",
+		default: true,
+	},
+}) {
+	public onload() {
+		this.emotes.provide({
 			name: NAME,
 			icon: Icon,
 			logo,
-			enabled: () => ctx.settings.emotes,
-			async global({ signal }) {
-				const emotes = await ctx.http.json<BttvEmote[]>(`${API}/cached/emotes/global`, {
-					signal,
-				});
-
-				return emotes.map(toEmote);
-			},
-			async channel(channel, { signal }) {
-				const user = await ctx.http.json<BttvUser | null>(
-					`${API}/cached/users/twitch/${channel.id}`,
-					{ notFound: null, signal },
-				);
-
-				return user ? [...user.channelEmotes, ...user.sharedEmotes].map(toEmote) : [];
-			},
+			enabled: () => this.settings.emotes,
+			global: (load) => this.#globalEmotes(load),
+			channel: (channel, load) => this.#channelEmotes(channel, load),
 		});
 
-		ctx.badges.provide({
+		this.badges.provide({
 			name: NAME,
-			enabled: () => ctx.settings.badges,
-			async load({ signal }) {
-				const owners = await ctx.http.json<BttvBadgeOwner[]>(`${API}/cached/badges`, {
-					signal,
-				});
-
-				const badges = new Map<string, BadgeData>();
-				const users: Record<string, string[]> = {};
-
-				for (const { providerId, badge } of owners) {
-					const version = badge.type.toString();
-
-					if (!badges.has(version)) {
-						badges.set(version, {
-							version,
-							title: badge.description,
-							imageUrl: badge.svg,
-						});
-					}
-
-					(users[version] ??= []).push(providerId);
-				}
-
-				return { badges: [...badges.values()], users };
-			},
+			enabled: () => this.settings.badges,
+			load: (load) => this.#badges(load),
 		});
-	},
-});
+	}
+
+	async #globalEmotes({ signal }: LoadContext) {
+		const emotes = await this.http.json<BttvEmote[]>(`${API}/cached/emotes/global`, {
+			signal,
+		});
+
+		return emotes.map(toEmote);
+	}
+
+	async #channelEmotes(channel: Channel, { signal }: LoadContext) {
+		const user = await this.http.json<BttvUser | null>(
+			`${API}/cached/users/twitch/${channel.id}`,
+			{ notFound: null, signal },
+		);
+
+		return user ? [...user.channelEmotes, ...user.sharedEmotes].map(toEmote) : [];
+	}
+
+	async #badges({ signal }: LoadContext): Promise<BadgeSet> {
+		const owners = await this.http.json<BttvBadgeOwner[]>(`${API}/cached/badges`, { signal });
+
+		const badges = new Map<string, BadgeData>();
+		const users: Record<string, string[]> = {};
+
+		for (const { providerId, badge } of owners) {
+			const version = badge.type.toString();
+
+			if (!badges.has(version)) {
+				badges.set(version, {
+					version,
+					title: badge.description,
+					imageUrl: badge.svg,
+				});
+			}
+
+			(users[version] ??= []).push(providerId);
+		}
+
+		return { badges: [...badges.values()], users };
+	}
+}

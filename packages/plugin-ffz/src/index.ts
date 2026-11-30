@@ -1,4 +1,11 @@
-import { definePlugin, type BadgeData, type EmoteData } from "@usehyperion/plugin";
+import {
+	Plugin,
+	type BadgeData,
+	type BadgeSet,
+	type Channel,
+	type EmoteData,
+	type LoadContext,
+} from "@usehyperion/plugin";
 
 import Icon from "./Icon.svelte";
 import logo from "./logo.svg";
@@ -57,65 +64,70 @@ function toEmote(emote: FfzEmote): EmoteData {
 	};
 }
 
-export default definePlugin({
-	settings: {
-		emotes: {
-			type: "switch",
-			label: "Enable emotes",
-			description: "Show and autocomplete emotes from FrankerFaceZ.",
-			default: true,
-		},
-		badges: {
-			type: "switch",
-			label: "Enable badges",
-			description: "Show badges from FrankerFaceZ.",
-			default: true,
-		},
+export default class Ffz extends Plugin.withSettings({
+	emotes: {
+		type: "switch",
+		label: "Enable emotes",
+		description: "Show and autocomplete emotes from FrankerFaceZ.",
+		default: true,
 	},
-	setup(ctx) {
-		ctx.emotes.provide({
+	badges: {
+		type: "switch",
+		label: "Enable badges",
+		description: "Show badges from FrankerFaceZ.",
+		default: true,
+	},
+}) {
+	public onload() {
+		this.emotes.provide({
 			name: NAME,
 			icon: Icon,
 			logo,
-			enabled: () => ctx.settings.emotes,
-			async global({ signal }) {
-				const data = await ctx.http.json<GlobalSets>(`${API}/set/global`, { signal });
-				return data.sets[GLOBAL_SET].emoticons.map(toEmote);
-			},
-			async channel(channel, { signal }) {
-				const data = await ctx.http.json<Room | null>(`${API}/room/id/${channel.id}`, {
-					notFound: null,
-					signal,
-				});
-
-				return data?.sets[data.room.set].emoticons.map(toEmote) ?? [];
-			},
+			enabled: () => this.settings.emotes,
+			global: (load) => this.#globalEmotes(load),
+			channel: (channel, load) => this.#channelEmotes(channel, load),
 		});
 
-		ctx.badges.provide({
+		this.badges.provide({
 			name: NAME,
-			enabled: () => ctx.settings.badges,
-			async load({ signal }) {
-				const data = await ctx.http.json<Badges>(`${API}/badges/ids`, { signal });
-
-				const badges: BadgeData[] = data.badges
-					.filter((badge) => badge.id !== BOT_BADGE)
-					.map((badge) => ({
-						version: badge.id.toString(),
-						title: badge.title,
-						color: badge.color,
-						imageUrl: badge.urls["4"],
-					}));
-
-				const users = Object.fromEntries(
-					Object.entries(data.users).map(([version, ids]) => [
-						version,
-						ids.map((id) => id.toString()),
-					]),
-				);
-
-				return { badges, users };
-			},
+			enabled: () => this.settings.badges,
+			load: (load) => this.#badges(load),
 		});
-	},
-});
+	}
+
+	async #globalEmotes({ signal }: LoadContext) {
+		const data = await this.http.json<GlobalSets>(`${API}/set/global`, { signal });
+		return data.sets[GLOBAL_SET].emoticons.map(toEmote);
+	}
+
+	async #channelEmotes(channel: Channel, { signal }: LoadContext) {
+		const data = await this.http.json<Room | null>(`${API}/room/id/${channel.id}`, {
+			notFound: null,
+			signal,
+		});
+
+		return data?.sets[data.room.set].emoticons.map(toEmote) ?? [];
+	}
+
+	async #badges({ signal }: LoadContext): Promise<BadgeSet> {
+		const data = await this.http.json<Badges>(`${API}/badges/ids`, { signal });
+
+		const badges: BadgeData[] = data.badges
+			.filter((badge) => badge.id !== BOT_BADGE)
+			.map((badge) => ({
+				version: badge.id.toString(),
+				title: badge.title,
+				color: badge.color,
+				imageUrl: badge.urls["4"],
+			}));
+
+		const users = Object.fromEntries(
+			Object.entries(data.users).map(([version, ids]) => [
+				version,
+				ids.map((id) => id.toString()),
+			]),
+		);
+
+		return { badges, users };
+	}
+}
