@@ -9,8 +9,10 @@ import type { BuiltManifest } from "./index";
 
 export interface HyperionOptions {
 	/**
-	 * The path of the module that default exports the plugin definition,
-	 * relative to the Vite root. The default is `src/index.ts`.
+	 * The path of the module that default exports the plugin class,
+	 * relative to the Vite root.
+	 *
+	 * @default "src/index.ts"
 	 */
 	entry?: string;
 }
@@ -27,20 +29,10 @@ const API_PACKAGE = "@usehyperion/plugin";
 const ENTRY_FILE = "index.js";
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/**
- * Modules that the build leaves as imports because the app supplies them at
- * runtime. Svelte must come from the app, because reactivity and context only
- * work inside one copy of the Svelte runtime.
- */
+// Modules that the build leaves as imports because the app supplies them at
+// runtime.
 const SHARED = /^svelte(?:\/|$)/;
 
-/**
- * Returns the Vite plugins that build a Hyperion plugin in library mode.
- *
- * The build reads the manifest from the `hyperion` field in package.json and
- * fails if a field is missing or the id is not valid. Svelte imports stay
- * external, and component styles are inlined into the JavaScript.
- */
 export function hyperion(options: HyperionOptions = {}): PluginOption[] {
 	let root = process.cwd();
 	let manifest: BuiltManifest;
@@ -105,7 +97,7 @@ function readManifest(root: string, fail: (message: string) => never): BuiltMani
 	const id = field("id");
 
 	if (!ID_REGEX.test(id)) {
-		fail(`"hyperion.id" must be lowercase letters, digits, and dashes, got "${id}"`);
+		fail(`"hyperion.id" can only contain lowercase letters, digits, and dashes, got "${id}"`);
 	}
 
 	const range =

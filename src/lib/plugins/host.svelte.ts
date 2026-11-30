@@ -90,7 +90,16 @@ function activate(plugin: InstalledPlugin): Dispose | undefined {
 	}
 
 	try {
-		const destroy = $effect.root(() => plugin.definition.setup(ctx));
+		// Run the constructor inside the root too so field initializers can
+		// create effects.
+		const destroy = $effect.root(() => {
+			const instance = new plugin.main(ctx);
+			instance.onload();
+
+			// First so it runs last, after what the plugin registered is
+			// removed.
+			disposers.unshift(() => instance.onunload());
+		});
 
 		// Registered last so it runs first, before what the plugin registered
 		// is removed.
@@ -214,7 +223,7 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 				);
 			},
 		},
-		onDispose(cleanup) {
+		register(cleanup) {
 			track(cleanup);
 		},
 	};
@@ -271,7 +280,7 @@ function emoteScope(
 function createSettings(plugin: InstalledPlugin): SettingValues<PluginSettings> {
 	const values = {};
 
-	for (const [key, setting] of Object.entries(plugin.definition.settings ?? {})) {
+	for (const [key, setting] of Object.entries(plugin.settings)) {
 		const id = settingKey(plugin.manifest.id, key);
 
 		Object.defineProperty(values, key, {

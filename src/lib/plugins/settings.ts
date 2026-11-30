@@ -17,10 +17,10 @@ export function enabledKey(pluginId: string) {
 export function pluginDefaults(plugins: readonly InstalledPlugin[]) {
 	const defaults: Record<PluginSettingKey, unknown> = {};
 
-	for (const { manifest, definition } of plugins) {
+	for (const { manifest, settings } of plugins) {
 		defaults[enabledKey(manifest.id)] = true;
 
-		for (const [key, setting] of Object.entries(definition.settings ?? {})) {
+		for (const [key, setting] of Object.entries(settings)) {
 			defaults[settingKey(manifest.id, key)] = setting.default;
 		}
 	}
