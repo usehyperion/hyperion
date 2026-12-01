@@ -89,23 +89,31 @@ function activate(plugin: InstalledPlugin): Dispose | undefined {
 		log.info(`Disabled plugin "${id}"`);
 	}
 
-	try {
-		// Run the constructor inside the root too so field initializers can
-		// create effects.
-		const destroy = $effect.root(() => {
+	// Stored as an object to prevent any value from passing
+	let failure: { error: unknown } | undefined;
+
+	// Run the constructor inside the root too so field initializers can create
+	// effects. Errors are caught inside so the root is still returned and the
+	// effects created before the error can be destroyed.
+	const destroy = $effect.root(() => {
+		try {
 			const instance = new plugin.main(ctx);
 			instance.onload();
 
 			// First so it runs last, after what the plugin registered is
 			// removed.
 			disposers.unshift(() => instance.onunload());
-		});
+		} catch (error) {
+			failure = { error };
+		}
+	});
 
-		// Registered last so it runs first, before what the plugin registered
-		// is removed.
-		disposers.push(destroy);
-	} catch (error) {
-		log.error(`Failed to enable plugin "${id}"`, error);
+	// Registered last so it runs first, before what the plugin registered is
+	// removed.
+	disposers.push(destroy);
+
+	if (failure) {
+		log.error(`Failed to enable plugin "${id}"`, failure.error);
 		dispose();
 
 		return undefined;
