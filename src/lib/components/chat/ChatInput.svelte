@@ -52,9 +52,27 @@
 	});
 
 	const send: KeyboardEventHandler<HTMLInputElement> = async (event) => {
-		if (!completer || event.defaultPrevented || suggesting) return;
+		if (!completer || event.defaultPrevented) return;
 
 		const input = event.currentTarget;
+
+		if (suggesting) {
+			// ui-sdk ignores shift+tab so the cycling behavior needs to be done
+			// manually; kinda gross but it works.
+			if (event.key === "Tab") {
+				event.preventDefault();
+
+				input.dispatchEvent(
+					new KeyboardEvent("keydown", {
+						key: event.shiftKey ? "ArrowUp" : "ArrowDown",
+						bubbles: true,
+						cancelable: true,
+					}),
+				);
+			}
+
+			return;
+		}
 
 		if (event.key === "Tab") {
 			event.preventDefault();
