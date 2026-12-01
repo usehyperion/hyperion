@@ -4,6 +4,7 @@ export const dialogs = {
 	about: "about-dialog",
 	join: "join-dialog",
 	settings: "settings-dialog",
+	plugin: (pluginId: string) => `plugin-dialog-${pluginId}`,
 	poll: (channelId: string) => `poll-dialog-${channelId}`,
 	prediction: (channelId: string) => `prediction-dialog-${channelId}`,
 	pinDuration: (messageId: string) => `pin-duration-dialog-${messageId}`,
