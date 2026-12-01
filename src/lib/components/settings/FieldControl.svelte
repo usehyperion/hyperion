@@ -9,7 +9,9 @@
 	import Slider from "#lib/components/ui/Slider.svelte";
 	import Switch from "#lib/components/ui/Switch.svelte";
 	import { settings } from "#lib/settings.js";
+	import { parseMarkdown } from "#lib/util/index.js";
 
+	import PluginCard from "./custom/plugins/PluginCard.svelte";
 	import FieldControl from "./FieldControl.svelte";
 
 	interface Props {
@@ -17,24 +19,7 @@
 	}
 
 	const { field }: Props = $props();
-
-	// Descriptions use a small subset of Markdown: inline code, links, bold,
-	// and italics.
-	function parseDescription(description: string) {
-		return description
-			.replace(/`([^`]+)`/g, "<code>$1</code>")
-			.replace(
-				/\[([^\]]+)\]\(([^)]+)\)/g,
-				'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
-			)
-			.replace(/(\*\*)(.*?)\1/g, "<strong>$2</strong>")
-			.replace(/(\*)(.*?)\1/g, "<em>$2</em>");
-	}
 </script>
-
-{#snippet markdown(text: string)}
-	{@html parseDescription(text)}
-{/snippet}
 
 {#if field.type === "group"}
 	<FieldSet class="gap-4" legend={field.label}>
@@ -45,13 +30,15 @@
 {:else}
 	{#snippet description()}
 		{#if field.description}
-			{@render markdown(field.description)}
+			{@html parseMarkdown(field.description)}
 		{/if}
 	{/snippet}
 
 	{@const described = field.description ? description : undefined}
 
-	{#if field.type === "custom"}
+	{#if field.type === "plugin"}
+		<PluginCard {field} />
+	{:else if field.type === "custom"}
 		<FieldSet legend={field.label} description={described}>
 			<field.component />
 		</FieldSet>
@@ -75,7 +62,9 @@
 			>
 				{#each field.items as option (option.value)}
 					{#snippet optionDescription()}
-						{#if option.description}{@render markdown(option.description)}{/if}
+						{#if option.description}
+							{@html parseMarkdown(option.description)}
+						{/if}
 					{/snippet}
 
 					<Field

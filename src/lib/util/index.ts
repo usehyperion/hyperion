@@ -44,3 +44,14 @@ export async function openMenu(event: MouseEvent, menufn: () => Promise<Menu>) {
 export function mentions(text: string, username: string | undefined) {
 	return !!username && new RegExp(`@${RegExp.escape(username)}\\b`, "i").test(text);
 }
+
+export function parseMarkdown(text: string) {
+	return text
+		.replace(/`([^`]+)`/g, "<code>$1</code>")
+		.replace(
+			/\[([^\]]+)\]\(([^)]+)\)/g,
+			'<a class="underline underline-offset-2 hover:text-fg" href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+		)
+		.replace(/(\*\*)(.*?)\1/g, "<strong>$2</strong>")
+		.replace(/(\*)(.*?)\1/g, "<em>$2</em>");
+}

@@ -1,5 +1,7 @@
 import type { Component } from "svelte";
 
+import type { InstalledPlugin } from "#lib/plugins/internal.js";
+import type { PluginSettingKey } from "#lib/plugins/settings.js";
 import type { Settings } from "#lib/settings.js";
 
 type SettingKey = keyof Settings;
@@ -35,6 +37,12 @@ interface GroupField {
 interface CustomField extends BaseField {
 	type: "custom";
 	component: Component;
+}
+
+export interface PluginField extends BaseField<PluginSettingKey> {
+	type: "plugin";
+	plugin: InstalledPlugin;
+	fields: SettingsField[];
 }
 
 interface InputField extends BaseField<KeysWithExactValue<string>> {
@@ -76,6 +84,7 @@ interface SwitchField extends BaseField<KeysWithValue<boolean>> {
 export type SettingsField =
 	| GroupField
 	| CustomField
+	| PluginField
 	| InputField
 	| ChoiceField
 	| SliderField

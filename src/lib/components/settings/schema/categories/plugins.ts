@@ -54,20 +54,20 @@ export default {
 	order: 50,
 	label: "Plugins",
 	icon: IconPlugins,
-	fields: plugins.map((plugin) => ({
-		type: "group",
-		label: plugin.manifest.name,
-		fields: [
-			{
+	fields: [
+		{
+			type: "group",
+			fields: plugins.map((plugin) => ({
 				id: enabledKey(plugin.manifest.id),
-				type: "switch",
-				label: `Enable ${plugin.manifest.name}`,
+				type: "plugin",
+				label: plugin.manifest.name,
 				description: plugin.manifest.description,
 				keywords: ["plugin", plugin.manifest.id],
-			},
-			...Object.entries(plugin.settings).map(([key, setting]) =>
-				toField(plugin, key, setting),
-			),
-		],
-	})),
+				plugin,
+				fields: Object.entries(plugin.settings).map(([key, setting]) =>
+					toField(plugin, key, setting),
+				),
+			})),
+		},
+	],
 } satisfies SettingsCategory;
