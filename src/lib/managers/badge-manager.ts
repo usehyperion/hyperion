@@ -23,6 +23,11 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	 */
 	readonly #forced = new Set<string>();
 
+	/**
+	 * The set ids of providers that have added badges.
+	 */
+	readonly #providerSets = new Set<string>();
+
 	readonly #loads = new Map<string, Once<void>>();
 	readonly #requests = new Map<string, Latest>();
 
@@ -48,6 +53,7 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 			this.#reset(name);
 		}
 
+		this.#providerSets.clear();
 		this.users.clear();
 		super.clear();
 	}
@@ -95,6 +101,7 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 		});
 
 		this.set(badge.id, badge);
+		this.#providerSets.add(setId);
 
 		return badge;
 	}
@@ -183,11 +190,12 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	 * their plugin was disabled.
 	 */
 	#prune() {
-		for (const name of this.#loads.keys()) {
+		for (const name of new Set([...this.#loads.keys(), ...this.#providerSets])) {
 			if (name === TWITCH || badgeProviders.has(name)) continue;
 
 			this.#reset(name);
 			this.#loads.delete(name);
+			this.#providerSets.delete(name);
 
 			for (const [id, badge] of this) {
 				if (badge.setId === name) this.delete(id);
