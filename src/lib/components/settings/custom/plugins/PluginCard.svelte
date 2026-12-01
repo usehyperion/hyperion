@@ -5,9 +5,9 @@
 
 	import Button from "#lib/components/ui/Button.svelte";
 	import Switch from "#lib/components/ui/Switch.svelte";
-	import { dialogController, dialogs } from "#lib/dialog.js";
 	import { IconDisclosure, IconPlugins, IconSettings } from "#lib/icons.js";
 	import { settings } from "#lib/settings.js";
+	import { dialogController, dialogs } from "#lib/shell/dialog.js";
 	import { parseMarkdown } from "#lib/util/index.js";
 
 	import PluginDialog from "./PluginDialog.svelte";

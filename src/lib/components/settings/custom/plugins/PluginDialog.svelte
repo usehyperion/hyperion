@@ -8,8 +8,8 @@
 	import Dialog from "#lib/components/ui/Dialog.svelte";
 	import Field from "#lib/components/ui/Field.svelte";
 	import Switch from "#lib/components/ui/Switch.svelte";
-	import { dialogs } from "#lib/dialog.js";
 	import { settings } from "#lib/settings.js";
+	import { dialogs } from "#lib/shell/dialog.js";
 	import { parseMarkdown } from "#lib/util/index.js";
 
 	interface Props {

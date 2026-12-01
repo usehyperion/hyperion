@@ -87,7 +87,6 @@ const defaults: Settings = {
 };
 
 export const settings = new RuneStore<Settings>("settings", defaults, {
-	autoStart: true,
 	hooks: {
 		beforeFrontendSync: (state) => {
 			// Highlight kinds added since the settings were saved get defaults.
