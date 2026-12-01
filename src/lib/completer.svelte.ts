@@ -48,6 +48,10 @@ interface Match<T> {
 	rank: number;
 }
 
+function isTrigger(char: string): char is Trigger {
+	return char === "@" || char === ":" || char === "/";
+}
+
 export class Completer {
 	public query = "";
 	public current = $state(0);
@@ -207,8 +211,19 @@ export class Completer {
 		const text = this.chat.value;
 		const cursor = this.input.selectionStart ?? text.length;
 
+		const word = text.slice(0, cursor).split(" ").pop() ?? "";
+		const trigger = word.charAt(0);
+
 		this.#span = null;
-		this.query = text.slice(0, cursor).split(" ").pop() ?? "";
+
+		if (isTrigger(trigger)) {
+			this.query = trigger === "@" ? word.slice(1) : word;
+			this.suggestions = this.suggest(trigger, word.slice(1));
+
+			return;
+		}
+
+		this.query = word;
 
 		const emotes = this.#search(this.#options[":"], this.query, true);
 		const names = new Set(emotes.map((suggestion) => suggestion.value));
