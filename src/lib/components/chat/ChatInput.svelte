@@ -142,6 +142,7 @@
 		disabled={banned}
 		maxlength={500}
 		placeholder={banned ? "You are banned from the channel" : "Send a message"}
+		oninput={() => completer?.reset()}
 		onkeydown={send}
 		onmousedown={() => completer?.reset()}
 		{...rest}
