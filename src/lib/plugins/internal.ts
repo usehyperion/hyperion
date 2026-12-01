@@ -24,6 +24,7 @@ interface PluginPackage {
 
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED_SETTINGS = new Set(["enabled"]);
+const RESERVED_IDS = new Set(["twitch"]);
 
 function bundled(pkg: PluginPackage, module: PluginModule): InstalledPlugin {
 	const manifest = {
@@ -33,6 +34,10 @@ function bundled(pkg: PluginPackage, module: PluginModule): InstalledPlugin {
 
 	if (!ID_REGEX.test(manifest.id)) {
 		throw new Error(`Plugin id "${manifest.id}" must be lowercase letters, digits, and dashes`);
+	}
+
+	if (RESERVED_IDS.has(manifest.id)) {
+		throw new Error(`Plugin id "${manifest.id}" is reserved`);
 	}
 
 	const settings = module.default.settings ?? {};
