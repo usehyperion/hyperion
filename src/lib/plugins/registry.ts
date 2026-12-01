@@ -97,6 +97,9 @@ const channelListeners: Record<ChannelEvent, Set<ChannelListener>> = {
 	messageSent: new Set(),
 };
 
+const RESERVED_EMOTE_PROVIDERS = new Set(["Twitch"]);
+const RESERVED_BADGE_SETS = new Set(["twitch"]);
+
 function register<T>(map: SvelteMap<string, T>, key: string, value: T, kind: string): Dispose {
 	if (map.has(key)) {
 		throw new Error(`A ${kind} named "${key}" is already registered`);
@@ -112,10 +115,18 @@ function register<T>(map: SvelteMap<string, T>, key: string, value: T, kind: str
 }
 
 export function registerEmoteProvider(provider: EmoteProvider) {
+	if (RESERVED_EMOTE_PROVIDERS.has(provider.name)) {
+		throw new Error(`The emote provider name "${provider.name}" is reserved`);
+	}
+
 	return register(emoteProviders, provider.name, provider, "emote provider");
 }
 
 export function registerBadgeProvider(provider: BadgeProvider) {
+	if (RESERVED_BADGE_SETS.has(provider.setId)) {
+		throw new Error(`The badge set "${provider.setId}" is reserved`);
+	}
+
 	return register(badgeProviders, provider.setId, provider, "badge provider");
 }
 
