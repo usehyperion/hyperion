@@ -14,7 +14,7 @@ dayjs.extend(relativeTime);
 
 export async function init() {
 	// Settings need to be started before plugins so their settings are loaded
-	// before they start.
+	// before they're read.
 	await settings.start().catch(log.swallow("Failed to load settings"));
 
 	startPlugins();
