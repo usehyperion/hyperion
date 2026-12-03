@@ -5,21 +5,15 @@ import type { Component } from "svelte";
 import TwitchIcon from "~icons/logos/twitch";
 
 import type { User } from "./models/user.svelte";
-import type { EmoteProvider as RegisteredProvider } from "./plugins/registry";
+import type { EmoteProvider } from "./plugins/registry";
 
 import { emoteProviders } from "./plugins/registry";
-
-/**
- * The name of the provider an emote is from: `Twitch` or a registered
- * provider.
- */
-export type EmoteProvider = string;
 
 export type { Emote };
 
 export interface EmoteSet {
 	readonly id: string;
-	readonly provider: EmoteProvider;
+	readonly provider: string;
 	readonly name: string;
 	readonly owner: Pick<User, "id" | "displayName" | "avatarUrl">;
 	readonly emotes: Emote[];
@@ -38,7 +32,7 @@ export function fromProvider(emote: EmoteData, provider: string): Emote {
 	return { ...emote, provider };
 }
 
-export function providerIcon(provider: EmoteProvider): Component | undefined {
+export function providerIcon(provider: string): Component | undefined {
 	return provider === "Twitch" ? TwitchIcon : emoteProviders.get(provider)?.icon;
 }
 
@@ -49,7 +43,7 @@ type SetMeta = Omit<EmoteSet, "provider" | "emotes">;
  */
 export function toProviderSets(
 	emotes: Iterable<Emote>,
-	meta: (provider: RegisteredProvider) => SetMeta,
+	meta: (provider: EmoteProvider) => SetMeta,
 ): EmoteSet[] {
 	const groups = Map.groupBy(emotes, (emote) => emote.provider);
 	const sets: EmoteSet[] = [];
@@ -68,7 +62,7 @@ export function toProviderSets(
 	return sets;
 }
 
-export function globalSetMeta(provider: RegisteredProvider): SetMeta {
+export function globalSetMeta(provider: EmoteProvider): SetMeta {
 	const id = `global:${provider.name}`;
 
 	return {
