@@ -1,4 +1,4 @@
-import type * as Api from "@usehyperion/types";
+import type * as Core from "@usehyperion/types";
 import { SvelteMap } from "svelte/reactivity";
 
 import type { User as ApiUser } from "#lib/graphql/twitch.js";
@@ -55,7 +55,7 @@ export interface Relationship {
 	subscription: RelationshipSubscription;
 }
 
-export class User implements Api.User {
+export class User implements Core.User {
 	/**
 	 * Creates a user from what chat says about them; {@linkcode fetch} loads
 	 * the rest.
