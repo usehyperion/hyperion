@@ -1,7 +1,7 @@
 <script lang="ts">
 	import TwitchIcon from "~icons/logos/twitch";
 
-	import type { Emote, EmoteGroup, EmoteProvider } from "#lib/emotes.js";
+	import type { Emote, EmoteGroup } from "#lib/emotes.js";
 	import type { Channel } from "#lib/models/channel.svelte.js";
 
 	import { app } from "#lib/app.svelte.js";
@@ -28,7 +28,7 @@
 	]);
 
 	let query = $state("");
-	let activeProvider = $state<EmoteProvider>("Twitch");
+	let activeProvider = $state("Twitch");
 
 	const providerGroups = $derived.by(() => {
 		const sets = [
@@ -42,7 +42,7 @@
 			...toProviderSets(app.emotes.values(), globalSetMeta),
 		];
 
-		const grouped: Partial<Record<EmoteProvider, EmoteGroup[]>> = {};
+		const grouped: Partial<Record<string, EmoteGroup[]>> = {};
 
 		for (const [provider, list] of Map.groupBy(sets, (set) => set.provider)) {
 			grouped[provider] = groupEmoteSets(list);
