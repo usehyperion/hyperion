@@ -1,11 +1,18 @@
-import type { BadgeSet, Dispose, EmbedProps, EmoteData, EmoteSetData } from "@usehyperion/plugin";
+import type {
+	BadgeSet,
+	ChannelEvents,
+	Dispose,
+	EmbedProps,
+	EmoteData,
+	EmoteSetData,
+} from "@usehyperion/plugin";
 import type { Component } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
 import type { Channel } from "#lib/models/channel.svelte.js";
 import type { User } from "#lib/models/user.svelte.js";
 
-import { log } from "#lib/log.js";
+import { Emitter } from "#lib/util/emitter.js";
 
 export interface EmoteSourceContext {
 	readonly signal: AbortSignal;
@@ -68,9 +75,6 @@ export interface EmbedProvider {
 
 export type UserDecorator = (userId: string) => string | undefined;
 
-type ChannelEvent = "join" | "leave" | "messageSent";
-type ChannelListener = (channel: Channel) => void;
-
 /**
  * The registered emote providers keyed by name.
  */
@@ -91,11 +95,10 @@ export const embedProviders = new SvelteSet<EmbedProvider>();
  */
 export const userDecorators = new SvelteSet<UserDecorator>();
 
-const channelListeners: Record<ChannelEvent, Set<ChannelListener>> = {
-	join: new Set(),
-	leave: new Set(),
-	messageSent: new Set(),
-};
+/**
+ * Events in the channels that the current user joins.
+ */
+export const channelEvents = new Emitter<ChannelEvents>();
 
 const RESERVED_EMOTE_PROVIDERS = new Set(["Twitch"]);
 const RESERVED_BADGE_SETS = new Set(["twitch"]);
@@ -141,18 +144,4 @@ export function registerEmbedProvider(provider: EmbedProvider) {
 
 export function registerUserDecorator(decorator: UserDecorator) {
 	return add(userDecorators, decorator);
-}
-
-export function onChannel(event: ChannelEvent, listener: ChannelListener) {
-	return add(channelListeners[event], listener);
-}
-
-export function emitChannel(event: ChannelEvent, channel: Channel) {
-	for (const listener of channelListeners[event]) {
-		try {
-			listener(channel);
-		} catch (error) {
-			log.error(`A ${event} listener failed in ${channel.user.username}`, error);
-		}
-	}
 }

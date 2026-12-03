@@ -492,27 +492,55 @@ export interface PluginCache {
 	set(key: string, value: unknown, ttl?: number): Promise<void>;
 }
 
-export interface PluginChannels {
+/**
+ * Maps each event name to the arguments its listeners receive.
+ */
+export type EventMap<E> = { [K in keyof E]: unknown[] };
+
+export type Listener<A extends unknown[]> = (...args: A) => void;
+
+/**
+ * Notifies listeners of named events. Listeners are removed when the plugin
+ * is disabled, so removing them yourself is only needed before that.
+ */
+export interface EventEmitter<E extends EventMap<E>> {
+	/**
+	 * Adds a listener for the event. If it throws, the app logs the error and
+	 * continues with the next listener.
+	 */
+	on<K extends keyof E>(event: K, listener: Listener<E[K]>): Dispose;
+
+	/**
+	 * Removes a listener added with {@linkcode on}. This does the same as
+	 * calling the function returned by `on`.
+	 */
+	off<K extends keyof E>(event: K, listener: Listener<E[K]>): void;
+}
+
+export interface ChannelEvents {
+	/**
+	 * The current user joined a channel's chat, including after a reconnect.
+	 * A listener added while channels are already joined runs for each of
+	 * them right away.
+	 */
+	join: [channel: Channel];
+
+	/**
+	 * The current user left a channel's chat.
+	 */
+	leave: [channel: Channel];
+
+	/**
+	 * The current user sent a message in a channel.
+	 */
+	messageSent: [channel: Channel];
+}
+
+export interface PluginChannels extends EventEmitter<ChannelEvents> {
 	/**
 	 * A channel that the app has in memory, or `undefined`.
 	 */
 	get(id: string): Channel | undefined;
-
-	/**
-	 * Runs whenever the current user joins a channel's chat, including after a
-	 * reconnect.
-	 */
-	onJoin(callback: (channel: Channel) => void): Dispose;
-
-	/**
-	 * Runs when the current user leaves a channel's chat.
-	 */
-	onLeave(callback: (channel: Channel) => void): Dispose;
-
-	/**
-	 * Runs after the current user sent a message in a channel.
-	 */
-	onMessageSent(callback: (channel: Channel) => void): Dispose;
 
 	/**
 	 * Adds an event to the channel's chat, rendered by the given component
