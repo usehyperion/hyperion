@@ -236,7 +236,10 @@ function personalEmote(userId: string, name: string): Emote | undefined {
 		if (!provider.personal || !provider.enabled()) continue;
 
 		const emote = provider.personal(userId, name);
-		if (emote) return { ...emote, provider: provider.name };
+
+		if (emote) {
+			return { ...emote, provider: provider.name };
+		}
 	}
 
 	return undefined;

@@ -12,7 +12,7 @@ import { latest, type Latest } from "#lib/util/resource.js";
 export type ScopedSource = (ctx: EmoteSourceContext) => Promise<EmoteData[]>;
 
 /**
- * Emotes from the registered providers keyed by the name they're typed as.
+ * Emotes from the registered providers keyed by their name.
  */
 export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 	/**
