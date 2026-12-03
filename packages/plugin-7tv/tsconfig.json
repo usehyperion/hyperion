@@ -7,8 +7,8 @@
 				"shouldCheckForColocatedFragments": false,
 				"trackFieldUsage": false,
 				"schema": "https://7tv.io/v4/gql",
-				"tadaOutputLocation": "./src/graphql/7tv-env.d.ts",
-				"tadaTurboLocation": "./src/graphql/7tv-cache.d.ts"
+				"tadaOutputLocation": "./src/gql-env.d.ts",
+				"tadaTurboLocation": "./src/gql-cache.d.ts"
 			}
 		]
 	},

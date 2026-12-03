@@ -7,14 +7,22 @@ const ENDPOINT = "https://7tv.io/v4/gql";
 
 const gql = initGraphQLTada<{
 	disableMasking: true;
-	introspection: import("./7tv-env").introspection;
+	introspection: import("./gql-env").introspection;
 	scalars: {
 		Id: string;
 		DateTime: string;
 	};
 }>();
 
-type GqlResponse<T> = { data: T; errors?: never } | { data?: never; errors: { message: string }[] };
+type GqlResponse<T> =
+	| {
+			data: T;
+			errors?: never;
+	  }
+	| {
+			data?: never;
+			errors: { message: string }[];
+	  };
 
 type NonNullableDeep<T, P extends string> = P extends `${infer K}.${infer R}`
 	? K extends keyof T
@@ -30,9 +38,6 @@ export type Query = <T, V>(
 	signal?: AbortSignal,
 ) => Promise<T>;
 
-/**
- * Runs queries against 7TV's GraphQL API.
- */
 export function createQuery(http: PluginHttp): Query {
 	return async function query<T, V>(
 		document: TadaDocumentNode<T, V>,
