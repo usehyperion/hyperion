@@ -6,8 +6,6 @@
 	import FieldControl from "#lib/components/settings/FieldControl.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Dialog from "#lib/components/ui/Dialog.svelte";
-	import Field from "#lib/components/ui/Field.svelte";
-	import Switch from "#lib/components/ui/Switch.svelte";
 	import { dialogs } from "#lib/dialog.js";
 	import { settings } from "#lib/settings.js";
 	import { parseMarkdown } from "#lib/util/index.js";
@@ -50,10 +48,6 @@
 	</div>
 
 	{#snippet footer()}
-		<Field class="mr-auto" layout="choice" label="Enabled">
-			<Switch bind:checked={settings.state[field.id]} />
-		</Field>
-
 		<DialogClose>
 			{#snippet render({ props })}
 				<Button {...props} size="sm" variant="secondary">Done</Button>
