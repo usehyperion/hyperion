@@ -1,6 +1,6 @@
 import type { EmoteData } from "@usehyperion/plugin";
 
-import type { Emote } from "./graphql";
+import type { Emote } from "./gql";
 import type { EmoteChange } from "./types";
 
 import { fileUrl } from "./types";

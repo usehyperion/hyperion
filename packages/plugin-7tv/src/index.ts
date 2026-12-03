@@ -10,7 +10,7 @@ import {
 } from "@usehyperion/plugin";
 import type { ComponentProps } from "svelte";
 
-import type { ActiveEmoteSet } from "./graphql";
+import type { ActiveEmoteSet } from "./gql";
 import type { EmbeddedEmote, EmoteEmbedData, EventMap, SevenTvUser } from "./types";
 
 import EmoteEmbed from "./components/EmoteEmbed.svelte";
@@ -26,7 +26,7 @@ import {
 	globalEmoteSetQuery,
 	globalEmoteSetVersionQuery,
 	userEmoteSetsQuery,
-} from "./graphql";
+} from "./gql";
 import logo from "./logo.svg";
 import { EventSocket, type Condition } from "./socket";
 import { fileUrl, twitchConnection } from "./types";
