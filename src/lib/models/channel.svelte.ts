@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type * as Api from "@usehyperion/types";
+import type * as Core from "@usehyperion/types";
 
 import type { PredictionOutcome } from "#lib/graphql/twitch.js";
 import type { TwitchClient } from "#lib/twitch/client.js";
@@ -59,7 +59,7 @@ const TTL = 20 * 60 * 1000; // 20 minutes
  */
 export type ChannelStatus = "idle" | "joining" | "joined" | "leaving";
 
-export class Channel implements Api.Channel {
+export class Channel implements Core.Channel {
 	public readonly id: string;
 	public readonly chat: Chat;
 	public readonly badges: ChannelBadgeManager;
