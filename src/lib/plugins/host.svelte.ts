@@ -27,7 +27,7 @@ import type { EmoteSourceContext } from "./registry";
 
 import { plugins } from "./internal";
 import {
-	onChannel,
+	channelEvents,
 	registerBadgeProvider,
 	registerEmbedProvider,
 	registerEmoteProvider,
@@ -135,18 +135,19 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 
 	const channels: PluginChannels = {
 		get: (channelId) => app.channels.get(channelId),
-		onJoin(callback) {
-			const dispose = track(onChannel("join", callback));
+		on(event, listener) {
+			const dispose = track(channelEvents.on(event, listener));
 
-			// Channels joined before the plugin was enabled count too.
-			for (const channel of app.channels.values()) {
-				if (channel.joined) callback(channel);
+			// Channels joined before the listener was added also count.
+			if (event === "join") {
+				for (const channel of app.channels.values()) {
+					if (channel.joined) listener(channel);
+				}
 			}
 
 			return dispose;
 		},
-		onLeave: (callback) => track(onChannel("leave", callback)),
-		onMessageSent: (callback) => track(onChannel("messageSent", callback)),
+		off: (event, listener) => channelEvents.off(event, listener),
 		event(channel, component, props, options) {
 			app.channels.get(channel.id)?.chat.event(component, props, {
 				type: options?.type,

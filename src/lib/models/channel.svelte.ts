@@ -22,7 +22,7 @@ import { ChannelBadgeManager } from "#lib/managers/channel-badge-manager.js";
 import { ChannelEmoteManager } from "#lib/managers/channel-emote-manager.js";
 import { CheermoteManager } from "#lib/managers/cheermote-manager.js";
 import { ViewerManager } from "#lib/managers/viewer-manager.js";
-import { emitChannel } from "#lib/plugins/registry.js";
+import { channelEvents } from "#lib/plugins/registry.js";
 import { settings } from "#lib/settings.js";
 import { storage } from "#lib/shell/stores.js";
 
@@ -411,7 +411,7 @@ export class Channel implements Api.Channel {
 				await invoke("leave", { login: this.#login });
 			}
 		} finally {
-			emitChannel("leave", this);
+			channelEvents.emit("leave", this);
 
 			this.#login = "";
 			this.#leaving = null;

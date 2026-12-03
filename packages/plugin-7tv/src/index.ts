@@ -148,9 +148,9 @@ export default class SevenTv extends Plugin.withSettings({
 
 		// Registered after the providers since it runs right away for the
 		// channels that are already joined.
-		this.channels.onJoin((channel) => this.#join(channel));
-		this.channels.onLeave((channel) => this.#leave(channel));
-		this.channels.onMessageSent((channel) => void this.#sendPresence(channel.id));
+		this.channels.on("join", (channel) => this.#join(channel));
+		this.channels.on("leave", (channel) => this.#leave(channel));
+		this.channels.on("messageSent", (channel) => void this.#sendPresence(channel.id));
 
 		this.#socket.connect();
 	}
