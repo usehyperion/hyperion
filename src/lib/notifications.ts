@@ -7,6 +7,7 @@ import type { Whisper, WhisperMessage } from "./models/whisper.svelte";
 
 import { app } from "./app.svelte";
 import { log } from "./log";
+import { settings } from "./settings";
 
 export interface NotificationAction {
 	/**
@@ -50,6 +51,8 @@ export type NotificationResponse =
 	| { type: "closed" };
 
 export async function notifyWhisper(whisper: Whisper, message: WhisperMessage) {
+	if (!settings.state["notifications.whispers"]) return;
+
 	const { sender } = whisper;
 
 	const viewing =
@@ -62,7 +65,7 @@ export async function notifyWhisper(whisper: Whisper, message: WhisperMessage) {
 	const response = await app.notify({
 		id: `whisper:${sender.id}`,
 		title: sender.displayName,
-		body: message.text,
+		body: settings.state["notifications.preview"] ? message.text : "Sent you a whisper",
 		actions: [{ id: "view", label: "View" }],
 		reply: `Reply to ${sender.displayName}`,
 	});
@@ -91,6 +94,8 @@ export async function notifyWhisper(whisper: Whisper, message: WhisperMessage) {
 }
 
 export async function notifyMention(message: UserMessage) {
+	if (!settings.state["notifications.mentions"]) return;
+
 	const { channel, author } = message;
 
 	// The split view keeps its focused channel on other pages, where the chat
@@ -102,7 +107,7 @@ export async function notifyMention(message: UserMessage) {
 	const response = await app.notify({
 		id: `mention:${channel.id}`,
 		title: `${author.displayName} (in @${channel.user.displayName})`,
-		body: message.text,
+		body: settings.state["notifications.preview"] ? message.text : "Mentioned you",
 		reply: `Reply to ${author.displayName}`,
 	});
 
