@@ -53,7 +53,7 @@ tracing = "0.1"
 tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "time"] }
 twitch_oauth2 = { version = "0.17", features = ["reqwest"] }
-zstd = "0.14.3"
+zstd = { version = "0.14.3", default-features = false }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
