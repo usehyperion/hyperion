@@ -121,6 +121,7 @@ export interface EmoteProviderOptions {
 	 * Returns whether the app loads and shows the provider's emotes. The app
 	 * reads it in a reactive context, so the emotes load or disappear when a
 	 * value read inside it changes. The provider is always enabled by default.
+	 * If it throws, the app logs the error and treats the provider as disabled.
 	 */
 	readonly enabled?: () => boolean;
 
@@ -253,6 +254,7 @@ export interface BadgeProviderOptions {
 	 * Returns whether the app loads and shows the provider's badges. The app
 	 * reads it in a reactive context, so the badges load or disappear when a
 	 * value read inside it changes. The provider is always enabled by default.
+	 * If it throws, the app logs the error and treats the provider as disabled.
 	 */
 	readonly enabled?: () => boolean;
 
@@ -342,6 +344,7 @@ export interface EmbedProviderOptions<T> {
 	/**
 	 * Returns the data the component needs to embed the URL, or `null` if the
 	 * provider doesn't embed anything. This is called for every link in chat.
+	 * If it throws, the app logs the error and treats it as `null`.
 	 */
 	match(url: URL): T | null;
 
@@ -571,7 +574,8 @@ export interface PluginUsers {
 	/**
 	 * Adds CSS that styles a user's name, for example a gradient. The app
 	 * reads it in a reactive context and uses the first decoration that
-	 * returns a value, after the user's color.
+	 * returns a value, after the user's color. If it throws, the app logs the
+	 * error and moves on to the next decoration.
 	 */
 	decorate(style: (userId: string) => string | undefined): Dispose;
 }
@@ -704,14 +708,17 @@ export abstract class Plugin<
 	 * Runs when the plugin is enabled, inside an
 	 * [`$effect.root`](https://svelte.dev/docs/svelte/$effect#$effect.root)
 	 * that also tracks the constructor. Nested effects are stopped when the
-	 * plugin is disabled. If the root effect throws, the app logs the error and
-	 * removes everything the plugin registered.
+	 * plugin is disabled. If the root effect throws, the app logs the error,
+	 * removes everything the plugin registered, and calls
+	 * {@linkcode onunload}.
 	 */
 	public abstract onload(): void;
 
 	/**
 	 * Runs when the plugin is disabled, after its effects stop and after the
-	 * cleanup functions given to {@linkcode register} run.
+	 * cleanup functions given to {@linkcode register} run. It also runs when
+	 * {@linkcode onload} throws, so it must handle a plugin that only loaded
+	 * partway.
 	 */
 	public onunload(): void {}
 
