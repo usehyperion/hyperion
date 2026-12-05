@@ -32,6 +32,7 @@ either = "1.19.0"
 futures = "0.3.34"
 keyring = "4.2.0"
 mimalloc = "0.1"
+nu-ansi-term = "0.50"
 percent-encoding = "2.3"
 reqwest = { version = "0.13", features = ["json"] }
 rusqlite = { version = "0.40.2", features = ["bundled"] }

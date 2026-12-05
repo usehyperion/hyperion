@@ -13,7 +13,7 @@ import {
 	whispersQuery,
 } from "#lib/graphql/twitch.js";
 import { fetchJson } from "#lib/http.js";
-import { log } from "#lib/log.js";
+import { cyan, fmt, log, magenta } from "#lib/log.js";
 import { once } from "#lib/util/resource.js";
 
 import { Stream } from "./stream.svelte";
@@ -134,7 +134,7 @@ export class CurrentUser extends User {
 				},
 			});
 
-			log.info(`Presence sent in ${channelId}`);
+			log.info(fmt`Presence sent in ${cyan(channelId)}`);
 		} catch (error) {
 			log.error("Failed to send presence", error);
 		}
@@ -166,7 +166,9 @@ export class CurrentUser extends User {
 		this.client.users.get(this.id)?.update(this.data);
 
 		if (previous.login !== this.data.login) {
-			log.info(`Username changed from ${previous.login} to ${this.data.login}`);
+			log.info(
+				fmt`Username changed from ${magenta(previous.login)} to ${magenta(this.data.login)}`,
+			);
 		}
 	}
 

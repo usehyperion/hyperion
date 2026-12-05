@@ -4,7 +4,7 @@ import type { Emote, EmoteProvider, ThirdPartyProvider } from "#lib/emotes.js";
 
 import * as cache from "#lib/cache.js";
 import { THIRD_PARTY_PROVIDERS } from "#lib/emotes.js";
-import { log } from "#lib/log.js";
+import { cyan, fmt, green, log, yellow } from "#lib/log.js";
 import { settings } from "#lib/settings.js";
 import { latest, type Latest } from "#lib/util/resource.js";
 import { MINUTE } from "#lib/util/time.js";
@@ -194,18 +194,18 @@ export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 		const entry = force ? null : await cache.get<Versioned7tvEmotes>(key);
 
 		if (entry && this.isCurrent7tvSet(entry.version?.setId ?? null)) {
-			log.debug(`Cache hit for ${key}, revalidating`);
+			log.debug(fmt`Cache ${green("hit")} for ${cyan(key)}, revalidating`);
 
 			this.#revalidate7tv(key, entry.version, signal, apply).catch((error) => {
 				if (!signal.aborted) {
-					log.warn(`Failed to revalidate ${key}`, error);
+					log.warn(fmt`Failed to revalidate ${cyan(key)}`, error);
 				}
 			});
 
 			return entry.emotes;
 		}
 
-		log.debug(`Cache miss for ${key}`);
+		log.debug(fmt`Cache ${yellow("miss")} for ${cyan(key)}`);
 
 		const fetched = await this.fetch7tv(signal);
 		cache.set(key, fetched);
@@ -222,11 +222,11 @@ export abstract class BaseEmoteManager extends SvelteMap<string, Emote> {
 		const version = await this.fetch7tvVersion(signal);
 
 		if (version?.setId === cached?.setId && version?.updatedAt === cached?.updatedAt) {
-			log.debug(`Cache for ${key} is up to date`);
+			log.debug(fmt`Cache for ${cyan(key)} is ${green("up to date")}`);
 			return;
 		}
 
-		log.debug(`Cache for ${key} is outdated, refetching`);
+		log.debug(fmt`Cache for ${cyan(key)} is ${yellow("outdated")}, refetching`);
 
 		const fetched = await this.fetch7tv(signal);
 		cache.set(key, fetched);

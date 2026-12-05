@@ -1942,6 +1942,7 @@ dependencies = [
  "mac-usernotifications",
  "mimalloc",
  "notify-rust",
+ "nu-ansi-term",
  "percent-encoding",
  "reqwest",
  "rusqlite",

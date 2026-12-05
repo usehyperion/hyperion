@@ -1,6 +1,6 @@
 import { app } from "#lib/app.svelte.js";
 import Join from "#lib/components/message/events/Join.svelte";
-import { log } from "#lib/log.js";
+import { fmt, log, magenta } from "#lib/log.js";
 
 import { defineHandler } from "../helper";
 
@@ -16,6 +16,6 @@ export default defineHandler("irc", {
 
 		channel.chat.event(Join, { channel });
 
-		log.info(`Joined ${channel.user.displayName}`);
+		log.info(fmt`Joined ${magenta(channel.user.displayName)}`);
 	},
 });

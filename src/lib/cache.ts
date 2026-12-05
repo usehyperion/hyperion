@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import { log } from "#lib/log.js";
+import { cyan, dim, fmt, green, log, yellow } from "#lib/log.js";
 
 import { DAY, HOUR } from "./util/time.js";
 
@@ -58,7 +58,7 @@ export async function revalidate<T>(
 	const age = entry ? Math.round((Date.now() - entry.fetchedAt) / 1000) : 0;
 
 	if (entry && age < options.fresh) {
-		log.debug(`Cache hit for ${key} (${age}s old)`);
+		log.debug(fmt`Cache ${green("hit")} for ${cyan(key)} ${dim(`(${age}s old)`)}`);
 		return entry.data;
 	}
 
@@ -71,11 +71,11 @@ export async function revalidate<T>(
 	});
 
 	if (!entry) {
-		log.debug(`Cache miss for ${key}`);
+		log.debug(fmt`Cache ${yellow("miss")} for ${cyan(key)}`);
 		return pending;
 	}
 
-	log.debug(`Cache stale for ${key} (${age}s old), revalidating`);
+	log.debug(fmt`Cache ${yellow("stale")} for ${cyan(key)} ${dim(`(${age}s old)`)}, revalidating`);
 
 	pending
 		.then((data) => {
@@ -85,7 +85,7 @@ export async function revalidate<T>(
 		})
 		.catch((error) => {
 			if (!signal?.aborted) {
-				log.warn(`Failed to revalidate ${key}`, error);
+				log.warn(fmt`Failed to revalidate ${cyan(key)}`, error);
 			}
 		});
 
@@ -108,7 +108,7 @@ export async function get<T>(key: string) {
 		return await invoke<T | null>("cache_get", { key: versioned(key) });
 	} catch (error) {
 		// A broken entry shouldn't prevent loading from the network.
-		log.warn(`Failed to read ${key} from the cache`, error);
+		log.warn(fmt`Failed to read ${cyan(key)} from the cache`, error);
 		return null;
 	}
 }
@@ -117,7 +117,7 @@ export async function set(key: string, value: unknown, ttl = DEFAULT_TTL) {
 	try {
 		await invoke("cache_set", { key: versioned(key), value, ttl });
 	} catch (error) {
-		log.warn(`Failed to write ${key} to the cache`, error);
+		log.warn(fmt`Failed to write ${cyan(key)} to the cache`, error);
 	}
 }
 

@@ -12,7 +12,7 @@ import type { IrcMessage } from "./twitch/irc";
 import type { PubSubMessage } from "./twitch/pubsub";
 
 import { dispatch } from "./handlers";
-import { log } from "./log";
+import { fmt, log, magenta } from "./log";
 import { BadgeManager } from "./managers/badge-manager";
 import { ChannelManager } from "./managers/channel-manager";
 import { EmoteManager } from "./managers/emote-manager";
@@ -136,7 +136,7 @@ class App {
 		this.user = new CurrentUser(user);
 		storage.state.user = user.data;
 
-		log.info(`Logged in as ${account.login}`);
+		log.info(fmt`Logged in as ${magenta(account.login)}`);
 
 		await saveStorage();
 		await goto("/", { refreshAll: true });

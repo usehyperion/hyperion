@@ -13,7 +13,7 @@ import {
 	updateChatSettingsMutation,
 	updateChatSubOnlyMode,
 } from "#lib/graphql/twitch.js";
-import { log } from "#lib/log.js";
+import { cyan, fmt, log, magenta } from "#lib/log.js";
 import { settings } from "#lib/settings.js";
 
 import type { Channel } from "./channel.svelte";
@@ -318,7 +318,7 @@ export class Chat {
 		try {
 			return await this.#sendText(text, options?.replyTo);
 		} catch (error) {
-			log.error(`Failed to send message in ${this.channel.user.username}`, error);
+			log.error(fmt`Failed to send message in ${magenta(this.channel.user.username)}`, error);
 			throw new CommandError("Your message could not be sent.");
 		}
 	}
@@ -407,7 +407,9 @@ export class Chat {
 			message = `${message} \u{E0000}`;
 		}
 
-		log.info(`Sending message in ${this.channel.user.username} (${this.channel.id})`);
+		log.info(
+			fmt`Sending message in ${magenta(this.channel.user.username)} (${cyan(this.channel.id)})`,
+		);
 
 		return message;
 	}
