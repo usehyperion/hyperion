@@ -7,7 +7,7 @@ use futures::future::{AbortHandle, Abortable};
 
 /// How long a listener waits for a response before it gives up. A response
 /// that arrives later is ignored.
-const DEFAULT_TTL: Duration = Duration::from_secs(15 * 60);
+const DEFAULT_TTL: Duration = Duration::from_mins(15);
 
 /// How many listeners may wait at once. Registering another one aborts the
 /// oldest.
