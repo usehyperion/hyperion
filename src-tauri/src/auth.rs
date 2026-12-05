@@ -258,6 +258,9 @@ async fn eval_value(window: &WebviewWindow, js: impl Into<String>) -> Option<Str
 }
 
 async fn fetch_integrity(window: &WebviewWindow, access_token: &str) -> Option<Integrity> {
+    let client_id_header = serde_json::to_string(&format!("Client-Id {CLIENT_ID}")).ok()?;
+    let auth_header = serde_json::to_string(&format!("OAuth {access_token}")).ok()?;
+
     eval_value(
         window,
         format!(
@@ -274,9 +277,9 @@ async fn fetch_integrity(window: &WebviewWindow, access_token: &str) -> Option<I
                         const res = await fetch("https://gql.twitch.tv/integrity", {{
                             method: "POST",
                             headers: {{
-                                "Client-Id": "{CLIENT_ID}",
+                                "Client-Id": {client_id_header},
                                 "X-Device-Id": deviceId,
-                                "Authorization": "OAuth {access_token}"
+                                "Authorization": {auth_header},
                             }}
                         }});
 
