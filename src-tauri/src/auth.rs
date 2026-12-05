@@ -32,9 +32,8 @@ const INTEGRITY_PAGE_LOAD_TIMEOUT: Duration = Duration::from_secs(15);
 /// How often to check whether the in-page integrity request has finished.
 const INTEGRITY_POLL_INTERVAL: Duration = Duration::from_millis(150);
 
-/// How many checks to make before giving up on the integrity request, 15
-/// seconds in all.
-const INTEGRITY_POLL_ATTEMPTS: u32 = 10;
+/// How long to wait for the in-page integrity request to finish.
+const INTEGRITY_REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Treat a token as spent slightly before it actually lapses.
 const INTEGRITY_EXPIRY_SKEW_MS: i64 = 5 * 60 * 1000;
@@ -316,21 +315,27 @@ async fn fetch_integrity(window: &WebviewWindow, access_token: &str) -> Option<I
     )
     .await?;
 
-    for _ in 0..INTEGRITY_POLL_ATTEMPTS {
-        tokio::time::sleep(INTEGRITY_POLL_INTERVAL).await;
+    let poll = async {
+        loop {
+            tokio::time::sleep(INTEGRITY_POLL_INTERVAL).await;
 
-        let Some(value) = eval_value(window, "window.__hyperionIntegrity").await else {
-            continue;
-        };
+            let Some(value) = eval_value(window, "window.__hyperionIntegrity").await else {
+                continue;
+            };
 
-        if value.is_empty() || value == "null" {
-            continue;
+            if value.is_empty() || value == "null" {
+                continue;
+            }
+
+            return serde_json::from_str::<IntegrityResult>(&value)
+                .inspect_err(|err| tracing::error!(%err, "Malformed integrity result: {value}"))
+                .ok()
+                .and_then(IntegrityResult::into_integrity);
         }
+    };
 
-        return serde_json::from_str::<IntegrityResult>(&value)
-            .inspect_err(|err| tracing::error!(%err, "Malformed integrity result: {value}"))
-            .ok()?
-            .into_integrity();
+    if let Ok(integrity) = tokio::time::timeout(INTEGRITY_REQUEST_TIMEOUT, poll).await {
+        return integrity;
     }
 
     tracing::warn!("Timed out waiting for the integrity token");
@@ -521,10 +526,7 @@ async fn complete_login(
             continue;
         };
 
-        let access_token = cookie.value().to_owned();
-        let integrity = fetch_integrity(&window, &access_token).await;
-
-        let emitted = match sign_in(&app, access_token, integrity).await {
+        let emitted = match sign_in(&app, cookie.value().to_owned()).await {
             Ok(signed_in) => app.emit_to(MAIN_WINDOW_LABEL, "twitch-auth-success", &signed_in),
             Err(err) => app.emit_to(MAIN_WINDOW_LABEL, "twitch-auth-error", err.to_string()),
         };
@@ -547,11 +549,7 @@ fn close_window(window: &WebviewWindow) {
 
 /// Validates and stores a fresh session, replacing any previous one along with
 /// the connections made with its token.
-async fn sign_in(
-    app: &AppHandle,
-    access_token: String,
-    integrity: Option<Integrity>,
-) -> Result<SignedIn, Error> {
+async fn sign_in(app: &AppHandle, access_token: String) -> Result<SignedIn, Error> {
     let state = app.state::<Mutex<AppState>>();
     let http = state.lock().await.http.clone();
 
@@ -572,7 +570,7 @@ async fn sign_in(
 
     write_credentials(TwitchAuth {
         access_token: token.access_token.as_str().to_string(),
-        integrity: integrity.clone(),
+        integrity: None,
     })
     .await?;
 
@@ -582,7 +580,7 @@ async fn sign_in(
     tracing::info!(login = %token.login, "Stored credentials");
 
     state.unverified.reset(None);
-    state.integrity.reset(integrity);
+    state.integrity.reset(None);
 
     // Connections authenticate once, when they open, so ones opened with the
     // previous token would keep using it. The frontend connects again.
