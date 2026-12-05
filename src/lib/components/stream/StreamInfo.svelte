@@ -1,16 +1,17 @@
 <script lang="ts">
 	import type { Stream } from "#lib/models/stream.svelte.js";
 
-	import { IconCategory, IconExpand } from "#lib/icons.js";
+	import { IconCategory, IconExpand, IconPopout } from "#lib/icons.js";
 
 	import Popover from "../ui/Popover.svelte";
 
 	interface Props {
 		stream: Stream;
+		username: string;
 		anchor?: HTMLElement | null;
 	}
 
-	const { stream, anchor }: Props = $props();
+	const { stream, username, anchor }: Props = $props();
 </script>
 
 <Popover
@@ -38,16 +39,34 @@
 	<div class="@container">
 		<div class="flex flex-col gap-2 @md:flex-row @md:items-start">
 			{#if stream.thumbnailUrl}
-				<img
-					class="aspect-video w-full shrink-0 rounded-control border border-line bg-surface-2 object-cover @md:w-56"
-					src={stream.thumbnailUrl}
-					alt="Stream thumbnail"
-					width="640"
-					height="360"
-					loading="lazy"
-					decoding="async"
+				<a
+					class="group relative block w-full shrink-0 overflow-hidden rounded-control border border-line bg-surface-2 control-focus @md:w-56"
+					href="https://www.twitch.tv/{username}"
+					target="_blank"
+					rel="noopener noreferrer"
 					draggable="false"
-				/>
+					aria-label="Watch {username} on Twitch"
+					data-bare
+				>
+					<img
+						class="aspect-video w-full object-cover"
+						src={stream.thumbnailUrl}
+						alt=""
+						width="640"
+						height="360"
+						loading="lazy"
+						decoding="async"
+						draggable="false"
+					/>
+
+					<span
+						class="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/50 text-detail font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+						aria-hidden="true"
+					>
+						<IconPopout class="size-4" />
+						Watch on Twitch
+					</span>
+				</a>
 			{/if}
 
 			<div class="min-w-0 space-y-2">

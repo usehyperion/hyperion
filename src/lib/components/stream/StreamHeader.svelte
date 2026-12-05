@@ -41,7 +41,7 @@
 	class="stream-header @container flex h-8 shrink-0 items-center gap-0.5 border-b border-line bg-surface-2 px-1 text-detail"
 	bind:this={header}
 >
-	<StreamInfo {stream} anchor={header} />
+	<StreamInfo {stream} username={channel.user.username} anchor={header} />
 
 	{#if stream.guests.size}
 		<GuestList {channel} />
