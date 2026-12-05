@@ -13,8 +13,10 @@ name = "hyperion_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [profile.release]
-lto = "fat"
 codegen-units = 1
+lto = "fat"
+opt-level = "s"
+panic = "abort"
 strip = true
 
 [profile.dev]
