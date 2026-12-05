@@ -1,2 +1,2 @@
 [build]
-rustflags = ["-Z", "threads=8"]
+rustflags = ["-Zunstable-options", "--jobs-frontend=6"]
