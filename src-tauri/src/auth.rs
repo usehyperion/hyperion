@@ -541,8 +541,14 @@ async fn sign_in(
     let token = UserToken::from_token(&http, AccessToken::new(access_token))
         .await
         .map_err(|err| {
-            tracing::error!(%err, "Rejected access token");
-            Error::Generic(anyhow!("Twitch rejected the access token: {err}"))
+            let context = if is_rejection(&err.error) {
+                "Twitch rejected the access token"
+            } else {
+                "Couldn't reach Twitch to validate the access token"
+            };
+
+            tracing::error!(%err, "{context}");
+            Error::Generic(anyhow::Error::new(err).context(context))
         })?;
 
     let mut state = state.lock().await;
