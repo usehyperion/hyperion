@@ -206,26 +206,10 @@ class App {
 	}
 
 	/**
-	 * Finds a channel by login, adding it as ephemeral if it isn't known yet.
-	 */
-	public async resolveLogin(login: string) {
-		let channel = this.channels.getByLogin(login);
-
-		if (!channel) {
-			const user = await this.twitch.users.fetch(login, { by: "login" });
-
-			channel = this.channels.add(user);
-			channel.ephemeral = true;
-		}
-
-		return channel;
-	}
-
-	/**
 	 * Opens a channel by login, adding it as ephemeral if it isn't known yet.
 	 */
 	public async openByLogin(login: string) {
-		const channel = await this.resolveLogin(login);
+		const channel = await this.channels.resolveLogin(login);
 		await this.open(channel);
 
 		return channel;

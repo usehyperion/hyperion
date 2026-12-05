@@ -3,7 +3,7 @@ import { SvelteMap } from "svelte/reactivity";
 import type { User } from "#lib/models/user.svelte.js";
 import type { TwitchClient } from "#lib/twitch/client.js";
 
-import { streamsQuery } from "#lib/graphql/twitch.js";
+import { searchSuggestionsQuery, streamsQuery } from "#lib/graphql/twitch.js";
 import { Channel } from "#lib/models/channel.svelte.js";
 import { Stream } from "#lib/models/stream.svelte.js";
 import { chunk } from "#lib/util/index.js";
@@ -30,6 +30,37 @@ export class ChannelManager extends SvelteMap<string, Channel> {
 		this.set(channel.id, channel);
 
 		return channel;
+	}
+
+	/**
+	 * Finds a channel by login, adding it as ephemeral if it isn't known yet.
+	 */
+	public async resolveLogin(login: string) {
+		let channel = this.getByLogin(login);
+
+		if (!channel) {
+			const user = await this.client.users.fetch(login, { by: "login" });
+
+			channel = this.add(user);
+			channel.ephemeral = true;
+		}
+
+		return channel;
+	}
+
+	/**
+	 * Searches Twitch for channels matching the query.
+	 */
+	public async search(query: string, signal?: AbortSignal) {
+		const { searchSuggestions } = await this.client.gql(
+			searchSuggestionsQuery,
+			{ query },
+			{ signal },
+		);
+
+		return (searchSuggestions?.edges ?? []).flatMap(({ node }) =>
+			node.content?.__typename === "SearchSuggestionChannel" ? [node.content] : [],
+		);
 	}
 
 	/**

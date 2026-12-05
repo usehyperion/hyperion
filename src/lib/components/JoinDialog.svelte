@@ -7,7 +7,6 @@
 
 	import { app } from "#lib/app.svelte.js";
 	import { closeDialog, dialogs } from "#lib/dialog.js";
-	import { searchSuggestionsQuery } from "#lib/graphql/twitch.js";
 	import {
 		IconChannels,
 		IconClose,
@@ -89,23 +88,8 @@
 		searching = true;
 
 		try {
-			const { searchSuggestions } = await app.twitch.gql(
-				searchSuggestionsQuery,
-				{ query },
-				{ signal },
-			);
-
+			const channels = await app.channels.search(query, signal);
 			if (signal.aborted) return;
-
-			const channels: ChannelSuggestion[] = [];
-
-			for (const edge of searchSuggestions?.edges ?? []) {
-				const content = edge.node.content;
-
-				if (content?.__typename === "SearchSuggestionChannel") {
-					channels.push(content);
-				}
-			}
 
 			suggestions = channels;
 		} catch (err) {
@@ -126,7 +110,7 @@
 		try {
 			loading = true;
 
-			const channel = await app.resolveLogin(login);
+			const channel = await app.channels.resolveLogin(login);
 			record(channel, meta);
 			closeDialog(dialogs.join);
 
