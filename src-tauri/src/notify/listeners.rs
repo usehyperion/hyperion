@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::future::Future;
+use std::num::NonZeroUsize;
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -11,12 +12,12 @@ const DEFAULT_TTL: Duration = Duration::from_mins(15);
 
 /// How many listeners may wait at once. Registering another one aborts the
 /// oldest.
-const DEFAULT_MAX_ACTIVE: usize = 25;
+const DEFAULT_MAX_ACTIVE: NonZeroUsize = NonZeroUsize::new(25).unwrap();
 
 #[derive(Debug)]
 pub struct Listeners {
     ttl: Duration,
-    max_active: usize,
+    max_active: NonZeroUsize,
     state: Mutex<State>,
 }
 
@@ -43,9 +44,7 @@ struct Listener {
 }
 
 impl Listeners {
-    pub fn new(ttl: Duration, max_active: usize) -> Self {
-        assert!(max_active > 0, "max_active must be at least 1");
-
+    pub fn new(ttl: Duration, max_active: NonZeroUsize) -> Self {
         Self {
             ttl,
             max_active,
@@ -86,18 +85,18 @@ impl Listeners {
             previous.abort.abort();
         }
 
-        while state.active.len() >= self.max_active {
-            let oldest = state
+        // Every insert happens here after making room, so evicting one is
+        // enough to stay within the limit.
+        if state.active.len() >= self.max_active.get()
+            && let Some(oldest) = state
                 .active
                 .iter()
                 .min_by_key(|(_, listener)| listener.seq)
                 .map(|(key, _)| key.clone())
-                .expect("active is non-empty while at the limit");
-
-            if let Some(evicted) = state.active.remove(&oldest) {
-                tracing::debug!(key = ?oldest, "Notification listener evicted");
-                evicted.abort.abort();
-            }
+            && let Some(evicted) = state.active.remove(&oldest)
+        {
+            tracing::debug!(key = ?oldest, "Notification listener evicted");
+            evicted.abort.abort();
         }
 
         state.active.insert(key.clone(), Listener { seq, abort });
@@ -155,13 +154,17 @@ mod tests {
 
     const LONG: Duration = Duration::from_secs(60);
 
+    fn max(n: usize) -> NonZeroUsize {
+        NonZeroUsize::new(n).expect("limit is non-zero")
+    }
+
     async fn settle() {
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
 
     #[tokio::test]
     async fn returns_output_and_untracks() {
-        let listeners = Listeners::new(LONG, 4);
+        let listeners = Listeners::new(LONG, max(4));
         let output = listeners.track(Some("a".into()), async { 1 }).await;
 
         assert_eq!(output, Some(1));
@@ -170,7 +173,7 @@ mod tests {
 
     #[tokio::test]
     async fn expires_after_ttl() {
-        let listeners = Listeners::new(Duration::from_millis(20), 4);
+        let listeners = Listeners::new(Duration::from_millis(20), max(4));
         let output = listeners.track(None, future::pending::<()>()).await;
 
         assert_eq!(output, None);
@@ -179,7 +182,7 @@ mod tests {
 
     #[tokio::test]
     async fn same_id_replaces_previous() {
-        let listeners = Arc::new(Listeners::new(LONG, 4));
+        let listeners = Arc::new(Listeners::new(LONG, max(4)));
 
         let first = tokio::spawn({
             let listeners = Arc::clone(&listeners);
@@ -211,7 +214,7 @@ mod tests {
 
     #[tokio::test]
     async fn evicts_oldest_at_limit() {
-        let listeners = Arc::new(Listeners::new(LONG, 2));
+        let listeners = Arc::new(Listeners::new(LONG, max(2)));
         let mut tasks = Vec::new();
 
         for _ in 0..3 {
@@ -237,7 +240,7 @@ mod tests {
 
     #[tokio::test]
     async fn dropped_future_untracks() {
-        let listeners = Listeners::new(LONG, 4);
+        let listeners = Listeners::new(LONG, max(4));
 
         {
             let tracked = listeners.track(None, future::pending::<()>());
