@@ -83,6 +83,7 @@ pub fn run() {
         }));
     }
 
+    #[allow(clippy::large_unopt_stack_frames)]
     builder
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_fs::init())
