@@ -60,6 +60,7 @@ export default defineConfig({
 	},
 	test: {
 		include: ["src/**/*.test.ts"],
+		restoreMocks: true,
 	},
 	fmt: {
 		endOfLine: process.platform === "win32" ? "crlf" : "lf",

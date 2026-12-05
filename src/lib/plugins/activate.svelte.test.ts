@@ -6,18 +6,12 @@ import type { InstalledPlugin } from "./internal";
 
 import { activate, type ContextFactory } from "./activate.svelte";
 
-vi.mock("#lib/log.js", () => ({
-	log: {
-		info: vi.fn(),
-		warn: vi.fn(),
-		error: vi.fn(),
-	},
-}));
+vi.mock(import("#lib/log.js"));
+
+const source = $state({ count: 0 });
 
 let calls: string[] = [];
 let seen: number[] = [];
-
-const source = $state({ count: 0 });
 
 beforeEach(() => {
 	calls = [];
