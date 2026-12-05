@@ -6,7 +6,7 @@ import type { Emote as IrcEmote } from "#lib/twitch/irc.js";
 
 import { app } from "#lib/app.svelte.js";
 import { transformTwitchEmote } from "#lib/emotes.js";
-import { settings } from "#lib/settings.js";
+import { emoteProviders } from "#lib/plugins/registry.js";
 
 import type { User } from "../user.svelte";
 import type { UserMessage } from "./user-message.svelte";
@@ -231,8 +231,16 @@ function precedingEmote(nodes: Node[]): EmoteNode | null {
 	return null;
 }
 
-function personalEmote(userId: string, name: string) {
-	return settings.state["chat.emotes.seventv"]
-		? app.cosmetics.personalEmote(userId, name)
-		: undefined;
+function personalEmote(userId: string, name: string): Emote | undefined {
+	for (const provider of emoteProviders.values()) {
+		if (!provider.personal || !provider.enabled()) continue;
+
+		const emote = provider.personal(userId, name);
+
+		if (emote) {
+			return { ...emote, provider: provider.name };
+		}
+	}
+
+	return undefined;
 }

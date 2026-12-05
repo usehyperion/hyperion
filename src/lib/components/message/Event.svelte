@@ -7,8 +7,6 @@
 	import BlockStatus from "./events/BlockStatus.svelte";
 	import Clear from "./events/Clear.svelte";
 	import Delete from "./events/Delete.svelte";
-	import EmoteSetChange from "./events/EmoteSetChange.svelte";
-	import EmoteSetUpdate from "./events/EmoteSetUpdate.svelte";
 	import Join from "./events/Join.svelte";
 	import Mode from "./events/Mode.svelte";
 	import Notice from "./events/Notice.svelte";
@@ -31,8 +29,6 @@
 		[BlockStatus, "block-status"],
 		[Clear, "clear"],
 		[Delete, "delete"],
-		[EmoteSetChange, "emote-set-change"],
-		[EmoteSetUpdate, "emote-set-update"],
 		[Join, "join"],
 		[Mode, "mode"],
 		[Notice, "notice"],
@@ -68,7 +64,8 @@
 	<div
 		class="event px-3 py-2 text-fg-muted aria-disabled:opacity-50"
 		aria-disabled={message.deleted}
-		data-type={EVENT_TYPES.get(message.component)}
+		data-type={message.type ?? EVENT_TYPES.get(message.component)}
+		data-plugin={message.plugin}
 	>
 		<Timestamp date={message.timestamp} />
 

@@ -3,8 +3,11 @@ import { RuneStore } from "@tauri-store/svelte";
 import type { LogLevel } from "#lib/log.js";
 
 import type { HighlightConfig, HighlightType, KeywordHighlightConfig } from "./highlights";
+import type { PluginSettingKey } from "./plugins/settings";
 
 import { defaultHighlights } from "./highlights";
+import { plugins } from "./plugins/internal";
+import { pluginDefaults } from "./plugins/settings";
 
 export type DeletedAppearance = "dim" | "strike" | "blur";
 
@@ -17,17 +20,10 @@ export type Settings = {
 	"chat.newSeparator": boolean;
 	"chat.embeds": boolean;
 	"chat.gifs": boolean;
-	"chat.badges.ffz": boolean;
-	"chat.badges.bttv": boolean;
-	"chat.badges.seventv": boolean;
 	"chat.usernames.localized": boolean;
 	"chat.usernames.readable": boolean;
 	"chat.usernames.randomColor": boolean;
-	"chat.usernames.paint": boolean;
 	"chat.usernames.mentionStyle": "none" | "colored" | "painted";
-	"chat.emotes.ffz": boolean;
-	"chat.emotes.bttv": boolean;
-	"chat.emotes.seventv": boolean;
 	"chat.emotes.padding": number;
 	"chat.messages.duplicateBypass": boolean;
 	"chat.messages.history.enabled": boolean;
@@ -50,6 +46,12 @@ export type Settings = {
 	"moderation.deleted.appearance": DeletedAppearance;
 
 	"advanced.logs.level": LogLevel;
+} & {
+	/**
+	 * Plugin settings, typed by each plugin's own schema.
+	 */
+	// oxlint-disable-next-line typescript/no-explicit-any
+	[key: PluginSettingKey]: any;
 };
 
 const defaults: Settings = {
@@ -59,17 +61,10 @@ const defaults: Settings = {
 	"chat.newSeparator": false,
 	"chat.embeds": true,
 	"chat.gifs": true,
-	"chat.badges.ffz": true,
-	"chat.badges.bttv": true,
-	"chat.badges.seventv": true,
 	"chat.usernames.localized": true,
 	"chat.usernames.readable": true,
 	"chat.usernames.randomColor": false,
-	"chat.usernames.paint": true,
 	"chat.usernames.mentionStyle": "painted",
-	"chat.emotes.ffz": true,
-	"chat.emotes.bttv": true,
-	"chat.emotes.seventv": true,
 	"chat.emotes.padding": 0,
 	"chat.messages.duplicateBypass": true,
 	"chat.messages.history.enabled": true,
@@ -88,10 +83,10 @@ const defaults: Settings = {
 	"moderation.quickActions.show": true,
 	"moderation.deleted.appearance": "dim",
 	"advanced.logs.level": "info",
+	...pluginDefaults(plugins),
 };
 
 export const settings = new RuneStore<Settings>("settings", defaults, {
-	autoStart: true,
 	hooks: {
 		beforeFrontendSync: (state) => {
 			// Highlight kinds added since the settings were saved get defaults.

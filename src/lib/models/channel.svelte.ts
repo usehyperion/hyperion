@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type * as Core from "@usehyperion/types";
 
 import type { PredictionOutcome } from "#lib/graphql/twitch.js";
 import type { TwitchClient } from "#lib/twitch/client.js";
@@ -21,6 +22,7 @@ import { ChannelBadgeManager } from "#lib/managers/channel-badge-manager.js";
 import { ChannelEmoteManager } from "#lib/managers/channel-emote-manager.js";
 import { CheermoteManager } from "#lib/managers/cheermote-manager.js";
 import { ViewerManager } from "#lib/managers/viewer-manager.js";
+import { channelEvents } from "#lib/plugins/registry.js";
 import { settings } from "#lib/settings.js";
 import { storage } from "#lib/stores.js";
 
@@ -57,7 +59,7 @@ const TTL = 20 * 60 * 1000; // 20 minutes
  */
 export type ChannelStatus = "idle" | "joining" | "joined" | "leaving";
 
-export class Channel {
+export class Channel implements Core.Channel {
 	public readonly id: string;
 	public readonly chat: Chat;
 	public readonly badges: ChannelBadgeManager;
@@ -65,8 +67,6 @@ export class Channel {
 	public readonly cheermotes: CheermoteManager;
 	public readonly viewers: ViewerManager;
 	public readonly pinned: boolean;
-
-	public seventvId: string | null = null;
 
 	/**
 	 * The stream associated with the channel if it's currently live.
@@ -89,11 +89,6 @@ export class Channel {
 	 */
 	public banned = $state(false);
 
-	/**
-	 * The id of the active 7TV emote set for the channel, if any.
-	 */
-	public emoteSetId = $state<string | null>(null);
-
 	#ttlTimeout: ReturnType<typeof setTimeout> | undefined;
 	#status = $state<ChannelStatus>("idle");
 
@@ -110,7 +105,6 @@ export class Channel {
 
 	public constructor(
 		public readonly client: TwitchClient,
-
 		public readonly user: User,
 		stream: Stream | null = null,
 	) {
@@ -158,27 +152,6 @@ export class Channel {
 
 		app.user.setModerating(this.id, moderator);
 		await this.rejoin();
-	}
-
-	/**
-	 * Updates the channel's 7TV account and active emote set, following their
-	 * events if joined.
-	 */
-	public async setSeventv(userId: string | null, emoteSetId: string | null) {
-		if (userId === this.seventvId && emoteSetId === this.emoteSetId) return;
-
-		this.seventvId = userId;
-		this.emoteSetId = emoteSetId;
-
-		// Otherwise joining sends them.
-		if (this.#login) {
-			await invoke("sync_seventv", {
-				login: this.#login,
-				id: this.id,
-				stvId: userId,
-				setId: emoteSetId,
-			});
-		}
 	}
 
 	public join() {
@@ -424,8 +397,6 @@ export class Channel {
 
 		await invoke("join", {
 			id: this.id,
-			stvId: this.seventvId,
-			setId: this.emoteSetId,
 			login: this.#login,
 			isMod: this.#modActions,
 		});
@@ -440,6 +411,8 @@ export class Channel {
 				await invoke("leave", { login: this.#login });
 			}
 		} finally {
+			channelEvents.emit("leave", this);
+
 			this.#login = "";
 			this.#leaving = null;
 			this.#teardown();

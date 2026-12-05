@@ -7,7 +7,6 @@ import { page } from "$app/state";
 import type { Channel } from "./models/channel.svelte";
 import type { Followed } from "./models/current-user.svelte";
 import type { NotificationOptions, NotificationResponse } from "./notifications";
-import type { DispatchPayload } from "./seventv";
 import type { IrcMessage } from "./twitch/irc";
 import type { PubSubMessage } from "./twitch/pubsub";
 
@@ -18,7 +17,6 @@ import { ChannelManager } from "./managers/channel-manager";
 import { EmoteManager } from "./managers/emote-manager";
 import { CurrentUser } from "./models/current-user.svelte";
 import { settings } from "./settings";
-import { SevenTvCosmetics } from "./seventv";
 import { SplitController } from "./splits/controller.svelte";
 import { firstLeaf } from "./splits/tree";
 import { storage } from "./stores";
@@ -57,7 +55,6 @@ class App {
 	 * Provider-specific global emotes.
 	 */
 	public readonly emotes = new EmoteManager();
-	public readonly cosmetics = new SevenTvCosmetics();
 
 	/**
 	 * Provider-specific global badges.
@@ -333,18 +330,9 @@ class App {
 			});
 		});
 
-		const seventv = new IpcChannel<DispatchPayload>(async (message) => {
-			await dispatch(
-				"seventv",
-				message.type,
-				"object" in message.body ? message.body.object : message.body,
-			);
-		});
-
 		await Promise.all([
 			invoke("connect_irc", { channel: irc }),
 			invoke("connect_pubsub", { channel: pubsub }),
-			invoke("connect_seventv", { channel: seventv }),
 		]);
 
 		this.#connected = true;
@@ -367,7 +355,6 @@ class App {
 
 		this.channels.clear();
 		this.emotes.clear();
-		this.cosmetics.clear();
 		this.badges.clear();
 	}
 

@@ -1,12 +1,7 @@
 import { app } from "#lib/app.svelte.js";
 import { CommandError } from "#lib/errors/command-error.js";
-import { BADGE_PROVIDERS, type BadgeProvider } from "#lib/managers/badge-manager.js";
 
 import { command } from "../define";
-
-function isProvider(name: string): name is BadgeProvider {
-	return (BADGE_PROVIDERS as readonly string[]).includes(name);
-}
 
 export default command({
 	name: "reload-badges",
@@ -20,21 +15,19 @@ export default command({
 		},
 	],
 	async exec(args, channel) {
+		const providers = app.badges.providers;
 		const names = args.providers?.toLowerCase().split(",").filter(Boolean) ?? [];
-		const unknown = names.filter((name) => name !== "all" && !isProvider(name));
+		const unknown = names.filter((name) => name !== "all" && !providers.includes(name));
 
 		if (unknown.length) {
-			const valid = [...BADGE_PROVIDERS, "all"].join(", ");
+			const valid = [...providers, "all"].join(", ");
 
 			throw new CommandError(`Unknown badge provider: ${unknown.join(", ")}. Use ${valid}.`);
 		}
 
 		await Promise.all([
 			channel.badges.fetch(true),
-			app.badges.fetch(
-				names.includes("all") ? BADGE_PROVIDERS : names.filter(isProvider),
-				true,
-			),
+			app.badges.fetch(names.includes("all") ? providers : names, true),
 		]);
 
 		channel.chat.notice("Reloaded badges.");

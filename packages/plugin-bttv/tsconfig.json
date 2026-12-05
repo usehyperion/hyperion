@@ -1,0 +1,4 @@
+{
+	"extends": "@usehyperion/plugin/tsconfig.json",
+	"include": ["src"]
+}

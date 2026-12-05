@@ -40,30 +40,6 @@ export default {
 		},
 		{
 			type: "group",
-			label: "Badges",
-			fields: [
-				{
-					id: "chat.badges.ffz",
-					type: "switch",
-					label: "Enable FrankerFaceZ badges",
-					description: "Show badges from [FrankerFaceZ](https://www.frankerfacez.com/).",
-				},
-				{
-					id: "chat.badges.bttv",
-					type: "switch",
-					label: "Enable BetterTTV badges",
-					description: "Show badges from [BetterTTV](https://betterttv.com/).",
-				},
-				{
-					id: "chat.badges.seventv",
-					type: "switch",
-					label: "Enable 7TV badges",
-					description: "Show badges from [7TV](https://7tv.app/).",
-				},
-			],
-		},
-		{
-			type: "group",
 			label: "Usernames",
 			fields: [
 				{
@@ -78,7 +54,7 @@ export default {
 					type: "switch",
 					label: "Readable name colors",
 					description:
-						"Lightens or darkens the color of usernames based on the current theme. This does not apply to 7TV paints.",
+						"Lightens or darkens the color of usernames based on the current theme. This does not apply to paints from plugins such as 7TV.",
 				},
 				{
 					id: "chat.usernames.randomColor",
@@ -88,17 +64,11 @@ export default {
 						"Assign a random Twitch color to usernames that do not have a color set.",
 				},
 				{
-					id: "chat.usernames.paint",
-					type: "switch",
-					label: "Paint usernames",
-					description: "Style usernames with 7TV paints if the user has one.",
-				},
-				{
 					id: "chat.usernames.mentionStyle",
 					type: "radio",
 					label: "Mention style",
 					description:
-						"Choose how mentions in messages are displayed. Painted mentions will fallback to the user's color if they have no 7TV paint.",
+						"Choose how mentions in messages are displayed. Painted mentions use paints from plugins such as 7TV, and fall back to the user's color if they have none.",
 					items: [
 						{ label: "None", value: "none" },
 						{ label: "Colored", value: "colored" },
@@ -111,26 +81,6 @@ export default {
 			type: "group",
 			label: "Emotes",
 			fields: [
-				{
-					id: "chat.emotes.ffz",
-					type: "switch",
-					label: "Enable FrankerFaceZ emotes",
-					description:
-						"Show and autocomplete emotes from [FrankerFaceZ](https://www.frankerfacez.com/).",
-				},
-				{
-					id: "chat.emotes.bttv",
-					type: "switch",
-					label: "Enable BetterTTV emotes",
-					description:
-						"Show and autocomplete emotes from [BetterTTV](https://betterttv.com/).",
-				},
-				{
-					id: "chat.emotes.seventv",
-					type: "switch",
-					label: "Enable 7TV emotes",
-					description: "Show and autocomplete emotes from [7TV](https://7tv.app/).",
-				},
 				{
 					id: "chat.emotes.padding",
 					type: "slider",

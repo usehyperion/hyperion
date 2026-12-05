@@ -20,7 +20,7 @@
 <script lang="ts">
 	import { Tooltip, TooltipContent, type TooltipContentState } from "@ui-sdk/svelte/tooltip";
 
-	import { PROVIDER_ICONS } from "#lib/emotes.js";
+	import { providerIcon } from "#lib/emotes.js";
 	import { cn } from "#lib/util/styles.js";
 
 	import { tooltipContentClass } from "../ui/Tooltip.svelte";
@@ -49,7 +49,7 @@
 </Tooltip>
 
 {#snippet details({ emote, layers }: EmotePayload)}
-	{@const ProviderIcon = PROVIDER_ICONS[emote.provider]}
+	{@const ProviderIcon = providerIcon(emote.provider)}
 
 	<div class="flex items-center justify-center p-2">
 		<div class="inline-grid">
@@ -68,7 +68,7 @@
 
 		<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-fg-muted">
 			<span class="flex items-center gap-1">
-				<ProviderIcon class="size-3" />
+				{#if ProviderIcon}<ProviderIcon class="size-3" />{/if}
 				{emote.provider}
 			</span>
 
@@ -89,7 +89,7 @@
 			</p>
 
 			{#each layers as layer (`${layer.provider}:${layer.id}`)}
-				{@const LayerIcon = PROVIDER_ICONS[layer.provider]}
+				{@const LayerIcon = providerIcon(layer.provider)}
 
 				<div class="flex items-center gap-1.5">
 					<img

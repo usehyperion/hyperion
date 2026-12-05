@@ -1,12 +1,12 @@
+import type * as Core from "@usehyperion/types";
 import { SvelteMap } from "svelte/reactivity";
 
 import type { User as ApiUser } from "#lib/graphql/twitch.js";
-import type { Paint } from "#lib/seventv.js";
 import type { TwitchClient } from "#lib/twitch/client.js";
 import type { BasicUser } from "#lib/twitch/irc.js";
 
-import { app } from "#lib/app.svelte.js";
 import { relationshipQuery, userQuery } from "#lib/graphql/twitch.js";
+import { userDecorators } from "#lib/plugins/registry.js";
 import { settings } from "#lib/settings.js";
 import { makeReadable } from "#lib/util/color.js";
 
@@ -55,7 +55,7 @@ export interface Relationship {
 	subscription: RelationshipSubscription;
 }
 
-export class User {
+export class User implements Core.User {
 	/**
 	 * Creates a user from what chat says about them; {@linkcode fetch} loads
 	 * the rest.
@@ -82,11 +82,6 @@ export class User {
 	 * The relationships of the user to other channels.
 	 */
 	public readonly relationships = new SvelteMap<string, Relationship>();
-
-	/**
-	 * The 7TV paint for the user if they have one set.
-	 */
-	public readonly paint?: Paint;
 
 	public staff: boolean;
 
@@ -127,8 +122,6 @@ export class User {
 		this.avatarUrl = $state(data.profileImageURL ?? "");
 		this.bannerUrl = $state(data.bannerImageURL ?? "");
 
-		this.paint = $derived(app.cosmetics.userPaints.get(this.id));
-
 		this.#color = $state(data.chatColor || null);
 		this.#displayName = $state(data.displayName);
 	}
@@ -152,8 +145,12 @@ export class User {
 	public get style() {
 		const color = `color: ${this.color};`;
 
-		if (this.paint && settings.state["chat.usernames.paint"]) {
-			return `${this.paint.css}; ${color}`;
+		for (const decorate of userDecorators) {
+			const decoration = decorate(this.id);
+
+			if (decoration) {
+				return `${decoration}; ${color}`;
+			}
 		}
 
 		return color;

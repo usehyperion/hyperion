@@ -58,6 +58,10 @@ export default defineConfig({
 	staged: {
 		"*.{ts,svelte,json}": "vp check --fix",
 	},
+	test: {
+		include: ["src/**/*.test.ts"],
+		restoreMocks: true,
+	},
 	fmt: {
 		endOfLine: process.platform === "win32" ? "crlf" : "lf",
 		tabWidth: 4,

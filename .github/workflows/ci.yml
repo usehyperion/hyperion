@@ -21,7 +21,9 @@ jobs:
       - name: GQL checks
         run: |
           vpx gql-tada generate output
+          vpx gql-tada generate output -c packages/plugin-7tv/tsconfig.json
           vpx gql-tada check
+          vpx gql-tada check -c packages/plugin-7tv/tsconfig.json
       - name: Type check
         run: vpr check
 
@@ -37,9 +39,25 @@ jobs:
           node-version: 24
           cache: true
       - name: Generate GQL types
-        run: vpx gql-tada generate output
+        run: |
+          vpx gql-tada generate output
+          vpx gql-tada generate output -c packages/plugin-7tv/tsconfig.json
       - name: Check
         run: vp check
+
+  test:
+    name: Test
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: lts
+          cache: true
+      - name: Test
+        run: vp test
 
   build:
     name: Build
