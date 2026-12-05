@@ -642,7 +642,7 @@ pub async fn validate_pending(state: &Mutex<AppState>) {
             state.unverified.reset(None);
             state.token = Some(token);
         }
-        Err(err) if is_rejection(&err) => {
+        Err(err) if is_rejection(&err.error) => {
             tracing::warn!(%err, "Stored access token is no longer valid, clearing it");
 
             state.unverified.reset(None);
