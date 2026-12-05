@@ -35,7 +35,7 @@ jobs:
       - name: Install Rust nightly
         uses: dtolnay/rust-toolchain@nightly
         with:
-          toolchain: nightly-2026-08-23
+          toolchain: nightly-2026-12-01
           components: rustfmt, clippy
       - name: Rust cache
         uses: swatinem/rust-cache@v2

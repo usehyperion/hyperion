@@ -71,7 +71,7 @@ jobs:
       - name: Install Rust nightly
         uses: dtolnay/rust-toolchain@nightly
         with:
-          toolchain: nightly-2026-08-23
+          toolchain: nightly-2026-12-01
           targets: ${{ matrix.rust-target }}
 
       - name: Rust cache
