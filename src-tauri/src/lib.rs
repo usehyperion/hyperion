@@ -20,6 +20,7 @@ mod connection;
 mod error;
 mod irc;
 mod log;
+mod notify;
 mod popout;
 mod pubsub;
 mod seventv;
@@ -85,7 +86,6 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_process::init())
@@ -115,6 +115,7 @@ pub fn run() {
             }
 
             app.manage(Cache::open(&cache_dir.join("cache.db")));
+            app.manage(notify::Listeners::default());
 
             let http = reqwest::Client::builder().timeout(HTTP_TIMEOUT).build()?;
             let mut state = AppState::new(http);
@@ -182,5 +183,6 @@ fn get_handler() -> impl Fn(Invoke) -> bool {
         pubsub::connect_pubsub,
         seventv::connect_seventv,
         seventv::sync_seventv,
+        notify::notify,
     ]
 }

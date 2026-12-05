@@ -41,6 +41,10 @@ export type Settings = {
 	"highlights.viewers": Record<HighlightType, HighlightConfig>;
 	"highlights.keywords": KeywordHighlightConfig[];
 
+	"notifications.mentions": boolean;
+	"notifications.whispers": boolean;
+	"notifications.preview": boolean;
+
 	"moderation.timeout.duration": string;
 	"moderation.quickActions.show": boolean;
 	"moderation.deleted.appearance": DeletedAppearance;
@@ -77,6 +81,9 @@ const defaults: Settings = {
 	"highlights.enabled": true,
 	"highlights.viewers": defaultHighlights(),
 	"highlights.keywords": [],
+	"notifications.mentions": true,
+	"notifications.whispers": true,
+	"notifications.preview": true,
 	"moderation.timeout.duration": "10m",
 	"moderation.quickActions.show": true,
 	"moderation.deleted.appearance": "dim",

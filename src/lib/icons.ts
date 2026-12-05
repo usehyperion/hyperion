@@ -47,6 +47,7 @@ export { default as IconChat } from "~icons/hugeicons/bubble-chat";
 export { default as IconClearCache } from "~icons/hugeicons/clean";
 export { default as IconHighlights } from "~icons/hugeicons/highlighter";
 export { default as IconModeration } from "~icons/hugeicons/shield-01";
+export { default as IconNotifications } from "~icons/hugeicons/notification-01";
 export { default as IconSplits } from "~icons/hugeicons/layout-01";
 
 // Splits and tabs
