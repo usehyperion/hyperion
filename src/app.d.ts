@@ -6,8 +6,4 @@ declare global {
 	namespace App {
 		interface PageData {}
 	}
-
-	interface RegExpConstructor {
-		escape(string: string): string;
-	}
 }
