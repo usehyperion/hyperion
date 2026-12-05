@@ -23,11 +23,15 @@ export class Emitter<E extends EventMap<E>> {
 
 		// Copied so listeners that add or remove others don't change this run.
 		for (const listener of Array.from(listeners)) {
-			try {
-				listener(...args);
-			} catch (error) {
-				log.error(`A ${String(event)} listener failed`, error);
-			}
+			this.emitTo(event, listener, ...args);
+		}
+	}
+
+	public emitTo<K extends keyof E>(event: K, listener: Listener<E[K]>, ...args: E[K]) {
+		try {
+			listener(...args);
+		} catch (error) {
+			log.error(`A ${String(event)} listener failed`, error);
 		}
 	}
 }

@@ -25,6 +25,7 @@ import { MINUTE } from "#lib/util/time.js";
 import type { InstalledPlugin } from "./internal";
 import type { EmoteSourceContext } from "./registry";
 
+import { activate } from "./activate.svelte";
 import { plugins } from "./internal";
 import {
 	channelEvents,
@@ -60,7 +61,9 @@ export function startPlugins() {
 	$effect.root(() => {
 		for (const plugin of plugins) {
 			$effect(() => {
-				return isPluginEnabled(plugin) ? untrack(() => activate(plugin)) : undefined;
+				return isPluginEnabled(plugin)
+					? untrack(() => activate(plugin, createContext))
+					: undefined;
 			});
 		}
 	});
@@ -68,60 +71,6 @@ export function startPlugins() {
 	// Enable plugins right away so their providers are registered before the
 	// first emotes and badges are loaded.
 	flushSync();
-}
-
-function activate(plugin: InstalledPlugin): Dispose | undefined {
-	const { id } = plugin.manifest;
-
-	const disposers: Dispose[] = [];
-	const ctx = createContext(plugin, disposers);
-
-	function dispose() {
-		for (const cleanup of disposers.toReversed()) {
-			try {
-				cleanup();
-			} catch (error) {
-				log.warn(`Failed to clean up plugin "${id}"`, error);
-			}
-		}
-
-		disposers.length = 0;
-		log.info(`Disabled plugin "${id}"`);
-	}
-
-	// Stored as an object to prevent any value from passing
-	let failure: { error: unknown } | undefined;
-
-	// Run the constructor inside the root too so field initializers can create
-	// effects. Errors are caught inside so the root is still returned and the
-	// effects created before the error can be destroyed.
-	const destroy = $effect.root(() => {
-		try {
-			const instance = new plugin.main(ctx);
-			instance.onload();
-
-			// First so it runs last, after what the plugin registered is
-			// removed.
-			disposers.unshift(() => instance.onunload());
-		} catch (error) {
-			failure = { error };
-		}
-	});
-
-	// Registered last so it runs first, before what the plugin registered is
-	// removed.
-	disposers.push(destroy);
-
-	if (failure) {
-		log.error(`Failed to enable plugin "${id}"`, failure.error);
-		dispose();
-
-		return undefined;
-	}
-
-	log.info(`Enabled plugin "${id}" v${plugin.manifest.version}`);
-
-	return dispose;
 }
 
 function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginContext {
@@ -141,7 +90,9 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 			// Channels joined before the listener was added also count.
 			if (event === "join") {
 				for (const channel of app.channels.values()) {
-					if (channel.joined) listener(channel);
+					if (channel.joined) {
+						channelEvents.emitTo(event, listener, channel);
+					}
 				}
 			}
 
@@ -166,7 +117,7 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		get current() {
 			return app.user;
 		},
-		decorate: (style) => track(registerUserDecorator(style)),
+		decorate: (style) => track(registerUserDecorator(guard(id, "decorate", style, undefined))),
 	};
 
 	return {
@@ -188,8 +139,14 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		ui: pluginUi,
 		emotes: {
 			provide(options) {
-				const dispose = track(registerEmoteProvider(toEmoteProvider(options)));
-				const enabled = options.enabled ?? (() => true);
+				const enabled = guard(
+					id,
+					`${options.name} enabled`,
+					options.enabled ?? (() => true),
+					false,
+				);
+
+				const dispose = track(registerEmoteProvider(toEmoteProvider(id, options, enabled)));
 
 				return {
 					global: emoteScope(options.name, enabled, () => app.emotes),
@@ -209,7 +166,12 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 					registerBadgeProvider({
 						setId: id,
 						name: options.name,
-						enabled: options.enabled ?? (() => true),
+						enabled: guard(
+							id,
+							`${options.name} enabled`,
+							options.enabled ?? (() => true),
+							false,
+						),
 						load: load && ((signal) => load({ signal })),
 					}),
 				);
@@ -226,7 +188,7 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 				return track(
 					registerEmbedProvider({
 						pluginId: id,
-						match: (url) => options.match(url),
+						match: guard(id, "embed match", (url: URL) => options.match(url), null),
 						component: options.component,
 					}),
 				);
@@ -239,21 +201,50 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 }
 
 function toEmoteProvider(
+	pluginId: string,
 	options: EmoteProviderOptions,
+	enabled: () => boolean,
 ): Parameters<typeof registerEmoteProvider>[0] {
-	const { global, channel, userSets } = options;
+	const { global, channel, personal, userSets } = options;
 
 	return {
 		name: options.name,
 		icon: options.icon,
 		logo: options.logo,
-		enabled: options.enabled ?? (() => true),
+		enabled,
 		global: global && ((_, ctx) => global(loadContext(ctx))),
 		channel: channel && ((scope, ctx) => channel(scope, loadContext(ctx))),
-		personal: options.personal,
+		personal: personal && guard(pluginId, `${options.name} personal`, personal, undefined),
 		userSets: userSets && ((user, signal) => userSets(user, { signal })),
 		cache:
 			options.fresh === false ? false : { fresh: options.fresh ?? DEFAULT_EMOTE_FRESHNESS },
+	};
+}
+
+/**
+ * Wraps a plugin callback that the app calls synchronously, often while
+ * rendering, so that a throw returns the fallback instead of breaking the
+ * caller. Only the first error is logged since these can run on every render.
+ */
+function guard<A extends unknown[], R, F>(
+	id: string,
+	name: string,
+	callback: (...args: A) => R,
+	fallback: F,
+): (...args: A) => R | F {
+	let logged = false;
+
+	return (...args) => {
+		try {
+			return callback(...args);
+		} catch (error) {
+			if (!logged) {
+				logged = true;
+				log.error(`[plugin:${id}] ${name} failed`, error);
+			}
+
+			return fallback;
+		}
 	};
 }
 
