@@ -43,6 +43,13 @@ const INTEGRITY_EXPIRY_SKEW_MS: i64 = 5 * 60 * 1000;
 /// while instead of each retrying.
 const INTEGRITY_RETRY_DELAY: Duration = Duration::from_secs(30);
 
+/// Serializes changes to the stored credentials. Take it before locking
+/// [`AppState`] and hold it until the keyring call ends, so that the keyring
+/// receives writes in the same order as the session changes they record. The
+/// keyring call itself runs without the state lock, because it can block on a
+/// system prompt.
+static KEYRING_LOCK: Mutex<()> = Mutex::const_new(());
+
 fn keyring_entry() -> Result<Entry, Error> {
     Ok(Entry::new(KEYRING_SERVICE, KEYRING_USER)?)
 }
@@ -219,16 +226,22 @@ fn read_credentials() -> Option<TwitchAuth> {
         .ok()
 }
 
-fn write_credentials(auth: &TwitchAuth) -> Result<(), Error> {
-    keyring_entry()?.set_password(&serde_json::to_string(auth)?)?;
-    Ok(())
+async fn write_credentials(auth: TwitchAuth) -> Result<(), Error> {
+    async_runtime::spawn_blocking(move || -> Result<(), Error> {
+        keyring_entry()?.set_password(&serde_json::to_string(&auth)?)?;
+        Ok(())
+    })
+    .await?
 }
 
-fn delete_credentials() -> Result<(), Error> {
-    match keyring_entry()?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(err) => Err(err.into()),
-    }
+async fn delete_credentials() -> Result<(), Error> {
+    async_runtime::spawn_blocking(|| -> Result<(), Error> {
+        match keyring_entry()?.delete_credential() {
+            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Err(err) => Err(err.into()),
+        }
+    })
+    .await?
 }
 
 fn is_rejection<E: std::error::Error + Send + Sync + 'static>(err: &ValidationError<E>) -> bool {
@@ -394,6 +407,7 @@ pub async fn ensure_integrity(app: &AppHandle) -> Option<Integrity> {
 
     let refreshed = refresh_integrity(app, &access_token).await;
 
+    let _keyring = KEYRING_LOCK.lock().await;
     let mut state = state.lock().await;
 
     // Logging in or out while the refresh was running replaces the session,
@@ -413,11 +427,14 @@ pub async fn ensure_integrity(app: &AppHandle) -> Option<Integrity> {
     };
 
     state.integrity.reset(Some(integrity.clone()));
+    drop(state);
 
-    if let Err(err) = write_credentials(&TwitchAuth {
-        access_token: access_token.clone(),
+    if let Err(err) = write_credentials(TwitchAuth {
+        access_token,
         integrity: Some(integrity.clone()),
-    }) {
+    })
+    .await
+    {
         tracing::error!(%err, "Failed to persist the refreshed integrity token");
     }
 
@@ -551,12 +568,15 @@ async fn sign_in(
             Error::Generic(anyhow::Error::new(err).context(context))
         })?;
 
-    let mut state = state.lock().await;
+    let _keyring = KEYRING_LOCK.lock().await;
 
-    write_credentials(&TwitchAuth {
+    write_credentials(TwitchAuth {
         access_token: token.access_token.as_str().to_string(),
         integrity: integrity.clone(),
-    })?;
+    })
+    .await?;
+
+    let mut state = state.lock().await;
 
     let signed_in = SignedIn::from(&token);
     tracing::info!(login = %token.login, "Stored credentials");
@@ -575,14 +595,18 @@ async fn sign_in(
 
 #[tauri::command]
 pub async fn clear_session(state: State<'_, Mutex<AppState>>) -> Result<(), Error> {
-    let mut state = state.lock().await;
+    let _keyring = KEYRING_LOCK.lock().await;
 
-    state.token = None;
-    state.unverified.reset(None);
-    state.integrity.reset(None);
-    state.close_connections();
+    {
+        let mut state = state.lock().await;
 
-    delete_credentials()
+        state.token = None;
+        state.unverified.reset(None);
+        state.integrity.reset(None);
+        state.close_connections();
+    }
+
+    delete_credentials().await
 }
 
 /// The stored session's access token, or `None` if the user has to log in.
@@ -638,18 +662,22 @@ pub async fn validate_pending(state: &Mutex<AppState>) {
     };
 
     let validated = UserToken::from_token(&http, access_token.clone()).await;
+
+    let _keyring = KEYRING_LOCK.lock().await;
     let mut state = state.lock().await;
 
     if state.unverified.get() != Some(&access_token) {
         return;
     }
 
-    match validated {
+    let rejected = match validated {
         Ok(token) => {
             tracing::info!(login = %token.login, "Validated stored credentials");
 
             state.unverified.reset(None);
             state.token = Some(token);
+
+            false
         }
         Err(err) if is_rejection(&err.error) => {
             tracing::warn!(%err, "Stored access token is no longer valid, clearing it");
@@ -657,14 +685,20 @@ pub async fn validate_pending(state: &Mutex<AppState>) {
             state.unverified.reset(None);
             state.integrity.reset(None);
 
-            if let Err(err) = delete_credentials() {
-                tracing::error!(%err, "Failed to delete invalid credentials");
-            }
+            true
         }
         Err(err) => {
             let retry_in = state.unverified.defer();
             tracing::warn!(%err, ?retry_in, "Still unable to validate the stored access token");
+
+            false
         }
+    };
+
+    drop(state);
+
+    if rejected && let Err(err) = delete_credentials().await {
+        tracing::error!(%err, "Failed to delete invalid credentials");
     }
 }
 
