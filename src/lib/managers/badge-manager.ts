@@ -154,12 +154,15 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 				},
 			);
 		} else {
-			const provider = badgeProviders.get(name);
-			const fetcher = provider?.load;
-
+			const fetcher = badgeProviders.get(name)?.load;
 			if (!fetcher) return undefined;
 
-			load = this.#cached(name, `badges:${name}`, fetcher, (set) => this.#apply(name, set));
+			load = this.#cached(
+				name,
+				`badges:${name}`,
+				(signal) => fetcher({ signal }),
+				(set) => this.#apply(name, set),
+			);
 		}
 
 		this.#loads.set(name, load);

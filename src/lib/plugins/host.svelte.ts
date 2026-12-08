@@ -1,8 +1,5 @@
 import type {
 	Dispose,
-	EmoteData,
-	EmoteLoadContext,
-	EmoteProviderOptions,
 	EmoteScope,
 	PluginChannels,
 	PluginContext,
@@ -13,7 +10,7 @@ import type {
 } from "@usehyperion/plugin";
 import { flushSync, untrack } from "svelte";
 
-import type { BaseEmoteManager } from "#lib/managers/base-emote-manager.js";
+import type { EmoteManager } from "#lib/managers/emote-manager.js";
 
 import { app } from "#lib/app.svelte.js";
 import * as cache from "#lib/cache.js";
@@ -23,16 +20,17 @@ import { fetchJson } from "#lib/util/http.js";
 import { MINUTE } from "#lib/util/time.js";
 
 import type { InstalledPlugin } from "./internal";
-import type { EmoteSourceContext } from "./registry";
 
 import { activate } from "./activate.svelte";
 import { plugins } from "./internal";
 import {
+	add,
+	badgeProviders,
 	channelEvents,
-	registerBadgeProvider,
-	registerEmbedProvider,
-	registerEmoteProvider,
-	registerUserDecorator,
+	embedProviders,
+	emoteProviders,
+	register,
+	userDecorators,
 } from "./registry";
 import { enabledKey, settingKey } from "./settings";
 import { pluginUi } from "./ui";
@@ -98,7 +96,6 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 
 			return dispose;
 		},
-		off: (event, listener) => channelEvents.off(event, listener),
 		event(channel, component, props, options) {
 			app.channels.get(channel.id)?.chat.event(component, props, {
 				type: options?.type,
@@ -117,8 +114,11 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		get current() {
 			return app.user;
 		},
-		decorate: (style) => track(registerUserDecorator(guard(id, "decorate", style, undefined))),
+		decorate: (style) => track(add(userDecorators, guard(id, "decorate", style, undefined))),
 	};
+
+	const enabled = (name: string, callback = () => true) =>
+		guard(id, `${name} enabled`, callback, false);
 
 	return {
 		id,
@@ -139,85 +139,55 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		ui: pluginUi,
 		emotes: {
 			provide(options) {
-				const enabled = guard(
-					id,
-					`${options.name} enabled`,
-					options.enabled ?? (() => true),
-					false,
-				);
+				const { name, personal } = options;
 
-				const dispose = track(registerEmoteProvider(toEmoteProvider(id, options, enabled)));
+				if (name === "Twitch") {
+					throw new Error(`The emote provider name "${name}" is reserved`);
+				}
+
+				const provider = {
+					...options,
+					enabled: enabled(name, options.enabled),
+					personal: personal && guard(id, `${name} personal`, personal, undefined),
+					fresh: options.fresh ?? DEFAULT_EMOTE_FRESHNESS,
+				};
 
 				return {
-					global: emoteScope(options.name, enabled, () => app.emotes),
+					global: emoteScope(name, provider.enabled, () => app.emotes),
 					channel(channelId) {
 						const channel = app.channels.get(channelId);
-						return channel && emoteScope(options.name, enabled, () => channel.emotes);
+						return channel && emoteScope(name, provider.enabled, () => channel.emotes);
 					},
-					dispose,
+					dispose: track(register(emoteProviders, name, provider)),
 				};
 			},
 		},
 		badges: {
 			provide(options) {
-				const { load } = options;
-
-				const dispose = track(
-					registerBadgeProvider({
-						setId: id,
-						name: options.name,
-						enabled: guard(
-							id,
-							`${options.name} enabled`,
-							options.enabled ?? (() => true),
-							false,
-						),
-						load: load && ((signal) => load({ signal })),
-					}),
-				);
+				const provider = {
+					...options,
+					setId: id,
+					enabled: enabled(options.name, options.enabled),
+				};
 
 				return {
 					set: (badge) => void app.badges.setBadge(id, badge),
 					give: (userId, version) => app.badges.giveVersion(id, userId, version),
-					dispose,
+					dispose: track(register(badgeProviders, id, provider)),
 				};
 			},
 		},
 		embeds: {
 			provide(options) {
 				return track(
-					registerEmbedProvider({
-						pluginId: id,
+					add(embedProviders, {
 						match: guard(id, "embed match", (url: URL) => options.match(url), null),
 						component: options.component,
 					}),
 				);
 			},
 		},
-		register(cleanup) {
-			track(cleanup);
-		},
-	};
-}
-
-function toEmoteProvider(
-	pluginId: string,
-	options: EmoteProviderOptions,
-	enabled: () => boolean,
-): Parameters<typeof registerEmoteProvider>[0] {
-	const { global, channel, personal, userSets } = options;
-
-	return {
-		name: options.name,
-		icon: options.icon,
-		logo: options.logo,
-		enabled,
-		global: global && ((_, ctx) => global(loadContext(ctx))),
-		channel: channel && ((scope, ctx) => channel(scope, loadContext(ctx))),
-		personal: personal && guard(pluginId, `${options.name} personal`, personal, undefined),
-		userSets: userSets && ((user, signal) => userSets(user, { signal })),
-		cache:
-			options.fresh === false ? false : { fresh: options.fresh ?? DEFAULT_EMOTE_FRESHNESS },
+		register: track,
 	};
 }
 
@@ -248,25 +218,17 @@ function guard<A extends unknown[], R, F>(
 	};
 }
 
-function loadContext(ctx: EmoteSourceContext): EmoteLoadContext {
-	return {
-		signal: ctx.signal,
-		force: ctx.force,
-		update: (emotes) => ctx.update(emotes),
-	};
-}
-
 function emoteScope(
 	provider: string,
 	enabled: () => boolean,
-	manager: () => BaseEmoteManager,
+	manager: () => EmoteManager,
 ): EmoteScope {
 	return {
 		get loaded() {
 			return manager().isLoaded(provider);
 		},
 		get: (name) => manager().getFrom(provider, name),
-		set: (emote: EmoteData) => manager().setFrom(provider, emote),
+		set: (emote) => manager().setFrom(provider, emote),
 		delete: (name) => manager().deleteFrom(provider, name),
 		async reload(force = false) {
 			if (enabled()) {

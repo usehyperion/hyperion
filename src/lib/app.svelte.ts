@@ -54,7 +54,7 @@ class App {
 	/**
 	 * Provider-specific global emotes.
 	 */
-	public readonly emotes = new EmoteManager();
+	public readonly emotes = new EmoteManager("global", (provider) => provider.global);
 
 	/**
 	 * Provider-specific global badges.

@@ -1,71 +1,33 @@
 import type {
-	BadgeSet,
+	BadgeProviderOptions,
 	ChannelEvents,
 	Dispose,
 	EmbedProps,
-	EmoteData,
-	EmoteSetData,
+	EmoteProviderOptions,
 } from "@usehyperion/plugin";
 import type { Component } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
-import type { Channel } from "#lib/models/channel.svelte.js";
-import type { User } from "#lib/models/user.svelte.js";
-
 import { Emitter } from "#lib/util/emitter.js";
 
-export interface EmoteSourceContext {
-	readonly signal: AbortSignal;
-	readonly force: boolean;
-
-	/**
-	 * The cache key of the emotes being loaded.
-	 */
-	readonly key: string;
-
-	/**
-	 * Replaces the emotes with newer ones, e.g. after revalidating. Returns
-	 * whether they were applied, which they aren't once the load is aborted.
-	 */
-	update(emotes: EmoteData[]): boolean;
+/**
+ * A plugin's emote provider with its defaults applied and its synchronous
+ * callbacks guarded against throwing.
+ */
+export interface EmoteProvider extends EmoteProviderOptions {
+	readonly enabled: () => boolean;
+	readonly fresh: number | false;
 }
 
-export type EmoteSource<S> = (scope: S, ctx: EmoteSourceContext) => Promise<EmoteData[]>;
-
-export interface EmoteProvider {
-	readonly name: string;
-	readonly icon: Component;
-	readonly logo: string;
-	enabled(): boolean;
-	readonly global?: EmoteSource<null>;
-	readonly channel?: EmoteSource<Channel>;
-	readonly personal?: (userId: string, name: string) => EmoteData | undefined;
-	readonly userSets?: (user: User, signal: AbortSignal) => Promise<EmoteSetData[]>;
-
+export interface BadgeProvider extends BadgeProviderOptions {
 	/**
-	 * How long loaded emotes are cached for, or `false` if the provider
-	 * caches them itself.
-	 */
-	readonly cache: { fresh: number } | false;
-}
-
-export interface BadgeProvider {
-	/**
-	 * The set the provider's badges belong to.
+	 * The id of the plugin, which the provider's badges are keyed under.
 	 */
 	readonly setId: string;
-	readonly name: string;
-	enabled(): boolean;
-
-	/**
-	 * Loads the provider's badges. Providers without one add their badges
-	 * some other way, e.g. from live events.
-	 */
-	readonly load?: (signal: AbortSignal) => Promise<BadgeSet>;
+	readonly enabled: () => boolean;
 }
 
 export interface EmbedProvider {
-	readonly pluginId: string;
 	match(url: URL): unknown;
 
 	// The data the component gets is whatever its own match returned.
@@ -100,12 +62,12 @@ export const userDecorators = new SvelteSet<UserDecorator>();
  */
 export const channelEvents = new Emitter<ChannelEvents>();
 
-const RESERVED_EMOTE_PROVIDERS = new Set(["Twitch"]);
-const RESERVED_BADGE_SETS = new Set(["twitch"]);
-
-function register<T>(map: SvelteMap<string, T>, key: string, value: T, kind: string): Dispose {
+/**
+ * Adds a value under a key that must not be taken yet.
+ */
+export function register<T>(map: SvelteMap<string, T>, key: string, value: T): Dispose {
 	if (map.has(key)) {
-		throw new Error(`A ${kind} named "${key}" is already registered`);
+		throw new Error(`"${key}" is already registered`);
 	}
 
 	map.set(key, value);
@@ -117,31 +79,7 @@ function register<T>(map: SvelteMap<string, T>, key: string, value: T, kind: str
 	};
 }
 
-export function registerEmoteProvider(provider: EmoteProvider) {
-	if (RESERVED_EMOTE_PROVIDERS.has(provider.name)) {
-		throw new Error(`The emote provider name "${provider.name}" is reserved`);
-	}
-
-	return register(emoteProviders, provider.name, provider, "emote provider");
-}
-
-export function registerBadgeProvider(provider: BadgeProvider) {
-	if (RESERVED_BADGE_SETS.has(provider.setId)) {
-		throw new Error(`The badge set "${provider.setId}" is reserved`);
-	}
-
-	return register(badgeProviders, provider.setId, provider, "badge provider");
-}
-
-function add<T>(set: Set<T>, value: T): Dispose {
+export function add<T>(set: Set<T>, value: T): Dispose {
 	set.add(value);
 	return () => set.delete(value);
-}
-
-export function registerEmbedProvider(provider: EmbedProvider) {
-	return add(embedProviders, provider);
-}
-
-export function registerUserDecorator(decorator: UserDecorator) {
-	return add(userDecorators, decorator);
 }

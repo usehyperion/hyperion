@@ -1,24 +1,26 @@
 <script lang="ts">
-	import type { Emote, PluginUi, User } from "@usehyperion/plugin";
+	import type { PluginUi, User } from "@usehyperion/plugin";
 
-	interface Props {
-		action: "added" | "removed" | "renamed";
-		oldName?: string;
-		emote: Emote;
+	import type { EmoteUpdate } from "../types";
+
+	type Props = EmoteUpdate & {
 		actor: User;
 		ui: PluginUi;
-	}
+	};
 
-	const { action, oldName, emote, actor, ui }: Props = $props();
+	const props: Props = $props();
+
+	// Prop split here is necessary for type narrowing
+	const { emote, actor, ui } = $derived(props);
 </script>
 
 <ui.Username user={actor} />
 
-{#if action === "renamed"}
-	renamed <span class="font-medium text-fg">{oldName}</span> to
+{#if props.action === "renamed"}
+	renamed <span class="font-medium text-fg">{props.oldName}</span> to
 	<span class="font-medium text-fg">{emote.displayName}</span>
 {:else}
-	{action} an emote:
+	{props.action} an emote:
 	<span class="font-medium text-fg">{emote.displayName}</span>
 {/if}
 

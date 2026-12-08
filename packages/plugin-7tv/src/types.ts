@@ -1,4 +1,4 @@
-import type { EmoteData } from "@usehyperion/plugin";
+import type { Emote, EmoteData } from "@usehyperion/plugin";
 
 /**
  * An emote linked in chat, with what its embed shows.
@@ -7,6 +7,11 @@ export interface EmbeddedEmote extends EmoteData {
 	listed: boolean;
 	owner: string | null;
 }
+
+export type EmoteUpdate = { emote: Emote } & (
+	| { action: "added" | "removed" }
+	| { action: "renamed"; oldName: string }
+);
 
 export interface EmoteEmbedData {
 	id: string;
@@ -147,6 +152,18 @@ export interface EventMap {
 	"entitlement.create": EntitlementCreate;
 	"user.update": ChangeMap<EventObject | null, true>;
 }
+
+interface Bodies {
+	"cosmetic.create": { object: EventMap["cosmetic.create"] };
+	"emote_set.create": { object: EventMap["emote_set.create"] };
+	"emote_set.update": EventMap["emote_set.update"];
+	"entitlement.create": { object: EventMap["entitlement.create"] };
+	"user.update": EventMap["user.update"];
+}
+
+export type Dispatch = {
+	[K in keyof Bodies]: { type: K; body: Bodies[K] };
+}[keyof Bodies];
 
 export function twitchConnection(user: SevenTvUser) {
 	return user.connections.find((c) => c.platform === "TWITCH");

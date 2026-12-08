@@ -495,31 +495,6 @@ export interface PluginCache {
 	set(key: string, value: unknown, ttl?: number): Promise<void>;
 }
 
-/**
- * Maps each event name to the arguments its listeners receive.
- */
-export type EventMap<E> = { [K in keyof E]: unknown[] };
-
-export type Listener<A extends unknown[]> = (...args: A) => void;
-
-/**
- * Notifies listeners of named events. Listeners are removed when the plugin
- * is disabled, so removing them yourself is only needed before that.
- */
-export interface EventEmitter<E extends EventMap<E>> {
-	/**
-	 * Adds a listener for the event. If it throws, the app logs the error and
-	 * continues with the next listener.
-	 */
-	on<K extends keyof E>(event: K, listener: Listener<E[K]>): Dispose;
-
-	/**
-	 * Removes a listener added with {@linkcode on}. This does the same as
-	 * calling the function returned by `on`.
-	 */
-	off<K extends keyof E>(event: K, listener: Listener<E[K]>): void;
-}
-
 export interface ChannelEvents {
 	/**
 	 * The current user joined a channel's chat, including after a reconnect.
@@ -539,7 +514,16 @@ export interface ChannelEvents {
 	messageSent: [channel: Channel];
 }
 
-export interface PluginChannels extends EventEmitter<ChannelEvents> {
+export interface PluginChannels {
+	/**
+	 * Adds a listener for the event. If it throws, the app logs the error and
+	 * continues with the next listener.
+	 */
+	on<K extends keyof ChannelEvents>(
+		event: K,
+		listener: (...args: ChannelEvents[K]) => void,
+	): Dispose;
+
 	/**
 	 * A channel that the app has in memory, or `undefined`.
 	 */
@@ -623,7 +607,7 @@ export interface PluginContext<S extends PluginSettings = PluginSettings> {
 	readonly emotes: Provider<EmoteProviderOptions, EmoteProviderHandle>;
 	readonly badges: Provider<BadgeProviderOptions, BadgeProviderHandle>;
 	readonly embeds: EmbedProvider;
-	register(cleanup: Dispose): void;
+	readonly register: (cleanup: Dispose) => void;
 }
 
 /**
@@ -687,7 +671,12 @@ export abstract class Plugin<
 	 */
 	public readonly embeds: PluginContext["embeds"];
 
-	readonly #register: (cleanup: Dispose) => void;
+	/**
+	 * Adds a function that runs when the plugin is disabled. Cleanup functions
+	 * run in the reverse order of registration. If one throws, the app logs
+	 * the error and continues with the next.
+	 */
+	public readonly register: (cleanup: Dispose) => void;
 
 	public constructor(ctx: PluginContext<S>) {
 		this.id = ctx.id;
@@ -701,7 +690,7 @@ export abstract class Plugin<
 		this.emotes = ctx.emotes;
 		this.badges = ctx.badges;
 		this.embeds = ctx.embeds;
-		this.#register = (cleanup) => ctx.register(cleanup);
+		this.register = ctx.register;
 	}
 
 	/**
@@ -721,15 +710,6 @@ export abstract class Plugin<
 	 * partway.
 	 */
 	public onunload(): void {}
-
-	/**
-	 * Adds a function that runs when the plugin is disabled. Cleanup functions
-	 * run in the reverse order of registration. If one throws, the app logs
-	 * the error and continues with the next.
-	 */
-	public register(cleanup: Dispose) {
-		this.#register(cleanup);
-	}
 }
 
 /**

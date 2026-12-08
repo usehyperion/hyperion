@@ -195,7 +195,7 @@ export class CurrentUser extends User {
 	}
 
 	async #fetchProviderSets(provider: EmoteProvider, signal: AbortSignal) {
-		const sets = (await provider.userSets?.(this, signal)) ?? [];
+		const sets = (await provider.userSets?.(this, { signal })) ?? [];
 		if (signal.aborted) return;
 
 		for (const set of sets) {

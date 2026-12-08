@@ -1,5 +1,7 @@
 import type { PluginLogger } from "@usehyperion/plugin";
 
+import type { Dispatch } from "./types";
+
 const URL = "wss://events.7tv.io/v3";
 
 /**
@@ -18,7 +20,6 @@ const MAX_BACKOFF = 120_000;
 const Op = {
 	Dispatch: 0,
 	Hello: 1,
-	Heartbeat: 2,
 	Reconnect: 4,
 	Ack: 5,
 	Error: 6,
@@ -28,21 +29,22 @@ const Op = {
 	Unsubscribe: 36,
 } as const;
 
-interface Envelope {
-	op: number;
-	d?: any;
-}
+type ServerMessage =
+	| { op: typeof Op.Dispatch; d: Dispatch }
+	| { op: typeof Op.Hello; d: { session_id?: string; heartbeat_interval?: number } }
+	| { op: typeof Op.Ack; d: { data?: { success?: boolean } } }
+	| { op: typeof Op.Reconnect | typeof Op.Error | typeof Op.EndOfStream; d?: unknown };
 
 export type Condition = Record<string, string>;
 
-interface Subscription {
+export interface Subscription {
 	type: string;
 	condition: Condition;
 }
 
 export interface EventSocketOptions {
 	log: PluginLogger;
-	onDispatch(type: string, body: unknown): void;
+	onDispatch(dispatch: Dispatch): void;
 }
 
 /**
@@ -52,12 +54,12 @@ export interface EventSocketOptions {
  */
 export class EventSocket {
 	/**
-	 * What should be subscribed to, keyed by owner and event type.
+	 * What each channel needs subscribed, keyed by channel id.
 	 */
-	readonly #wanted = new Map<string, Subscription>();
+	readonly #wanted = new Map<string, Subscription[]>();
 
 	/**
-	 * What the server was told.
+	 * What the server was told, keyed by the serialized subscription.
 	 */
 	readonly #synced = new Map<string, Subscription>();
 
@@ -98,11 +100,15 @@ export class EventSocket {
 		});
 
 		socket.addEventListener("message", (event) => {
-			if (typeof event.data === "string") this.#received(event.data);
+			if (typeof event.data === "string") {
+				this.#received(event.data);
+			}
 		});
 
 		socket.addEventListener("close", () => {
-			if (this.#socket === socket) this.#dropped();
+			if (this.#socket === socket) {
+				this.#reconnect();
+			}
 		});
 	}
 
@@ -113,34 +119,23 @@ export class EventSocket {
 	}
 
 	/**
-	 * Replaces the subscriptions kept for a channel.
+	 * Replaces the subscriptions kept for a channel. Pass none to remove them.
 	 */
-	public setChannel(channelId: string, events: [type: string, condition: Condition][]) {
-		this.#removeOwned(channelId);
-
-		for (const [type, condition] of events) {
-			this.#wanted.set(`${channelId}\n${type}`, { type, condition });
+	public subscribe(channelId: string, subscriptions: Subscription[]) {
+		if (subscriptions.length) {
+			this.#wanted.set(channelId, subscriptions);
+		} else {
+			this.#wanted.delete(channelId);
 		}
 
 		this.#sync();
-	}
-
-	public removeChannel(channelId: string) {
-		this.#removeOwned(channelId);
-		this.#sync();
-	}
-
-	#removeOwned(channelId: string) {
-		for (const key of this.#wanted.keys()) {
-			if (key.startsWith(`${channelId}\n`)) this.#wanted.delete(key);
-		}
 	}
 
 	#received(text: string) {
-		let envelope: Envelope;
+		let message: ServerMessage;
 
 		try {
-			envelope = JSON.parse(text);
+			message = JSON.parse(text);
 		} catch (error) {
 			this.options.log.warn("Failed to parse 7TV message", error);
 			return;
@@ -150,74 +145,43 @@ export class EventSocket {
 		// the connection is alive.
 		this.#expect();
 
-		const { op, d } = envelope;
-
-		switch (op) {
+		switch (message.op) {
 			case Op.Dispatch: {
-				const body = d?.body;
-				const payload =
-					body && typeof body === "object" && "object" in body ? body.object : body;
-
-				try {
-					this.options.onDispatch(d?.type, payload);
-				} catch (error) {
-					this.options.log.error(`Failed to handle ${d?.type}`, error);
-				}
-
+				this.options.onDispatch(message.d);
 				break;
 			}
 
 			case Op.Hello: {
-				this.#hello(d);
-				break;
-			}
-
-			case Op.Heartbeat: {
-				break;
-			}
-
-			case Op.Reconnect: {
-				this.options.log.warn("Server requested a reconnect");
-				this.#reconnect();
+				this.#hello(message.d);
 				break;
 			}
 
 			case Op.Ack: {
 				// Nothing is subscribed while resuming, so this acknowledges it.
-				const sessionId = this.#resuming;
-
-				if (sessionId) {
-					this.#resuming = null;
-					this.#resumed(sessionId, d?.data?.success === true);
-				}
-
+				this.#settleResume(message.d.data?.success === true);
 				break;
 			}
 
 			case Op.Error: {
-				this.options.log.error(`Server returned an error: ${JSON.stringify(d)}`);
+				this.options.log.error(`Server returned an error: ${JSON.stringify(message.d)}`);
 
 				// In place of the resume's ack, it means resuming failed.
-				const sessionId = this.#resuming;
-
-				if (sessionId) {
-					this.#resuming = null;
-					this.#resumed(sessionId, false);
-				}
-
+				this.#settleResume(false);
 				break;
 			}
 
+			case Op.Reconnect:
 			case Op.EndOfStream: {
-				this.options.log.warn(`End of stream: ${JSON.stringify(d)}`);
+				this.options.log.warn(`Server asked to reconnect: ${JSON.stringify(message)}`);
 				this.#reconnect();
+
 				break;
 			}
 		}
 	}
 
-	#hello(hello: { session_id?: string; heartbeat_interval?: number } | undefined) {
-		if (!hello?.session_id) {
+	#hello(hello: { session_id?: string; heartbeat_interval?: number }) {
+		if (!hello.session_id) {
 			this.options.log.error("Malformed hello");
 			this.#reconnect();
 
@@ -229,37 +193,36 @@ export class EventSocket {
 			this.#expect();
 		}
 
-		const previous = this.#sessionId;
+		if (this.#sessionId) {
+			this.options.log.info(`Resuming session ${this.#sessionId}`);
 
-		if (!previous) {
+			this.#resuming = hello.session_id;
+			this.#send(Op.Resume, { session_id: this.#sessionId });
+		} else {
 			this.options.log.info(`Session ${hello.session_id} established`);
-
-			this.#sessionId = hello.session_id;
-			this.#becomeReady(false);
-
-			return;
+			this.#start(hello.session_id, false);
 		}
-
-		this.options.log.info(`Resuming session ${previous}`);
-
-		this.#resuming = hello.session_id;
-		this.#send(Op.Resume, { session_id: previous });
 	}
 
-	#resumed(sessionId: string, restored: boolean) {
+	#settleResume(restored: boolean) {
+		const sessionId = this.#resuming;
+		if (!sessionId) return;
+
+		this.#resuming = null;
+
 		if (restored) {
 			this.options.log.info(`Session ${sessionId} resumed`);
 		} else {
 			this.options.log.warn(`Resuming failed, resubscribing in session ${sessionId}`);
 		}
 
-		this.#sessionId = sessionId;
-		this.#becomeReady(restored);
+		this.#start(sessionId, restored);
 	}
 
-	#becomeReady(restored: boolean) {
+	#start(sessionId: string, restored: boolean) {
 		if (!restored) this.#synced.clear();
 
+		this.#sessionId = sessionId;
 		this.#ready = true;
 		this.#backoff = INITIAL_BACKOFF;
 		this.#sync();
@@ -272,15 +235,22 @@ export class EventSocket {
 	#sync() {
 		if (!this.#ready) return;
 
+		const wanted = new Map(
+			this.#wanted
+				.values()
+				.flatMap((subscriptions) => subscriptions)
+				.map((subscription) => [JSON.stringify(subscription), subscription]),
+		);
+
 		for (const [key, subscription] of this.#synced) {
-			if (!same(this.#wanted.get(key), subscription)) {
+			if (!wanted.has(key)) {
 				this.#send(Op.Unsubscribe, subscription);
 				this.#synced.delete(key);
 			}
 		}
 
-		for (const [key, subscription] of this.#wanted) {
-			if (!same(this.#synced.get(key), subscription)) {
+		for (const [key, subscription] of wanted) {
+			if (!this.#synced.has(key)) {
 				this.#send(Op.Subscribe, subscription);
 				this.#synced.set(key, subscription);
 			}
@@ -305,11 +275,6 @@ export class EventSocket {
 		}, this.#heartbeatTimeout);
 	}
 
-	#reconnect() {
-		this.#disconnect();
-		this.#dropped();
-	}
-
 	/**
 	 * Closes the socket without waiting for the server, which may never answer
 	 * on a dead connection.
@@ -326,7 +291,7 @@ export class EventSocket {
 		}
 	}
 
-	#dropped() {
+	#reconnect() {
 		this.#disconnect();
 		if (this.#closed) return;
 
@@ -338,8 +303,4 @@ export class EventSocket {
 		clearTimeout(this.#retry);
 		this.#retry = setTimeout(() => this.connect(), delay);
 	}
-}
-
-function same(a: Subscription | undefined, b: Subscription) {
-	return a?.type === b.type && JSON.stringify(a.condition) === JSON.stringify(b.condition);
 }

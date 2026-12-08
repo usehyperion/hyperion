@@ -5,7 +5,7 @@ import type { CheermoteTier } from "#lib/graphql/twitch.js";
 import type { Emote as IrcEmote } from "#lib/twitch/irc.js";
 
 import { app } from "#lib/app.svelte.js";
-import { transformTwitchEmote } from "#lib/emotes.js";
+import { fromProvider, transformTwitchEmote } from "#lib/emotes.js";
 import { emoteProviders } from "#lib/plugins/registry.js";
 
 import type { User } from "../user.svelte";
@@ -238,7 +238,7 @@ function personalEmote(userId: string, name: string): Emote | undefined {
 		const emote = provider.personal(userId, name);
 
 		if (emote) {
-			return { ...emote, provider: provider.name };
+			return fromProvider(emote, provider.name);
 		}
 	}
 

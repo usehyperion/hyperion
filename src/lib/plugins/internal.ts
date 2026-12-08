@@ -23,36 +23,32 @@ interface PluginPackage {
 }
 
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED_SETTINGS = new Set(["enabled"]);
-const RESERVED_IDS = new Set(["twitch"]);
+
+// "twitch" would collide with the app's own badge set.
+const RESERVED_ID = "twitch";
+const RESERVED_SETTING = "enabled";
+
+const ids = new Set<string>();
 
 function bundled(pkg: PluginPackage, module: PluginModule): InstalledPlugin {
-	const manifest = {
-		...pkg.hyperion,
-		version: pkg.version,
-	};
+	const manifest = { ...pkg.hyperion, version: pkg.version };
+	const settings = module.default.settings ?? {};
 
 	if (!ID_REGEX.test(manifest.id)) {
 		throw new Error(`Plugin id "${manifest.id}" must be lowercase letters, digits, and dashes`);
 	}
 
-	if (RESERVED_IDS.has(manifest.id)) {
-		throw new Error(`Plugin id "${manifest.id}" is reserved`);
+	if (manifest.id === RESERVED_ID || ids.has(manifest.id)) {
+		throw new Error(`Plugin id "${manifest.id}" is reserved or already used`);
 	}
 
-	const settings = module.default.settings ?? {};
-
-	for (const key of Object.keys(settings)) {
-		if (RESERVED_SETTINGS.has(key)) {
-			throw new Error(`Plugin "${manifest.id}" uses the reserved setting "${key}"`);
-		}
+	if (Object.hasOwn(settings, RESERVED_SETTING)) {
+		throw new Error(`Plugin "${manifest.id}" uses the reserved setting "${RESERVED_SETTING}"`);
 	}
 
-	return {
-		manifest,
-		settings,
-		main: module.default,
-	};
+	ids.add(manifest.id);
+
+	return { manifest, settings, main: module.default };
 }
 
 export const plugins: readonly InstalledPlugin[] = [
@@ -60,13 +56,3 @@ export const plugins: readonly InstalledPlugin[] = [
 	bundled(bttvPackage, bttv),
 	bundled(ffzPackage, ffz),
 ];
-
-const ids = new Set<string>();
-
-for (const { manifest } of plugins) {
-	if (ids.has(manifest.id)) {
-		throw new Error(`Duplicate plugin id "${manifest.id}"`);
-	}
-
-	ids.add(manifest.id);
-}

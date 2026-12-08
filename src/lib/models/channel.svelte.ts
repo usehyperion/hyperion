@@ -19,8 +19,8 @@ import {
 import { dispatch } from "#lib/handlers/index.js";
 import { log } from "#lib/log.js";
 import { ChannelBadgeManager } from "#lib/managers/channel-badge-manager.js";
-import { ChannelEmoteManager } from "#lib/managers/channel-emote-manager.js";
 import { CheermoteManager } from "#lib/managers/cheermote-manager.js";
+import { EmoteManager } from "#lib/managers/emote-manager.js";
 import { ViewerManager } from "#lib/managers/viewer-manager.js";
 import { channelEvents } from "#lib/plugins/registry.js";
 import { settings } from "#lib/settings.js";
@@ -63,7 +63,7 @@ export class Channel implements Core.Channel {
 	public readonly id: string;
 	public readonly chat: Chat;
 	public readonly badges: ChannelBadgeManager;
-	public readonly emotes: ChannelEmoteManager;
+	public readonly emotes: EmoteManager;
 	public readonly cheermotes: CheermoteManager;
 	public readonly viewers: ViewerManager;
 	public readonly pinned: boolean;
@@ -113,7 +113,9 @@ export class Channel implements Core.Channel {
 
 		this.chat = new Chat(this);
 		this.badges = new ChannelBadgeManager(this);
-		this.emotes = new ChannelEmoteManager(this);
+		this.emotes = new EmoteManager(this.id, ({ channel }) => {
+			return channel && ((ctx) => channel(this, ctx));
+		});
 		this.cheermotes = new CheermoteManager(this);
 		this.viewers = new ViewerManager(this);
 

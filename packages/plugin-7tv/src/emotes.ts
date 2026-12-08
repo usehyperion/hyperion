@@ -1,6 +1,6 @@
 import type { EmoteData } from "@usehyperion/plugin";
 
-import type { Emote } from "./gql";
+import type { Emote, EmoteSet } from "./gql";
 import type { EmoteChange } from "./types";
 
 import { fileUrl } from "./types";
@@ -76,6 +76,10 @@ export function fromGql(emote: Emote, alias?: string | null): EmoteData {
 				scale: img.scale,
 			})),
 	);
+}
+
+export function fromGqlSet(emotes: EmoteSet["emotes"]) {
+	return emotes.items.map((item) => fromGql(item.emote, item.alias));
 }
 
 /**

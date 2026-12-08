@@ -8,27 +8,33 @@ import {
 	type EmoteSetData,
 	type User,
 } from "@usehyperion/plugin";
-import type { ComponentProps } from "svelte";
 
-import type { ActiveEmoteSet } from "./gql";
-import type { EmbeddedEmote, EmoteEmbedData, EventMap, SevenTvUser } from "./types";
+import type { EmoteSet } from "./gql";
+import type { Subscription } from "./socket";
+import type {
+	Dispatch,
+	EmbeddedEmote,
+	EmoteEmbedData,
+	EmoteUpdate,
+	EventMap,
+	SevenTvUser,
+} from "./types";
 
 import EmoteEmbed from "./components/EmoteEmbed.svelte";
 import EmoteSetChange from "./components/EmoteSetChange.svelte";
 import EmoteSetUpdate from "./components/EmoteSetUpdate.svelte";
 import Icon from "./components/Icon.svelte";
 import { Cosmetics, paintCss } from "./cosmetics";
-import { fromEvent, fromGql, rename } from "./emotes";
+import { fromEvent, fromGql, fromGqlSet, rename } from "./emotes";
 import {
 	activeEmoteSetQuery,
 	createQuery,
 	emoteQuery,
 	globalEmoteSetQuery,
-	globalEmoteSetVersionQuery,
 	userEmoteSetsQuery,
 } from "./gql";
 import logo from "./logo.svg";
-import { EventSocket, type Condition } from "./socket";
+import { EventSocket } from "./socket";
 import { fileUrl, twitchConnection } from "./types";
 
 const NAME = "7TV";
@@ -44,6 +50,11 @@ interface VersionedEmotes {
 }
 
 /**
+ * Fetches a set's version, along with its emotes if `details` is set.
+ */
+type FetchSet = (details: boolean, signal: AbortSignal) => Promise<VersionedEmotes>;
+
+/**
  * A channel's 7TV account and its active emote set.
  */
 interface Account {
@@ -51,9 +62,24 @@ interface Account {
 	setId: string | null;
 }
 
-type UpdateProps = Omit<ComponentProps<typeof EmoteSetUpdate>, "actor" | "ui">;
+/**
+ * A set from a query that includes its emotes only when asked for details.
+ */
+interface QueriedSet {
+	id: string;
+	updatedAt: string;
+	emotes?: EmoteSet["emotes"];
+}
 
-type Handlers = { [K in keyof EventMap]: (data: EventMap[K]) => unknown };
+function versioned(set: QueriedSet | null): VersionedEmotes {
+	return {
+		emotes: set?.emotes ? fromGqlSet(set.emotes) : [],
+		version: set && {
+			setId: set.id,
+			updatedAt: set.updatedAt,
+		},
+	};
+}
 
 export default class SevenTv extends Plugin.withSettings({
 	emotes: {
@@ -96,20 +122,12 @@ export default class SevenTv extends Plugin.withSettings({
 
 	readonly #socket = new EventSocket({
 		log: this.log,
-		onDispatch: (type, body) => {
-			this.#dispatch(type, body).catch((error) => {
-				this.log.error(`Failed to handle ${type}`, error);
+		onDispatch: (dispatch) => {
+			this.#dispatch(dispatch).catch((error) => {
+				this.log.error(`Failed to handle ${dispatch.type}`, error);
 			});
 		},
 	});
-
-	readonly #handlers: Handlers = {
-		"cosmetic.create": (data) => this.#onCosmetic(data),
-		"entitlement.create": (data) => this.#onEntitlement(data),
-		"emote_set.create": (data) => this.#cosmetics.personalSets.set(data.id, []),
-		"emote_set.update": (data) => this.#onEmoteSetUpdate(data),
-		"user.update": (data) => this.#onUserUpdate(data),
-	};
 
 	#emoteProvider!: EmoteProviderHandle;
 	#badgeProvider!: BadgeProviderHandle;
@@ -171,37 +189,32 @@ export default class SevenTv extends Plugin.withSettings({
 
 	#leave(channel: Channel) {
 		this.#joined.delete(channel.id);
-		this.#socket.removeChannel(channel.id);
+		this.#socket.subscribe(channel.id, []);
 	}
 
 	#follow(channelId: string) {
 		if (!this.#joined.has(channelId)) {
-			this.#socket.removeChannel(channelId);
+			this.#socket.subscribe(channelId, []);
 			return;
 		}
 
-		const channel: Condition = {
-			ctx: "channel",
-			platform: "TWITCH",
-			id: channelId,
-		};
+		const channel = { ctx: "channel", platform: "TWITCH", id: channelId };
+		const { userId, setId } = this.#accounts.get(channelId) ?? {};
 
-		const events: [string, Condition][] = [
-			["cosmetic.create", channel],
-			["entitlement.create", channel],
+		const subscriptions: Subscription[] = [
+			{ type: "cosmetic.create", condition: channel },
+			{ type: "entitlement.create", condition: channel },
 		];
 
-		const account = this.#accounts.get(channelId);
-
-		if (account?.setId) {
-			events.push(["emote_set.*", { object_id: account.setId }]);
+		if (setId) {
+			subscriptions.push({ type: "emote_set.*", condition: { object_id: setId } });
 		}
 
-		if (account?.userId) {
-			events.push(["user.update", { object_id: account.userId }]);
+		if (userId) {
+			subscriptions.push({ type: "user.update", condition: { object_id: userId } });
 		}
 
-		this.#socket.setChannel(channelId, events);
+		this.#socket.subscribe(channelId, subscriptions);
 	}
 
 	#setAccount(channelId: string, userId: string | null, setId: string | null) {
@@ -224,7 +237,7 @@ export default class SevenTv extends Plugin.withSettings({
 	 * Resolves the channel's 7TV account and active emote set so their events
 	 * can be followed.
 	 */
-	async #activeSet<D extends boolean>(channelId: string, details: D, signal?: AbortSignal) {
+	async #activeSet(channelId: string, details: boolean, signal?: AbortSignal) {
 		const { users } = await this.#query(
 			activeEmoteSetQuery,
 			{ id: channelId, details },
@@ -236,8 +249,7 @@ export default class SevenTv extends Plugin.withSettings({
 
 		this.#setAccount(channelId, user?.id ?? null, set?.id ?? null);
 
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		return set as ActiveEmoteSet<D> | null;
+		return set;
 	}
 
 	/**
@@ -260,30 +272,23 @@ export default class SevenTv extends Plugin.withSettings({
 	}
 
 	#globalEmotes(load: EmoteLoadContext) {
-		return this.#loadVersioned(
-			"emotes:global",
-			load,
-			(signal) => this.#fetchGlobal(signal),
-			(signal) => this.#fetchGlobalVersion(signal),
-			() => true,
-		);
+		return this.#loadVersioned("emotes:global", load, async (details, signal) => {
+			const { emoteSets } = await this.#query(globalEmoteSetQuery, { details }, signal);
+
+			if (!emoteSets.global) {
+				throw new Error("The global emote set is missing");
+			}
+
+			return versioned(emoteSets.global);
+		});
 	}
 
 	#channelEmotes(channel: Channel, load: EmoteLoadContext) {
 		return this.#loadVersioned(
 			`emotes:${channel.id}`,
 			load,
-			async (signal) => {
-				const set = await this.#activeSet(channel.id, true, signal);
-
-				return {
-					emotes: set?.emotes.items.map((item) => fromGql(item.emote, item.alias)) ?? [],
-					version: set && { setId: set.id, updatedAt: set.updatedAt },
-				};
-			},
-			async (signal) => {
-				const set = await this.#activeSet(channel.id, false, signal);
-				return set && { setId: set.id, updatedAt: set.updatedAt };
+			async (details, signal) => {
+				return versioned(await this.#activeSet(channel.id, details, signal));
 			},
 			// Unknown until the channel's account has been resolved, which
 			// happens while revalidating.
@@ -301,14 +306,13 @@ export default class SevenTv extends Plugin.withSettings({
 	async #loadVersioned(
 		key: string,
 		load: EmoteLoadContext,
-		fetchSet: (signal: AbortSignal) => Promise<VersionedEmotes>,
-		fetchVersion: (signal: AbortSignal) => Promise<SetVersion | null>,
-		isCurrent: (setId: string | null) => boolean,
+		fetchSet: FetchSet,
+		isCurrent = (_setId: string | null) => true,
 	) {
 		const entry = load.force ? null : await this.cache.get<VersionedEmotes>(key);
 
 		if (entry && isCurrent(entry.version?.setId ?? null)) {
-			this.#revalidate(key, load, entry.version, fetchSet, fetchVersion).catch((error) => {
+			this.#revalidate(key, load, entry.version, fetchSet).catch((error) => {
 				if (!load.signal.aborted) {
 					this.log.warn(`Failed to revalidate ${key}`, error);
 				}
@@ -317,46 +321,27 @@ export default class SevenTv extends Plugin.withSettings({
 			return entry.emotes;
 		}
 
-		const fetched = await fetchSet(load.signal);
-		void this.cache.set(key, fetched);
-
-		return fetched.emotes;
+		return this.#fetchEmotes(key, load.signal, fetchSet);
 	}
 
 	async #revalidate(
 		key: string,
 		load: EmoteLoadContext,
 		cached: SetVersion | null,
-		fetchSet: (signal: AbortSignal) => Promise<VersionedEmotes>,
-		fetchVersion: (signal: AbortSignal) => Promise<SetVersion | null>,
+		fetchSet: FetchSet,
 	) {
-		const version = await fetchVersion(load.signal);
+		const { version } = await fetchSet(false, load.signal);
 
-		if (version?.setId === cached?.setId && version?.updatedAt === cached?.updatedAt) {
-			return;
+		if (version?.setId !== cached?.setId || version?.updatedAt !== cached?.updatedAt) {
+			load.update(await this.#fetchEmotes(key, load.signal, fetchSet));
 		}
+	}
 
-		const fetched = await fetchSet(load.signal);
+	async #fetchEmotes(key: string, signal: AbortSignal, fetchSet: FetchSet) {
+		const fetched = await fetchSet(true, signal);
 		void this.cache.set(key, fetched);
 
-		load.update(fetched.emotes);
-	}
-
-	async #fetchGlobal(signal: AbortSignal): Promise<VersionedEmotes> {
-		const { emoteSets } = await this.#query(globalEmoteSetQuery, undefined, signal);
-		const set = emoteSets.global!;
-
-		return {
-			emotes: set.emotes.items.map((item) => fromGql(item.emote, item.alias)),
-			version: { setId: set.id, updatedAt: set.updatedAt },
-		};
-	}
-
-	async #fetchGlobalVersion(signal: AbortSignal) {
-		const { emoteSets } = await this.#query(globalEmoteSetVersionQuery, undefined, signal);
-		const set = emoteSets.global;
-
-		return set ? { setId: set.id, updatedAt: set.updatedAt } : null;
+		return fetched.emotes;
 	}
 
 	async #fetchUserSets(user: User, signal: AbortSignal) {
@@ -365,27 +350,18 @@ export default class SevenTv extends Plugin.withSettings({
 
 		this.#selves.set(user.id, Promise.resolve(account?.id ?? null));
 
-		const sets: EmoteSetData[] = [];
+		const personal = account?.personalEmoteSet && {
+			...account.personalEmoteSet,
+			name: "Personal",
+		};
 
-		if (account?.personalEmoteSet) {
-			sets.push({
-				id: account.personalEmoteSet.id,
-				name: "Personal",
-				emotes: account.personalEmoteSet.emotes.items.map((item) =>
-					fromGql(item.emote, item.alias),
-				),
-			});
-		}
-
-		for (const set of account?.specialEmoteSets ?? []) {
-			sets.push({
+		return [personal, ...(account?.specialEmoteSets ?? [])]
+			.filter((set) => set != null)
+			.map((set): EmoteSetData => ({
 				id: set.id,
 				name: set.name,
-				emotes: set.emotes.items.map((item) => fromGql(item.emote, item.alias)),
-			});
-		}
-
-		return sets;
+				emotes: fromGqlSet(set.emotes),
+			}));
 	}
 
 	#matchEmbed(url: URL): EmoteEmbedData | null {
@@ -471,13 +447,33 @@ export default class SevenTv extends Plugin.withSettings({
 		return user && channel ? { channel, user } : null;
 	}
 
-	async #dispatch(type: string, body: unknown) {
-		if (!Object.hasOwn(this.#handlers, type)) return;
+	async #dispatch(dispatch: Dispatch) {
+		switch (dispatch.type) {
+			case "cosmetic.create": {
+				this.#onCosmetic(dispatch.body.object);
+				break;
+			}
 
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		const handle = this.#handlers[type as keyof EventMap] as (data: unknown) => unknown;
+			case "entitlement.create": {
+				this.#onEntitlement(dispatch.body.object);
+				break;
+			}
 
-		await handle(body);
+			case "emote_set.create": {
+				this.#cosmetics.personalSets.set(dispatch.body.object.id, []);
+				break;
+			}
+
+			case "emote_set.update": {
+				await this.#onEmoteSetUpdate(dispatch.body);
+				break;
+			}
+
+			case "user.update": {
+				await this.#onUserUpdate(dispatch.body);
+				break;
+			}
+		}
 	}
 
 	#onCosmetic(cosmetic: EventMap["cosmetic.create"]) {
@@ -538,7 +534,7 @@ export default class SevenTv extends Plugin.withSettings({
 		const scope = this.#emoteProvider.channel(channelId);
 		if (!scope?.loaded) return;
 
-		let last: UpdateProps | null = null;
+		let last: EmoteUpdate | null = null;
 
 		for (const change of data.pushed ?? []) {
 			const emote = fromEvent(change.value);
@@ -577,15 +573,13 @@ export default class SevenTv extends Plugin.withSettings({
 
 		if (!last) return;
 
-		const props = last;
 		const found = await this.#actorIn(channelId, data.actor);
-
 		if (!found) return;
 
 		this.channels.event(
 			found.channel,
 			EmoteSetUpdate,
-			{ ...props, actor: found.user, ui: this.ui },
+			{ ...last, actor: found.user, ui: this.ui },
 			{ type: "emote-set-update" },
 		);
 	}

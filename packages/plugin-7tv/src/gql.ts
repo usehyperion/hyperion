@@ -1,6 +1,6 @@
 import type { PluginHttp } from "@usehyperion/plugin";
 import { initGraphQLTada } from "gql.tada";
-import type { FragmentOf, ResultOf, TadaDocumentNode } from "gql.tada";
+import type { FragmentOf, TadaDocumentNode } from "gql.tada";
 import { print } from "graphql-web-lite";
 
 const ENDPOINT = "https://7tv.io/v4/gql";
@@ -23,14 +23,6 @@ type GqlResponse<T> =
 			data?: never;
 			errors: { message: string }[];
 	  };
-
-type NonNullableDeep<T, P extends string> = P extends `${infer K}.${infer R}`
-	? K extends keyof T
-		? NonNullableDeep<NonNullable<T[K]>, R>
-		: never
-	: P extends keyof T
-		? NonNullable<T[P]>
-		: never;
 
 export type Query = <T, V>(
 	document: TadaDocumentNode<T, V>,
@@ -98,6 +90,7 @@ const emoteSetDetailsFragment = gql(
 );
 
 export type Emote = FragmentOf<typeof emoteDetailsFragment>;
+export type EmoteSet = FragmentOf<typeof emoteSetDetailsFragment>;
 
 export const activeEmoteSetQuery = gql(
 	`query GetActiveEmoteSet($id: String!, $details: Boolean!) {
@@ -137,26 +130,16 @@ export const emoteQuery = gql(
 );
 
 export const globalEmoteSetQuery = gql(
-	`query GetGlobalEmoteSet {
-		emoteSets {
-			global: emoteSet(id: "01HKQT8EWR000ESSWF3625XCS4") {
-				updatedAt
-				...EmoteSetDetails
-			}
-		}
-	}`,
-	[emoteSetDetailsFragment],
-);
-
-export const globalEmoteSetVersionQuery = gql(
-	`query GetGlobalEmoteSetVersion {
+	`query GetGlobalEmoteSet($details: Boolean!) {
 		emoteSets {
 			global: emoteSet(id: "01HKQT8EWR000ESSWF3625XCS4") {
 				id
 				updatedAt
+				...EmoteSetDetails @include(if: $details)
 			}
 		}
 	}`,
+	[emoteSetDetailsFragment],
 );
 
 export const userEmoteSetsQuery = gql(
@@ -175,11 +158,3 @@ export const userEmoteSetsQuery = gql(
 	}`,
 	[emoteSetDetailsFragment],
 );
-
-export type ActiveEmoteSet<D = true> = Extract<
-	NonNullableDeep<
-		ResultOf<typeof activeEmoteSetQuery>,
-		"users.userByConnection.style.activeEmoteSet"
-	>,
-	D extends true ? { name: string } : any
->;
