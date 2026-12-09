@@ -3,10 +3,9 @@
 
 	import type { ChannelSuggestion } from "#lib/graphql/twitch.js";
 	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { RecentSearch } from "#lib/stores.js";
+	import type { RecentSearch } from "#lib/shell/stores.js";
 
 	import { app } from "#lib/app.svelte.js";
-	import { closeDialog, dialogs } from "#lib/dialog.js";
 	import {
 		IconChannels,
 		IconClose,
@@ -16,7 +15,8 @@
 		IconRemove,
 	} from "#lib/icons.js";
 	import { log } from "#lib/log.js";
-	import { storage } from "#lib/stores.js";
+	import { closeDialog, dialogs } from "#lib/shell/dialog.js";
+	import { storage } from "#lib/shell/stores.js";
 	import { debounce } from "#lib/util/index.js";
 	import { latest } from "#lib/util/resource.js";
 	import { cn } from "#lib/util/styles.js";

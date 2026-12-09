@@ -2,7 +2,7 @@ import type { DragEndEvent, DragMoveEvent, DragOverEvent, DragStartEvent } from 
 import { move } from "@dnd-kit/helpers";
 
 import { app } from "#lib/app.svelte.js";
-import { storage } from "#lib/stores.js";
+import { storage } from "#lib/shell/stores.js";
 
 import type { DragData, DropData } from "./types";
 

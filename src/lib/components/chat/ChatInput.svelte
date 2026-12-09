@@ -5,10 +5,10 @@
 
 	import type { Chat } from "#lib/models/chat.svelte.js";
 
-	import { Completer } from "#lib/completer.svelte.js";
-	import { dialogController, dialogs } from "#lib/dialog.js";
+	import { Completer } from "#lib/chat/completer.svelte.js";
 	import { CommandError } from "#lib/errors/command-error.js";
 	import { IconPoll, IconPrediction } from "#lib/icons.js";
+	import { dialogController, dialogs } from "#lib/shell/dialog.js";
 
 	import EmotePicker from "../emote-picker/EmotePicker.svelte";
 	import Suggestions from "../Suggestions.svelte";

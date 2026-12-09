@@ -10,7 +10,7 @@
 	import HintTooltip, { provideHintTooltip } from "#lib/components/ui/HintTooltip.svelte";
 	import { log } from "#lib/log.js";
 	import { settings } from "#lib/settings.js";
-	import { injectTheme } from "#lib/themes.js";
+	import { injectTheme } from "#lib/shell/themes.js";
 
 	const { children } = $props();
 

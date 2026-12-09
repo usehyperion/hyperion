@@ -10,7 +10,7 @@ import {
 	sendWhisperMutation,
 	whisperMessagesQuery,
 } from "#lib/graphql/twitch.js";
-import { Pager, toPage, type Page } from "#lib/pager.svelte.js";
+import { Pager, toPage, type Page } from "#lib/util/pager.svelte.js";
 
 import type { Badge } from "./badge";
 import type { User } from "./user.svelte";

@@ -4,7 +4,7 @@ import { type Update, check } from "@tauri-apps/plugin-updater";
 
 import { platform } from "#lib/util/index.js";
 
-import { log } from "./log.js";
+import { log } from "../log.js";
 
 class Updater {
 	/**

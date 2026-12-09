@@ -1,8 +1,8 @@
 import { getAllWebviewWindows, WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { mount, unmount, type Component } from "svelte";
 
-import Popout from "./components/Popout.svelte";
-import { log } from "./log";
+import Popout from "../components/Popout.svelte";
+import { log } from "../log";
 
 const LABEL_PREFIX = "popout-";
 

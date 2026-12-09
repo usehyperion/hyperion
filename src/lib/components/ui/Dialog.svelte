@@ -12,7 +12,7 @@
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 
-	import { dialogController } from "#lib/dialog.js";
+	import { dialogController } from "#lib/shell/dialog.js";
 	import { cn } from "#lib/util/styles.js";
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {

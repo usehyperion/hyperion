@@ -4,7 +4,7 @@ import localizedFormat from "dayjs/plugin/localizedFormat";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 import { log } from "#lib/log.js";
-import { loadThemes } from "#lib/themes.js";
+import { loadThemes } from "#lib/shell/themes.js";
 
 dayjs.extend(duration);
 dayjs.extend(localizedFormat);

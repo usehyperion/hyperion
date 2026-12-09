@@ -5,9 +5,9 @@
 
 	import Button from "#lib/components/ui/Button.svelte";
 	import Dialog from "#lib/components/ui/Dialog.svelte";
-	import { dialogs } from "#lib/dialog.js";
 	import { IconCopied, IconCopy } from "#lib/icons.js";
 	import { log } from "#lib/log.js";
+	import { dialogs } from "#lib/shell/dialog.js";
 
 	interface AboutInfo {
 		name: string;

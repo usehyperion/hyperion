@@ -4,8 +4,8 @@
 	import type { Channel } from "#lib/models/channel.svelte.js";
 	import type { Stream } from "#lib/models/stream.svelte.js";
 
-	import { everySecond } from "#lib/clock.js";
 	import { IconUptime } from "#lib/icons.js";
+	import { everySecond } from "#lib/util/clock.js";
 
 	import Tooltip from "../ui/Tooltip.svelte";
 	import GuestList from "./GuestList.svelte";

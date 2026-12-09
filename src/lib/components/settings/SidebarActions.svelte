@@ -5,8 +5,8 @@
 
 	import { app } from "#lib/app.svelte.js";
 	import Button from "#lib/components/ui/Button.svelte";
-	import { closeDialog, dialogController, dialogs } from "#lib/dialog.js";
 	import { IconAbout, IconLogOut, IconOpenFolder } from "#lib/icons.js";
+	import { closeDialog, dialogController, dialogs } from "#lib/shell/dialog.js";
 
 	import AboutDialog from "./AboutDialog.svelte";
 

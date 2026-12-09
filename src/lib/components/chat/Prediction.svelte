@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Prediction } from "#lib/models/prediction.svelte.js";
 
-	import { everySecond } from "#lib/clock.js";
 	import {
 		IconCancelPrediction,
 		IconLockPrediction,
@@ -9,6 +8,7 @@
 		IconWinner,
 	} from "#lib/icons.js";
 	import { duelColor } from "#lib/models/prediction.svelte.js";
+	import { everySecond } from "#lib/util/clock.js";
 	import { percent } from "#lib/util/math.js";
 	import { formatDuration } from "#lib/util/time.js";
 

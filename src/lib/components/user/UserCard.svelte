@@ -5,7 +5,7 @@
 	import type { User } from "#lib/models/user.svelte.js";
 
 	import { MessageHistory } from "#lib/models/message-history.svelte.js";
-	import { openPopout } from "#lib/popout.js";
+	import { openPopout } from "#lib/shell/popout.js";
 
 	import Popover from "../ui/Popover.svelte";
 	import UserCardBody from "./UserCardBody.svelte";

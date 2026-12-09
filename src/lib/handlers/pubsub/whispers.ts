@@ -1,7 +1,7 @@
 import { app } from "#lib/app.svelte.js";
+import { notifyWhisper } from "#lib/chat/notifications.js";
 import { Badge } from "#lib/models/badge.js";
 import { Whisper } from "#lib/models/whisper.svelte.js";
-import { notifyWhisper } from "#lib/notifications.js";
 
 import { defineHandler } from "../helper";
 

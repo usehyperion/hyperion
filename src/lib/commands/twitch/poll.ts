@@ -1,5 +1,5 @@
-import { dialogs, openDialog } from "#lib/dialog.js";
 import { CommandError } from "#lib/errors/command-error.js";
+import { dialogs, openDialog } from "#lib/shell/dialog.js";
 
 import { command } from "../define";
 

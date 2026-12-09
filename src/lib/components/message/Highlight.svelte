@@ -9,9 +9,9 @@
 		HighlightConfig,
 		HighlightType,
 		KeywordHighlightConfig,
-	} from "#lib/highlights.js";
+	} from "#lib/chat/highlights.js";
 
-	import { HIGHLIGHTS, KEYWORD_HIGHLIGHT } from "#lib/highlights.js";
+	import { HIGHLIGHTS, KEYWORD_HIGHLIGHT } from "#lib/chat/highlights.js";
 	import { cn } from "#lib/util/styles.js";
 
 	type Props = {

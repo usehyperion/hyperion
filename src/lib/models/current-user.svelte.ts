@@ -12,8 +12,8 @@ import {
 	moderatesQuery,
 	whispersQuery,
 } from "#lib/graphql/twitch.js";
-import { fetchJson } from "#lib/http.js";
 import { log } from "#lib/log.js";
+import { fetchJson } from "#lib/util/http.js";
 import { once } from "#lib/util/resource.js";
 
 import { Stream } from "./stream.svelte";

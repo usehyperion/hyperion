@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use tauri::webview::{NewWindowFeatures, NewWindowResponse};
 use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder};
 
-// Same as `src/lib/popout.ts`
+// Same as `src/lib/shell/popout.ts`
 const LABEL_PREFIX: &str = "popout-";
 
 static NEXT_ID: AtomicU32 = AtomicU32::new(0);

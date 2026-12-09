@@ -4,9 +4,9 @@ import type { Channel } from "#lib/models/channel.svelte.js";
 
 import { transformBttvEmote, transformFfzEmote, transformGql7tvEmote } from "#lib/emotes.js";
 import { execute7tvQuery, activeEmoteSetQuery } from "#lib/graphql/7tv.js";
-import { fetchJson } from "#lib/http.js";
 import { log } from "#lib/log.js";
 import { settings } from "#lib/settings.js";
+import { fetchJson } from "#lib/util/http.js";
 
 import { BaseEmoteManager } from "./base-emote-manager";
 

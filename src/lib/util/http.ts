@@ -1,6 +1,6 @@
 import { ofetch } from "ofetch";
 
-import { ApiError } from "./errors/api-error";
+import { ApiError } from "../errors/api-error";
 
 const TIMEOUT = 15_000;
 

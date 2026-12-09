@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Poll } from "#lib/models/poll.svelte.js";
 
-	import { everySecond } from "#lib/clock.js";
 	import { IconEndPoll, IconPoll } from "#lib/icons.js";
+	import { everySecond } from "#lib/util/clock.js";
 	import { percent } from "#lib/util/math.js";
 	import { formatDuration } from "#lib/util/time.js";
 

@@ -1,14 +1,14 @@
-import type { Command } from "./commands";
-import type { Emote } from "./emotes";
-import type { Chat } from "./models/chat.svelte";
-import type { User } from "./models/user.svelte";
-import type { Viewer } from "./models/viewer.svelte";
+import type { Command } from "../commands";
+import type { Emote } from "../emotes";
+import type { Chat } from "../models/chat.svelte";
+import type { User } from "../models/user.svelte";
+import type { Viewer } from "../models/viewer.svelte";
 
-import { app } from "./app.svelte";
-import { hasPermission, commands } from "./commands";
-import { emoteSources } from "./emotes";
-import { log } from "./log";
-import { debounce } from "./util/index.js";
+import { app } from "../app.svelte";
+import { hasPermission, commands } from "../commands";
+import { emoteSources } from "../emotes";
+import { log } from "../log";
+import { debounce } from "../util/index.js";
 
 interface BaseSuggestion {
 	value: string;

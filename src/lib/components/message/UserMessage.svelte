@@ -2,7 +2,7 @@
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
 
 	import { app } from "#lib/app.svelte.js";
-	import { highlightOf, matchesKeyword } from "#lib/highlights.js";
+	import { highlightOf, matchesKeyword } from "#lib/chat/highlights.js";
 	import { IconRepliedTo } from "#lib/icons.js";
 	import { createMessageMenu } from "#lib/menus/message-menu.js";
 	import { deletedAppearance, settings } from "#lib/settings.js";

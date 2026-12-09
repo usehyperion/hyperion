@@ -8,10 +8,10 @@
 	import { resolve } from "$app/paths";
 
 	import { app } from "#lib/app.svelte.js";
-	import { dialogController, dialogs } from "#lib/dialog.js";
-	import { useSidebar } from "#lib/hooks/use-sidebar.svelte.js";
 	import { IconSearch, IconSettings, IconSidebar, IconUpdate, IconWhispers } from "#lib/icons.js";
-	import { updater } from "#lib/updater.svelte.js";
+	import { dialogController, dialogs } from "#lib/shell/dialog.js";
+	import { useSidebar } from "#lib/shell/sidebar.svelte.js";
+	import { updater } from "#lib/shell/updater.svelte.js";
 	import { platform } from "#lib/util/index.js";
 
 	import JoinDialog from "./JoinDialog.svelte";

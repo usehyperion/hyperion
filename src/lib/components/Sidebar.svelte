@@ -8,7 +8,7 @@
 		ScrollAreaViewport,
 	} from "@ui-sdk/svelte/scroll-area";
 
-	import { useSidebar } from "#lib/hooks/use-sidebar.svelte.js";
+	import { useSidebar } from "#lib/shell/sidebar.svelte.js";
 
 	import ChannelList from "./channel/ChannelList.svelte";
 

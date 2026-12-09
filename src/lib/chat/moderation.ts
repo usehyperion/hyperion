@@ -1,7 +1,7 @@
-import { DEFAULT_TIMEOUT, MAX_TIMEOUT, MIN_TIMEOUT, parseDuration } from "./commands/parse";
-import { settings } from "./settings";
-import { clamp } from "./util/math.js";
-import { formatDuration } from "./util/time.js";
+import { DEFAULT_TIMEOUT, MAX_TIMEOUT, MIN_TIMEOUT, parseDuration } from "../commands/parse";
+import { settings } from "../settings";
+import { clamp } from "../util/math.js";
+import { formatDuration } from "../util/time.js";
 
 export const timeoutPresets = [
 	{ label: "1 second", value: "1s" },

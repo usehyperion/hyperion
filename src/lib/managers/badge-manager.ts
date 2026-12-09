@@ -5,9 +5,9 @@ import type { TwitchClient } from "#lib/twitch/client.js";
 
 import * as cache from "#lib/cache.js";
 import { globalBadgesQuery } from "#lib/graphql/twitch.js";
-import { fetchJson } from "#lib/http.js";
 import { log } from "#lib/log.js";
 import { BADGE_SETS, Badge } from "#lib/models/badge.js";
+import { fetchJson } from "#lib/util/http.js";
 import { latest, once, type Latest, type Once } from "#lib/util/resource.js";
 
 interface BttvUser {

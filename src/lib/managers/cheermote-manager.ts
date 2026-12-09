@@ -1,10 +1,10 @@
 import type { Cheermote } from "#lib/graphql/twitch.js";
-import type { LoadContext } from "#lib/load-map.js";
 import type { Channel } from "#lib/models/channel.svelte.js";
+import type { LoadContext } from "#lib/util/load-map.js";
 
 import * as cache from "#lib/cache.js";
 import { cheermoteQuery } from "#lib/graphql/twitch.js";
-import { LoadMap } from "#lib/load-map.js";
+import { LoadMap } from "#lib/util/load-map.js";
 
 /**
  * The cheermotes in a channel keyed by their lowercased prefix.

@@ -4,9 +4,9 @@
 	import type { Channel } from "#lib/models/channel.svelte.js";
 
 	import { app } from "#lib/app.svelte.js";
-	import { useSidebar } from "#lib/hooks/use-sidebar.svelte.js";
 	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.js";
 	import { createChannelMenu } from "#lib/menus/channel-menu.js";
+	import { useSidebar } from "#lib/shell/sidebar.svelte.js";
 	import { openMenu } from "#lib/util/index.js";
 
 	import ChannelIcon from "../channel/ChannelIcon.svelte";

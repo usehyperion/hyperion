@@ -4,7 +4,7 @@ import * as fs from "@tauri-apps/plugin-fs";
 import { SvelteMap } from "svelte/reactivity";
 import * as v from "valibot";
 
-import { log } from "./log";
+import { log } from "../log";
 
 const MANIFEST_FILE = "manifest.json";
 const STYLESHEET_FILE = "main.css";

@@ -3,7 +3,7 @@ import { print } from "graphql-web-lite";
 
 import { ApiError } from "#lib/errors/api-error.js";
 import { MutationError } from "#lib/errors/mutation-error.js";
-import { fetchJson } from "#lib/http.js";
+import { fetchJson } from "#lib/util/http.js";
 import { dedupe } from "#lib/util/resource.js";
 
 export type NonNullableDeep<T, P extends string> = P extends `${infer K}.${infer R}`

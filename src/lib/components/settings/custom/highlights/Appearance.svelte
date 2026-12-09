@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { HighlightConfig } from "#lib/highlights.js";
+	import type { HighlightConfig } from "#lib/chat/highlights.js";
 
 	interface Style {
 		label: string;

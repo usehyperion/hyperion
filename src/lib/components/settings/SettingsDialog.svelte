@@ -9,10 +9,10 @@
 	import InputGroup from "#lib/components/ui/InputGroup.svelte";
 	import Separator from "#lib/components/ui/Separator.svelte";
 	import * as Tabs from "#lib/components/ui/tabs/index.js";
-	import { dialogs } from "#lib/dialog.js";
 	import { IconClose, IconSearch } from "#lib/icons.js";
 	import { log } from "#lib/log.js";
 	import { settings } from "#lib/settings.js";
+	import { dialogs } from "#lib/shell/dialog.js";
 	import { platform } from "#lib/util/index.js";
 
 	import Category from "./Category.svelte";

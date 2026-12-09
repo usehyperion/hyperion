@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	import type { HighlightConfig } from "#lib/highlights.js";
+	import type { HighlightConfig } from "#lib/chat/highlights.js";
 
 	import Switch from "#lib/components/ui/Switch.svelte";
 

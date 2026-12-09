@@ -3,7 +3,7 @@ import type { ResultOf } from "gql.tada";
 import type { NonNullableDeep } from "#lib/graphql/index.js";
 
 import { modLogMessagesQuery } from "#lib/graphql/twitch.js";
-import { Pager, toPage, type Page } from "#lib/pager.svelte.js";
+import { Pager, toPage, type Page } from "#lib/util/pager.svelte.js";
 import { once } from "#lib/util/resource.js";
 
 import type { Viewer } from "./viewer.svelte";

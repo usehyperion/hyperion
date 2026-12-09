@@ -4,10 +4,10 @@
 	import { resolve } from "$app/paths";
 
 	import { app } from "#lib/app.svelte.js";
-	import { everyMinute } from "#lib/clock.js";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconWhispers } from "#lib/icons.js";
+	import { everyMinute } from "#lib/util/clock.js";
 
 	const { data } = $props();
 

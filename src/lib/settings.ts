@@ -2,9 +2,9 @@ import { RuneStore } from "@tauri-store/svelte";
 
 import type { LogLevel } from "#lib/log.js";
 
-import type { HighlightConfig, HighlightType, KeywordHighlightConfig } from "./highlights";
+import type { HighlightConfig, HighlightType, KeywordHighlightConfig } from "./chat/highlights";
 
-import { defaultHighlights } from "./highlights";
+import { defaultHighlights } from "./chat/highlights";
 
 export type DeletedAppearance = "dim" | "strike" | "blur";
 

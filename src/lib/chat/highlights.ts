@@ -12,9 +12,9 @@ import {
 	IconVip,
 } from "#lib/icons.js";
 
-import type { Viewer } from "./models/viewer.svelte";
+import type { Viewer } from "../models/viewer.svelte";
 
-import { mentions } from "./util/index.js";
+import { mentions } from "../util/index.js";
 
 export interface HighlightConfig {
 	enabled: boolean;

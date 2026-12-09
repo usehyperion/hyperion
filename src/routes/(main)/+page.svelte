@@ -9,8 +9,8 @@
 	import SplitNode from "#lib/components/split/SplitNode.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
-	import { dialogController, dialogs } from "#lib/dialog.js";
 	import { IconChat, IconLoading } from "#lib/icons.js";
+	import { dialogController, dialogs } from "#lib/shell/dialog.js";
 	import { createPane } from "#lib/splits/tree.js";
 
 	let loading = $state(true);

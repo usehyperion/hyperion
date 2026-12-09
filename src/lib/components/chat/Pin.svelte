@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Pin } from "#lib/models/pin.svelte.js";
 
-	import { everySecond } from "#lib/clock.js";
-	import { dialogController, dialogs } from "#lib/dialog.js";
 	import { IconPin, IconPinDuration, IconUnpin } from "#lib/icons.js";
+	import { dialogController, dialogs } from "#lib/shell/dialog.js";
+	import { everySecond } from "#lib/util/clock.js";
 	import { clamp } from "#lib/util/math.js";
 	import { formatDuration } from "#lib/util/time.js";
 

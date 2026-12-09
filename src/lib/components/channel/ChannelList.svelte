@@ -4,7 +4,7 @@
 	import type { Channel } from "#lib/models/channel.svelte.js";
 
 	import { app } from "#lib/app.svelte.js";
-	import { storage } from "#lib/stores.js";
+	import { storage } from "#lib/shell/stores.js";
 
 	import Draggable from "../Draggable.svelte";
 	import Sortable from "../Sortable.svelte";

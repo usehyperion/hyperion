@@ -2,9 +2,9 @@ import type { Component } from "svelte";
 
 import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
 
+import { timeoutDuration, timeoutLabel } from "#lib/chat/moderation.js";
 import { IconBan, IconCopy, IconDelete, IconPin, IconReply, IconTimeout } from "#lib/icons.js";
 import { log } from "#lib/log.js";
-import { timeoutDuration, timeoutLabel } from "#lib/moderation.js";
 
 export interface MessageAction {
 	label: () => string;

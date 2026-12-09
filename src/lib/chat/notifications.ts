@@ -2,12 +2,12 @@ import { goto } from "$app/navigation";
 import { resolve } from "$app/paths";
 import { page } from "$app/state";
 
-import type { UserMessage } from "./models/message/user-message.svelte";
-import type { Whisper, WhisperMessage } from "./models/whisper.svelte";
+import type { UserMessage } from "../models/message/user-message.svelte";
+import type { Whisper, WhisperMessage } from "../models/whisper.svelte";
 
-import { app } from "./app.svelte";
-import { log } from "./log";
-import { settings } from "./settings";
+import { app } from "../app.svelte";
+import { log } from "../log";
+import { settings } from "../settings";
 
 export interface NotificationAction {
 	/**

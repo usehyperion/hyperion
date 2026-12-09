@@ -9,8 +9,8 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	import { closeDialog } from "#lib/dialog.js";
 	import { IconAdd, IconRemove } from "#lib/icons.js";
+	import { closeDialog } from "#lib/shell/dialog.js";
 
 	import Button from "../ui/Button.svelte";
 	import Dialog from "../ui/Dialog.svelte";

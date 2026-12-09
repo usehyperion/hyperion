@@ -15,7 +15,7 @@
 		CommandSuggestion,
 		EmoteSuggestion,
 		UserSuggestion,
-	} from "#lib/completer.svelte.js";
+	} from "#lib/chat/completer.svelte.js";
 
 	import Avatar from "./ui/Avatar.svelte";
 

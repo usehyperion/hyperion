@@ -6,7 +6,7 @@ import {
 	globalEmoteSetQuery,
 	globalEmoteSetVersionQuery,
 } from "#lib/graphql/7tv.js";
-import { fetchJson } from "#lib/http.js";
+import { fetchJson } from "#lib/util/http.js";
 
 import { BaseEmoteManager } from "./base-emote-manager";
 

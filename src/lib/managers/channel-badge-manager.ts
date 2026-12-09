@@ -1,11 +1,11 @@
 import type { Badge as ApiBadge } from "#lib/graphql/twitch.js";
-import type { LoadContext } from "#lib/load-map.js";
 import type { Channel } from "#lib/models/channel.svelte.js";
+import type { LoadContext } from "#lib/util/load-map.js";
 
 import * as cache from "#lib/cache.js";
 import { channelBadgesQuery } from "#lib/graphql/twitch.js";
-import { LoadMap } from "#lib/load-map.js";
 import { Badge } from "#lib/models/badge.js";
+import { LoadMap } from "#lib/util/load-map.js";
 
 export class ChannelBadgeManager extends LoadMap<string, Badge> {
 	public constructor(public readonly channel: Channel) {

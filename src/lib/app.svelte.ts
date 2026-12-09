@@ -4,9 +4,9 @@ import { tick } from "svelte";
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
 
+import type { NotificationOptions, NotificationResponse } from "./chat/notifications";
 import type { Channel } from "./models/channel.svelte";
 import type { Followed } from "./models/current-user.svelte";
-import type { NotificationOptions, NotificationResponse } from "./notifications";
 import type { DispatchPayload } from "./seventv";
 import type { IrcMessage } from "./twitch/irc";
 import type { PubSubMessage } from "./twitch/pubsub";
@@ -19,9 +19,9 @@ import { EmoteManager } from "./managers/emote-manager";
 import { CurrentUser } from "./models/current-user.svelte";
 import { settings } from "./settings";
 import { SevenTvCosmetics } from "./seventv";
+import { storage } from "./shell/stores";
 import { SplitController } from "./splits/controller.svelte";
 import { firstLeaf } from "./splits/tree";
-import { storage } from "./stores";
 import { TwitchClient } from "./twitch/client";
 
 /**

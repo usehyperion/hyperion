@@ -8,12 +8,12 @@
 	import ChannelIcon from "#lib/components/channel/ChannelIcon.svelte";
 	import Sidebar from "#lib/components/Sidebar.svelte";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
-	import { dialogs, openDialog } from "#lib/dialog.js";
 	import { THIRD_PARTY_PROVIDERS } from "#lib/emotes.js";
 	import { log } from "#lib/log.js";
 	import { settings } from "#lib/settings.js";
+	import { dialogs, openDialog } from "#lib/shell/dialog.js";
+	import { updater } from "#lib/shell/updater.svelte.js";
 	import { onDragStart, onDragOver, onDragMove, onDragEnd } from "#lib/splits/events.js";
-	import { updater } from "#lib/updater.svelte.js";
 
 	const { children } = $props();
 

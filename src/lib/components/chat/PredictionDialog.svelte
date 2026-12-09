@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Channel } from "#lib/models/channel.svelte.js";
 
-	import { dialogs } from "#lib/dialog.js";
+	import { dialogs } from "#lib/shell/dialog.js";
 
 	import NoticeDialog from "./NoticeDialog.svelte";
 
