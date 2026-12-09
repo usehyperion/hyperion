@@ -1,29 +1,29 @@
 <script lang="ts">
-	import type { EmoteSet } from "#lib/emotes.js";
+	import type { EmoteGroup } from "#lib/emotes.js";
 
 	import Avatar from "../ui/Avatar.svelte";
 
 	interface Props {
-		sets: EmoteSet[];
+		groups: EmoteGroup[];
 		activeId: string;
 		onselect: (id: string) => void;
 	}
 
-	const { sets, activeId, onselect }: Props = $props();
+	const { groups, activeId, onselect }: Props = $props();
 </script>
 
 <div class="emote-set-rail flex flex-col gap-3 overflow-y-auto p-2">
-	{#each sets as set (set.id)}
+	{#each groups as group (group.id)}
 		<button
 			class="emote-set-button group"
 			type="button"
-			data-active={activeId === set.id || undefined}
-			onclick={() => onselect(set.id)}
+			data-active={activeId === group.id || undefined}
+			onclick={() => onselect(group.id)}
 		>
 			<Avatar
-				class={["size-7 object-contain", activeId === set.id && "outline-1 outline-fg"]}
-				src={set.owner.avatarUrl}
-				alt={set.owner.displayName}
+				class={["size-7 object-contain", activeId === group.id && "outline-1 outline-fg"]}
+				src={group.owner.avatarUrl}
+				alt={group.owner.displayName}
 				decoding="async"
 				loading="lazy"
 			/>

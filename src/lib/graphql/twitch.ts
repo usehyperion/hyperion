@@ -241,6 +241,8 @@ export const emoteSetsQuery = gql(`
 				emotes {
 					id
 					text
+					type
+					subscriptionTier
 				}
 			}
 		}
