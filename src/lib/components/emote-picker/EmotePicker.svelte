@@ -1,9 +1,14 @@
 <script lang="ts">
-	import type { Emote, EmoteProvider, EmoteSet } from "#lib/emotes.js";
+	import type { Emote, EmoteGroup, EmoteProvider, EmoteSet } from "#lib/emotes.js";
 	import type { Channel } from "#lib/models/channel.svelte.js";
 
 	import { app } from "#lib/app.svelte.js";
-	import { PROVIDER_ICONS, THIRD_PARTY_PROVIDERS, toProviderSets } from "#lib/emotes.js";
+	import {
+		groupEmoteSets,
+		PROVIDER_ICONS,
+		THIRD_PARTY_PROVIDERS,
+		toProviderSets,
+	} from "#lib/emotes.js";
 	import { IconEmotes, IconSearch } from "#lib/icons.js";
 
 	import Button from "../ui/Button.svelte";
@@ -29,35 +34,43 @@
 	let query = $state("");
 	let activeProvider = $state<EmoteProvider>("Twitch");
 
-	const providerSets = $derived.by(() => {
+	const providerGroups = $derived.by(() => {
 		const sets = [
 			...toProviderSets(channel.emotes.values(), (provider) => ({
 				id: `${provider.id}:${channel.id}`,
-				name: `${channel.user.displayName}: ${provider.id}`,
+				name: "Channel",
 				owner: channel.user,
 				global: false,
 			})),
 			...(app.user?.emoteSets.values() ?? []),
 			...toProviderSets(app.emotes.values(), ({ global }) => ({
 				id: global.owner.id,
-				name: global.name,
+				name: "Global",
 				owner: global.owner,
 				global: true,
 			})),
 		];
 
-		const grouped: Partial<Record<EmoteProvider, EmoteSet[]>> = {};
+		const byProvider: Partial<Record<EmoteProvider, EmoteSet[]>> = {};
 
 		for (const set of sets) {
-			(grouped[set.provider] ??= []).push(set);
+			(byProvider[set.provider] ??= []).push(set);
 		}
 
-		grouped.Twitch?.sort((a, b) => a.name.localeCompare(b.name));
+		const grouped: Partial<Record<EmoteProvider, EmoteGroup[]>> = {};
+
+		for (const [provider, list] of Object.entries(byProvider)) {
+			grouped[provider as EmoteProvider] = groupEmoteSets(list);
+		}
+
+		grouped.Twitch?.sort((a, b) => a.owner.displayName.localeCompare(b.owner.displayName));
 
 		return grouped;
 	});
 
-	const activeSets = $derived(providerSets[activeProvider] ?? []);
+	const activeSets = $derived(
+		providerGroups[activeProvider]?.flatMap((group) => group.sets) ?? [],
+	);
 
 	const results = $derived.by<Emote[]>(() => {
 		if (!query) return [];
@@ -114,7 +127,7 @@
 				{#each TABS as tab (tab.provider)}
 					<Tabs.Tab
 						value={tab.provider}
-						disabled={!providerSets[tab.provider]?.length}
+						disabled={!providerGroups[tab.provider]?.length}
 						aria-label={tab.provider}
 						title={tab.provider}
 					>
@@ -141,7 +154,7 @@
 					<Results emotes={results} onpick={appendEmote} />
 				{:else}
 					<Browser
-						sets={providerSets[tab.provider] ?? []}
+						groups={providerGroups[tab.provider] ?? []}
 						channelId={channel.id}
 						onpick={appendEmote}
 					/>

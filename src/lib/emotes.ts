@@ -71,11 +71,94 @@ export interface EmoteSet {
 	readonly name: string;
 	readonly owner: Pick<User, "id" | "displayName" | "avatarUrl">;
 	readonly emotes: Emote[];
-
-	/**
-	 * Whether the emote set can be used in any channel.
-	 */
 	readonly global?: boolean;
+}
+
+export interface EmoteGroup {
+	readonly id: string;
+	readonly owner: EmoteSet["owner"];
+	readonly sets: EmoteSet[];
+}
+
+export function groupEmoteSets(sets: Iterable<EmoteSet>): EmoteGroup[] {
+	const groups = new Map<string, { owner: EmoteSet["owner"]; sets: Map<string, EmoteSet> }>();
+
+	for (const set of sets) {
+		const id = `${set.provider}:${set.owner.id}`;
+		const group = groups.getOrInsertComputed(id, () => ({
+			owner: set.owner,
+			sets: new Map(),
+		}));
+
+		const existing = group.sets.get(set.name);
+
+		group.sets.set(
+			set.name,
+			existing
+				? {
+						...existing,
+						emotes: [...existing.emotes, ...set.emotes],
+					}
+				: set,
+		);
+	}
+
+	return groups
+		.entries()
+		.map(([id, group]) => ({
+			id,
+			owner: group.owner,
+			sets: [...group.sets.values()],
+		}))
+		.toArray();
+}
+
+const TWITCH_SET_TYPES: Record<string, { name: string; order: number }> = {
+	FOLLOWER: { name: "Follower", order: 0 },
+	SUBSCRIPTIONS: { name: "Subscriber", order: 1 },
+	BITS_BADGE_TIERS: { name: "Bits Rewards", order: 2 },
+	CHANNEL_POINTS: { name: "Channel Points", order: 3 },
+	HYPE_TRAIN: { name: "Hype Train", order: 4 },
+	LIMITED_TIME: { name: "Limited Time", order: 5 },
+	ARCHIVE: { name: "Archive", order: 6 },
+	GLOBALS: { name: "Global", order: 7 },
+	SMILIES: { name: "Smilies", order: 8 },
+	PRIME: { name: "Prime", order: 9 },
+	TURBO: { name: "Turbo", order: 10 },
+	TWO_FACTOR: { name: "Two-Factor", order: 11 },
+	MEGA_COMMERCE: { name: "Mega Commerce", order: 12 },
+};
+
+const SUBSCRIPTION_TIERS: Record<string, number> = {
+	TIER_1: 1,
+	TIER_2: 2,
+	TIER_3: 3,
+};
+
+export function describeTwitchSet(
+	type: string | null | undefined,
+	tier: string | null | undefined,
+): { name: string; order: number } {
+	const known = type ? TWITCH_SET_TYPES[type] : undefined;
+
+	if (!known) {
+		return {
+			name: "Other",
+			order: Number.MAX_SAFE_INTEGER,
+		};
+	}
+
+	const tierNumber = tier ? SUBSCRIPTION_TIERS[tier] : undefined;
+
+	if (type === "SUBSCRIPTIONS" && tierNumber) {
+		// Tiers sort among themselves after the base subscriber order.
+		return {
+			name: `Tier ${tierNumber}`,
+			order: known.order + tierNumber / 10,
+		};
+	}
+
+	return known;
 }
 
 export const PROVIDER_ICONS: Record<EmoteProvider, Component> = {
@@ -92,7 +175,6 @@ export const THIRD_PARTY_PROVIDERS = [
 		emotesSetting: "chat.emotes.seventv",
 		badgesSetting: "chat.badges.seventv",
 		global: {
-			name: "Global: 7TV",
 			owner: {
 				id: "7tv_global",
 				displayName: "7TV Global",
@@ -106,7 +188,6 @@ export const THIRD_PARTY_PROVIDERS = [
 		emotesSetting: "chat.emotes.bttv",
 		badgesSetting: "chat.badges.bttv",
 		global: {
-			name: "Global: BetterTTV",
 			owner: {
 				id: "bttv_global",
 				displayName: "BetterTTV Global",
@@ -120,7 +201,6 @@ export const THIRD_PARTY_PROVIDERS = [
 		emotesSetting: "chat.emotes.ffz",
 		badgesSetting: "chat.badges.ffz",
 		global: {
-			name: "Global: FrankerFaceZ",
 			owner: {
 				id: "ffz_global",
 				displayName: "FrankerFaceZ Global",
@@ -133,7 +213,7 @@ export const THIRD_PARTY_PROVIDERS = [
 	badgeSetId: string;
 	emotesSetting: keyof Settings;
 	badgesSetting: keyof Settings;
-	global: Pick<EmoteSet, "name" | "owner">;
+	global: Pick<EmoteSet, "owner">;
 }[];
 
 type ThirdPartyProviderInfo = (typeof THIRD_PARTY_PROVIDERS)[number];

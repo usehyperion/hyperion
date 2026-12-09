@@ -4,7 +4,7 @@ import type { EmoteSet } from "#lib/emotes.js";
 import type { TwitchClient } from "#lib/twitch/client.js";
 
 import * as cache from "#lib/cache.js";
-import { transformGql7tvEmote, transformTwitchEmote } from "#lib/emotes.js";
+import { describeTwitchSet, transformGql7tvEmote, transformTwitchEmote } from "#lib/emotes.js";
 import { execute7tvQuery, userEmoteSetsQuery } from "#lib/graphql/7tv.js";
 import {
 	emoteSetsQuery,
@@ -212,7 +212,7 @@ export class CurrentUser extends User {
 			this.emoteSets.set(set.id, {
 				id: set.id,
 				provider: "7TV",
-				name: `${this.displayName}: 7TV Personal Emotes`,
+				name: "Personal",
 				owner: this,
 				global: true,
 				emotes: set.emotes.items.map((item) =>
@@ -242,9 +242,16 @@ export class CurrentUser extends User {
 			id: this.id,
 		});
 
-		const emoteSets = result.user?.emoteSets ?? [];
+		const emoteSets = (result.user?.emoteSets ?? [])
+			.map((set) => {
+				const first = set.emotes?.find((emote) => emote != null);
+				const { name, order } = describeTwitchSet(first?.type, first?.subscriptionTier);
 
-		for (const set of emoteSets) {
+				return { set, name, order };
+			})
+			.toSorted((a, b) => a.order - b.order);
+
+		for (const { set, name } of emoteSets) {
 			let owner = set.owner;
 
 			if (!owner) {
@@ -255,7 +262,7 @@ export class CurrentUser extends User {
 			this.emoteSets.set(set.id!, {
 				id: set.id!,
 				provider: "Twitch",
-				name: owner.displayName,
+				name,
 				owner: {
 					id: owner.id,
 					displayName: owner.displayName,
