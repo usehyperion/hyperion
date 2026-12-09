@@ -37,6 +37,8 @@ import logo from "./logo.svg";
 import { EventSocket } from "./socket";
 import { fileUrl, twitchConnection } from "./types";
 
+export { default as package } from "../package.json" with { type: "json" };
+
 const NAME = "7TV";
 
 interface SetVersion {

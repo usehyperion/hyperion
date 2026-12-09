@@ -4,8 +4,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts",
-		"./package.json": "./package.json"
+		".": "./src/index.ts"
 	},
 	"dependencies": {
 		"gql.tada": "^1.11.4",

@@ -5,11 +5,8 @@ import type {
 	PluginSettings,
 } from "@usehyperion/plugin";
 import * as seventv from "@usehyperion/plugin-7tv";
-import seventvPackage from "@usehyperion/plugin-7tv/package.json";
 import * as bttv from "@usehyperion/plugin-bttv";
-import bttvPackage from "@usehyperion/plugin-bttv/package.json";
 import * as ffz from "@usehyperion/plugin-ffz";
-import ffzPackage from "@usehyperion/plugin-ffz/package.json";
 
 export interface InstalledPlugin {
 	readonly manifest: PluginManifest;
@@ -22,6 +19,10 @@ interface PluginPackage {
 	hyperion: Omit<PluginManifest, "version">;
 }
 
+interface InternalPlugin extends PluginModule {
+	package: PluginPackage;
+}
+
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // "twitch" would collide with the app's own badge set.
@@ -30,8 +31,12 @@ const RESERVED_SETTING = "enabled";
 
 const ids = new Set<string>();
 
-function bundled(pkg: PluginPackage, module: PluginModule): InstalledPlugin {
-	const manifest = { ...pkg.hyperion, version: pkg.version };
+function bundled(module: InternalPlugin): InstalledPlugin {
+	const manifest = {
+		...module.package.hyperion,
+		version: module.package.version,
+	};
+
 	const settings = module.default.settings ?? {};
 
 	if (!ID_REGEX.test(manifest.id)) {
@@ -48,11 +53,11 @@ function bundled(pkg: PluginPackage, module: PluginModule): InstalledPlugin {
 
 	ids.add(manifest.id);
 
-	return { manifest, settings, main: module.default };
+	return {
+		manifest,
+		settings,
+		main: module.default,
+	};
 }
 
-export const plugins: readonly InstalledPlugin[] = [
-	bundled(seventvPackage, seventv),
-	bundled(bttvPackage, bttv),
-	bundled(ffzPackage, ffz),
-];
+export const plugins: readonly InstalledPlugin[] = [bundled(seventv), bundled(bttv), bundled(ffz)];

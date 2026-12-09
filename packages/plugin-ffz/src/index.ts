@@ -10,6 +10,8 @@ import {
 import Icon from "./Icon.svelte";
 import logo from "./logo.svg";
 
+export { default as package } from "../package.json" with { type: "json" };
+
 const NAME = "FrankerFaceZ";
 const API = "https://api.frankerfacez.com/v1";
 
