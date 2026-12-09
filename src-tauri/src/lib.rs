@@ -5,7 +5,6 @@ use cache::Cache;
 use connection::Connection;
 use irc::IrcClient;
 use pubsub::PubSubClient;
-use seventv::SeventTvClient;
 use tauri::Manager;
 use tauri::async_runtime::{self, Mutex};
 use tauri::ipc::Invoke;
@@ -23,7 +22,6 @@ mod log;
 mod notify;
 mod popout;
 mod pubsub;
-mod seventv;
 mod theme;
 mod ws;
 
@@ -41,7 +39,6 @@ pub struct AppState {
     unverified: PendingToken,
     integrity: IntegrityState,
     irc: Option<Connection<IrcClient>>,
-    seventv: Option<Connection<SeventTvClient>>,
     pubsub: Option<Connection<PubSubClient>>,
 }
 
@@ -53,7 +50,6 @@ impl AppState {
             unverified: PendingToken::default(),
             integrity: IntegrityState::default(),
             irc: None,
-            seventv: None,
             pubsub: None,
         }
     }
@@ -61,7 +57,6 @@ impl AppState {
     fn close_connections(&mut self) {
         connection::close(&mut self.irc);
         connection::close(&mut self.pubsub);
-        connection::close(&mut self.seventv);
     }
 }
 
@@ -182,8 +177,6 @@ fn get_handler() -> impl Fn(Invoke) -> bool {
         log::log,
         log::update_log_level,
         pubsub::connect_pubsub,
-        seventv::connect_seventv,
-        seventv::sync_seventv,
         notify::notify,
     ]
 }

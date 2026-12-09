@@ -1,0 +1,26 @@
+{
+	"name": "@usehyperion/plugin-7tv",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"gql.tada": "^1.11.4",
+		"graphql-web-lite": "16.6.0-4"
+	},
+	"devDependencies": {
+		"@usehyperion/plugin": "workspace:^",
+		"svelte": "^5.57.3",
+		"vite": "catalog:"
+	},
+	"peerDependencies": {
+		"svelte": "^5.57.3"
+	},
+	"hyperion": {
+		"id": "7tv",
+		"name": "7TV",
+		"description": "Emotes, badges, and paints from [7TV](https://7tv.app/)."
+	}
+}

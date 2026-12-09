@@ -1,0 +1,22 @@
+{
+	"name": "@usehyperion/plugin-bttv",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"devDependencies": {
+		"@usehyperion/plugin": "workspace:^",
+		"svelte": "^5.57.3",
+		"vite": "catalog:"
+	},
+	"peerDependencies": {
+		"svelte": "^5.57.3"
+	},
+	"hyperion": {
+		"id": "bttv",
+		"name": "BetterTTV",
+		"description": "Emotes and badges from [BetterTTV](https://betterttv.com/)."
+	}
+}

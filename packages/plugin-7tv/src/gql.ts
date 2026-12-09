@@ -1,23 +1,59 @@
+import type { PluginHttp } from "@usehyperion/plugin";
 import { initGraphQLTada } from "gql.tada";
-import type { FragmentOf, ResultOf, TadaDocumentNode } from "gql.tada";
+import type { FragmentOf, TadaDocumentNode } from "gql.tada";
+import { print } from "graphql-web-lite";
 
-import { request, type GqlRequestOptions, type NonNullableDeep } from ".";
+const ENDPOINT = "https://7tv.io/v4/gql";
 
 const gql = initGraphQLTada<{
 	disableMasking: true;
-	introspection: import("./7tv-env").introspection;
+	introspection: import("./gql-env").introspection;
 	scalars: {
 		Id: string;
 		DateTime: string;
 	};
 }>();
 
-export function execute7tvQuery<T, U>(
-	query: TadaDocumentNode<T, U>,
-	variables?: U,
-	{ signal }: Pick<GqlRequestOptions, "signal"> = {},
-) {
-	return request("https://7tv.io/v4/gql", query, variables, { signal });
+type GqlResponse<T> =
+	| {
+			data: T;
+			errors?: never;
+	  }
+	| {
+			data?: never;
+			errors: { message: string }[];
+	  };
+
+export type Query = <T, V>(
+	document: TadaDocumentNode<T, V>,
+	variables?: V,
+	signal?: AbortSignal,
+) => Promise<T>;
+
+export function createQuery(http: PluginHttp): Query {
+	return async function query<T, V>(
+		document: TadaDocumentNode<T, V>,
+		variables?: V,
+		signal?: AbortSignal,
+	) {
+		// @ts-expect-error - outdated types
+		const source: string = print(document);
+
+		const response = await http.json<GqlResponse<T>>(ENDPOINT, {
+			method: "POST",
+			body: { query: source, variables },
+			signal,
+		});
+
+		if (response.errors) {
+			throw new AggregateError(
+				response.errors.map((error) => new Error(error.message)),
+				"7TV GraphQL request failed",
+			);
+		}
+
+		return response.data;
+	};
 }
 
 const emoteDetailsFragment = gql(`
@@ -54,6 +90,7 @@ const emoteSetDetailsFragment = gql(
 );
 
 export type Emote = FragmentOf<typeof emoteDetailsFragment>;
+export type EmoteSet = FragmentOf<typeof emoteSetDetailsFragment>;
 
 export const activeEmoteSetQuery = gql(
 	`query GetActiveEmoteSet($id: String!, $details: Boolean!) {
@@ -93,26 +130,16 @@ export const emoteQuery = gql(
 );
 
 export const globalEmoteSetQuery = gql(
-	`query GetGlobalEmoteSet {
-		emoteSets {
-			global: emoteSet(id: "01HKQT8EWR000ESSWF3625XCS4") {
-				updatedAt
-				...EmoteSetDetails
-			}
-		}
-	}`,
-	[emoteSetDetailsFragment],
-);
-
-export const globalEmoteSetVersionQuery = gql(
-	`query GetGlobalEmoteSetVersion {
+	`query GetGlobalEmoteSet($details: Boolean!) {
 		emoteSets {
 			global: emoteSet(id: "01HKQT8EWR000ESSWF3625XCS4") {
 				id
 				updatedAt
+				...EmoteSetDetails @include(if: $details)
 			}
 		}
 	}`,
+	[emoteSetDetailsFragment],
 );
 
 export const userEmoteSetsQuery = gql(
@@ -131,11 +158,3 @@ export const userEmoteSetsQuery = gql(
 	}`,
 	[emoteSetDetailsFragment],
 );
-
-export type ActiveEmoteSet<D = true> = Extract<
-	NonNullableDeep<
-		ResultOf<typeof activeEmoteSetQuery>,
-		"users.userByConnection.style.activeEmoteSet"
-	>,
-	D extends true ? { name: string } : any
->;

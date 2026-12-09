@@ -1,17 +1,24 @@
 <script lang="ts" module>
 	import type { LinkNode } from "#lib/models/message/parse.js";
+	import type { EmbedProvider } from "#lib/plugins/registry.js";
+
+	import { embedProviders } from "#lib/plugins/registry.js";
 
 	export type EmbedTarget =
-		| { type: "emote"; id: string }
+		| { type: "plugin"; provider: EmbedProvider; data: unknown }
 		| { type: "spotify"; path: string }
 		| { type: "clip"; slug: string };
 
 	export function embedOf({ url, tld }: LinkNode["data"]): EmbedTarget | null {
-		const parts = url.pathname.split("/");
+		for (const provider of embedProviders) {
+			const data = provider.match(url);
 
-		if (tld.domain === "7tv.app" && parts[1] === "emotes" && parts[2]) {
-			return { type: "emote", id: parts[2] };
+			if (data != null) {
+				return { type: "plugin", provider, data };
+			}
 		}
+
+		const parts = url.pathname.split("/");
 
 		if (tld.hostname === "open.spotify.com") {
 			return { type: "spotify", path: url.pathname.replace(/\/intl-\w+\//, "/") };
@@ -35,11 +42,12 @@
 	import type { Snippet } from "svelte";
 
 	import { app } from "#lib/app.svelte.js";
-	import { transformGql7tvEmote } from "#lib/emotes.js";
-	import { emoteQuery, execute7tvQuery } from "#lib/graphql/7tv.js";
 	import { clipQuery } from "#lib/graphql/twitch.js";
-	import { IconHidden, IconViews } from "#lib/icons.js";
+	import { IconViews } from "#lib/icons.js";
 	import { log } from "#lib/log.js";
+	import { pluginUi } from "#lib/plugins/ui.js";
+
+	import EmbedCard from "./EmbedCard.svelte";
 
 	interface Props {
 		url: URL;
@@ -47,24 +55,6 @@
 	}
 
 	const { url, target }: Props = $props();
-
-	let blurred = $state(true);
-
-	async function fetchEmote(id: string) {
-		try {
-			const { emotes } = await execute7tvQuery(emoteQuery, { id });
-			if (!emotes.emote) return null;
-
-			return {
-				...transformGql7tvEmote(emotes.emote),
-				listed: emotes.emote.flags.publicListed,
-				owner: emotes.emote.owner,
-			};
-		} catch (error) {
-			log.warn("Failed to fetch 7TV emote embed", error);
-			return null;
-		}
-	}
 
 	async function fetchClip(slug: string) {
 		try {
@@ -84,59 +74,8 @@
 	}
 </script>
 
-{#if target.type === "emote"}
-	{#await fetchEmote(target.id) then emote}
-		{#if emote}
-			{#snippet emoteMedia()}
-				<div class="flex h-full w-19 items-center justify-center bg-tint p-1.5">
-					<img
-						class="max-h-full w-auto"
-						srcset={emote.srcset.join(", ")}
-						alt={emote.displayName}
-						decoding="async"
-					/>
-				</div>
-
-				{#if !emote.listed && blurred}
-					<button
-						class="absolute inset-0 z-20 grid place-items-center backdrop-blur-lg
-							transition-colors hover:bg-tint"
-						aria-label="Click to reveal unlisted emote"
-						onclick={() => (blurred = false)}
-					>
-						<IconHidden class="size-5 text-fg-muted" />
-					</button>
-				{/if}
-			{/snippet}
-
-			{#snippet emoteBody()}
-				<div class="flex min-w-0 items-center gap-1.5">
-					<span class="truncate font-medium" title={emote.displayName}>
-						{emote.displayName}
-					</span>
-
-					{#if !emote.listed}
-						<span
-							class="shrink-0 rounded-sm bg-danger/12 px-1 py-px text-caption
-								font-medium tracking-wide text-danger uppercase"
-						>
-							unlisted
-						</span>
-					{/if}
-				</div>
-
-				{#snippet emoteMeta()}
-					<span class="truncate">
-						by {emote.owner?.mainConnection?.platformDisplayName ?? "Unknown"}
-					</span>
-				{/snippet}
-
-				{@render meta(emoteMeta)}
-			{/snippet}
-
-			{@render card(url.href, emote.displayName, emoteMedia, emoteBody)}
-		{/if}
-	{/await}
+{#if target.type === "plugin"}
+	<target.provider.component {url} data={target.data} ui={pluginUi} />
 {:else if target.type === "spotify"}
 	<div
 		class="embed w-full max-w-100 overflow-hidden rounded-lg border bg-surface-1"
@@ -194,30 +133,12 @@
 				{@render meta(clipMeta)}
 			{/snippet}
 
-			{@render card(clip.url, clip.title, clipMedia, clipBody)}
+			<EmbedCard href={clip.url} label={clip.title} type="clip" media={clipMedia}>
+				{@render clipBody()}
+			</EmbedCard>
 		{/if}
 	{/await}
 {/if}
-
-{#snippet card(href: string, label: string, media: Snippet, body: Snippet)}
-	<div
-		class={[
-			"embed group relative flex h-19 w-full max-w-100 gap-3 overflow-hidden rounded-lg border bg-surface-1",
-			"transition-[background-color,border-color] hover:border-line-strong hover:bg-tint",
-		]}
-		data-type={target.type}
-	>
-		<a class="absolute inset-0 z-10 rounded-lg" {href} target="_blank" aria-label={label}></a>
-
-		<div class="relative shrink-0">
-			{@render media()}
-		</div>
-
-		<div class="flex min-w-0 flex-col justify-center gap-0.5 py-2 pr-3">
-			{@render body()}
-		</div>
-	</div>
-{/snippet}
 
 {#snippet meta(children: Snippet)}
 	<div class="flex items-center gap-1.5 text-detail text-fg-muted">

@@ -19,8 +19,6 @@ pub fn ensure_login(login: &str) -> Result<(), Error> {
 pub async fn join(
     state: State<'_, Mutex<AppState>>,
     id: String,
-    stv_id: Option<String>,
-    set_id: Option<String>,
     login: String,
     is_mod: bool,
 ) -> Result<(), Error> {
@@ -29,12 +27,6 @@ pub async fn join(
 
     let state = state.lock().await;
     let irc = irc::client(&state)?;
-
-    if let Some(seventv) = &state.seventv {
-        seventv
-            .client()
-            .join(&login, &id, stv_id.as_deref(), set_id.as_deref());
-    }
 
     if let Some(pubsub) = &state.pubsub {
         pubsub.client().listen(&login, &id, is_mod);
@@ -52,10 +44,6 @@ pub async fn leave(state: State<'_, Mutex<AppState>>, login: String) -> Result<(
 
     let state = state.lock().await;
     let irc = irc::client(&state)?;
-
-    if let Some(seventv) = &state.seventv {
-        seventv.client().leave(&login);
-    }
 
     if let Some(pubsub) = &state.pubsub {
         pubsub.client().unlisten(&login);

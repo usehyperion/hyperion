@@ -14,6 +14,7 @@ import {
 	updateChatSubOnlyMode,
 } from "#lib/graphql/twitch.js";
 import { log } from "#lib/log.js";
+import { channelEvents } from "#lib/plugins/registry.js";
 import { settings } from "#lib/settings.js";
 
 import type { Channel } from "./channel.svelte";
@@ -332,7 +333,7 @@ export class Chat {
 			message: text,
 		});
 
-		void app.user?.sendPresence(this.channel.id);
+		channelEvents.emit("messageSent", this.channel);
 	}
 
 	async #sendText(message: string, replyTo?: UserMessage) {
@@ -374,7 +375,7 @@ export class Chat {
 
 		if (sent?.message) {
 			log.info("Message sent");
-			void app.user?.sendPresence(this.channel.id);
+			channelEvents.emit("messageSent", this.channel);
 		}
 
 		return !!sent?.message;

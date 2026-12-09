@@ -1,0 +1,16 @@
+{
+	"extends": "@usehyperion/plugin/tsconfig.json",
+	"compilerOptions": {
+		"plugins": [
+			{
+				"name": "gql.tada/ts-plugin",
+				"shouldCheckForColocatedFragments": false,
+				"trackFieldUsage": false,
+				"schema": "https://7tv.io/v4/gql",
+				"tadaOutputLocation": "./src/gql-env.d.ts",
+				"tadaTurboLocation": "./src/gql-cache.d.ts"
+			}
+		]
+	},
+	"include": ["src"]
+}

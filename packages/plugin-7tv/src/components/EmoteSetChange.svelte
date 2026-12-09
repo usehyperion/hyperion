@@ -1,17 +1,16 @@
 <script lang="ts">
-	import type { Viewer } from "#lib/models/viewer.svelte.js";
-
-	import Username from "#lib/components/user/Username.svelte";
+	import type { PluginUi, User } from "@usehyperion/plugin";
 
 	interface Props {
 		name?: string;
-		actor: Viewer;
+		actor: User;
+		ui: PluginUi;
 	}
 
-	const { name, actor }: Props = $props();
+	const { name, actor, ui }: Props = $props();
 </script>
 
-<Username user={actor.user} />
+<ui.Username user={actor} />
 
 {#if name}
 	changed the active emote set to

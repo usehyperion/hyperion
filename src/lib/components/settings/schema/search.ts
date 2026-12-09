@@ -21,6 +21,10 @@ function fieldText(field: SettingsField): string {
 				parts.push(item.label, item.description ?? "");
 			}
 		}
+
+		if (field.type === "plugin") {
+			parts.push(...field.fields.map(fieldText));
+		}
 	}
 
 	return parts.join(" ").toLowerCase();

@@ -179,7 +179,7 @@
 
 			<div class="min-h-0 grow overflow-y-auto px-4 pt-2 pb-10">
 				{#each results as category (category.label)}
-					<Tabs.Panel class="mx-auto max-w-xl" value={category.label}>
+					<Tabs.Panel class="mx-auto max-w-2xl" value={category.label}>
 						<Category {category} query={searching ? query.trim() : ""} />
 					</Tabs.Panel>
 				{/each}
