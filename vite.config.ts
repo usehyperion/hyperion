@@ -96,7 +96,7 @@ export default defineConfig({
 		ignorePatterns: [".claude/**", "src/assets/**", "src-tauri/icons/*.icon/**"],
 		overrides: [
 			{
-				files: ["*.yml", "*.yaml"],
+				files: ["*.md", "*.yml", "*.yaml"],
 				options: {
 					tabWidth: 2,
 					useTabs: false,
