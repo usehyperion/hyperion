@@ -114,7 +114,7 @@ function classify(base: BaseNode, message: UserMessage, ircEmotes: IrcEmote[]): 
 		}
 	}
 
-	if (/^@\w{4,24}$/.test(part)) {
+	if (/^@\w{4,25}$/.test(part)) {
 		const viewer = message.channel.viewers.getByLogin(part.slice(1).toLowerCase());
 
 		return {
