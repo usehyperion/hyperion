@@ -81,8 +81,7 @@ export function parse(message: UserMessage): Node[] {
 				marked,
 			};
 
-			const node = classify(base, message, ircEmotes);
-			if (node) nodes.push(node);
+			nodes.push(classify(base, message, ircEmotes));
 		}
 
 		offset += fragment.text.length;
@@ -91,7 +90,7 @@ export function parse(message: UserMessage): Node[] {
 	return fold(nodes);
 }
 
-function classify(base: BaseNode, message: UserMessage, ircEmotes: IrcEmote[]): Node | null {
+function classify(base: BaseNode, message: UserMessage, ircEmotes: IrcEmote[]): Node {
 	const part = base.value;
 
 	if (/^\s/.test(part)) {
@@ -130,28 +129,22 @@ function classify(base: BaseNode, message: UserMessage, ircEmotes: IrcEmote[]): 
 
 	if (cheermote) {
 		const amount = Number(part.slice(cheermote.prefix.length));
-		if (amount <= 0) return null;
+		const tier = cheermote.tiers
+			.toSorted((a, b) => b.bits - a.bits)
+			.find((candidate) => amount >= candidate.bits);
 
-		let tier: CheermoteTier | undefined;
-
-		for (const candidate of cheermote.tiers.toSorted((a, b) => b.bits - a.bits)) {
-			if (amount >= candidate.bits) {
-				tier = candidate;
-				break;
-			}
+		// Amounts below the lowest tier are shown as typed.
+		if (amount > 0 && tier) {
+			return {
+				...base,
+				type: "cheer",
+				data: {
+					prefix: cheermote.prefix,
+					bits: amount,
+					tier,
+				},
+			};
 		}
-
-		if (!tier) return null;
-
-		return {
-			...base,
-			type: "cheer",
-			data: {
-				prefix: cheermote.prefix,
-				bits: amount,
-				tier,
-			},
-		};
 	}
 
 	const ircEmote = ircEmotes.find((e) => e.code === part);
