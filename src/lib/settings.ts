@@ -9,6 +9,8 @@ import { defaultHighlights } from "./chat/highlights";
 import { plugins } from "./plugins/internal";
 import { pluginDefaults } from "./plugins/settings";
 
+export type MessageSpacing = "compact" | "cozy" | "comfortable";
+
 export type DeletedAppearance = "dim" | "strike" | "blur";
 
 export type Settings = {
@@ -25,6 +27,7 @@ export type Settings = {
 	"chat.usernames.randomColor": boolean;
 	"chat.usernames.mentionStyle": "none" | "colored" | "painted";
 	"chat.emotes.padding": number;
+	"chat.messages.spacing": MessageSpacing;
 	"chat.messages.duplicateBypass": boolean;
 	"chat.messages.history.enabled": boolean;
 	"chat.messages.history.limit": number;
@@ -66,6 +69,7 @@ const defaults: Settings = {
 	"chat.usernames.randomColor": false,
 	"chat.usernames.mentionStyle": "painted",
 	"chat.emotes.padding": 0,
+	"chat.messages.spacing": "comfortable",
 	"chat.messages.duplicateBypass": true,
 	"chat.messages.history.enabled": true,
 	"chat.messages.history.limit": 250,
@@ -99,6 +103,16 @@ export const settings = new RuneStore<Settings>("settings", defaults, {
 		},
 	},
 });
+
+const MESSAGE_SPACING: Record<MessageSpacing, string> = {
+	compact: "py-0.5",
+	cozy: "py-1",
+	comfortable: "py-2",
+};
+
+export function messageSpacing() {
+	return MESSAGE_SPACING[settings.state["chat.messages.spacing"]];
+}
 
 export function deletedAppearance(message: { deleted: boolean }) {
 	return message.deleted ? settings.state["moderation.deleted.appearance"] : undefined;

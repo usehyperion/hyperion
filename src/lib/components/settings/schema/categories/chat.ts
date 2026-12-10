@@ -99,6 +99,17 @@ export default {
 			label: "Messages",
 			fields: [
 				{
+					id: "chat.messages.spacing",
+					type: "radio",
+					label: "Spacing",
+					description: "Adjust the vertical space around each message.",
+					items: [
+						{ label: "Compact", value: "compact" },
+						{ label: "Cozy", value: "cozy" },
+						{ label: "Comfortable", value: "comfortable" },
+					],
+				},
+				{
 					id: "chat.messages.duplicateBypass",
 					type: "switch",
 					label: "Bypass duplicate message warning",

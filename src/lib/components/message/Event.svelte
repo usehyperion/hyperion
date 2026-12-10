@@ -49,6 +49,8 @@
 <script lang="ts">
 	import type { EventMessage } from "#lib/models/message/event-message.js";
 
+	import { messageSpacing } from "#lib/settings.js";
+
 	import Timestamp from "../Timestamp.svelte";
 
 	interface Props {
@@ -62,7 +64,7 @@
 	<message.component {...message.props} />
 {:else}
 	<div
-		class="event px-3 py-2 text-fg-muted aria-disabled:opacity-50"
+		class={["event px-3 text-fg-muted aria-disabled:opacity-50", messageSpacing()]}
 		aria-disabled={message.deleted}
 		data-type={message.type ?? EVENT_TYPES.get(message.component)}
 		data-plugin={message.plugin}

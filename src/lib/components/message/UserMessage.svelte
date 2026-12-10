@@ -5,7 +5,7 @@
 	import { highlightOf, matchesKeyword } from "#lib/chat/highlights.js";
 	import { IconRepliedTo } from "#lib/icons.js";
 	import { createMessageMenu } from "#lib/menus/message-menu.js";
-	import { deletedAppearance, settings } from "#lib/settings.js";
+	import { deletedAppearance, messageSpacing, settings } from "#lib/settings.js";
 	import { openMenu } from "#lib/util/index.js";
 
 	import Callout from "./Callout.svelte";
@@ -80,7 +80,8 @@
 {#snippet content(bordered: boolean)}
 	<div
 		class={[
-			"message-body py-2 not-group-aria-disabled:hover:bg-tint",
+			"message-body not-group-aria-disabled:hover:bg-tint",
+			messageSpacing(),
 			bordered ? "px-1.5" : "px-3",
 		]}
 	>
