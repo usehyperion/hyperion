@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "src-tauri/**"
+      - "fixtures/**"
       - ".github/workflows/rust.yml"
   pull_request:
     types:
@@ -15,6 +16,7 @@ on:
       - ready_for_review
     paths:
       - "src-tauri/**"
+      - "fixtures/**"
       - ".github/workflows/rust.yml"
 
 jobs:
@@ -46,3 +48,6 @@ jobs:
       - name: Clippy
         if: ${{ !cancelled() }}
         run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: cargo test

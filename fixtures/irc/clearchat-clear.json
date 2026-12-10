@@ -1,0 +1,13 @@
+{
+	"raw": "@room-id=11111111;tmi-sent-ts=1765300000000 :tmi.twitch.tv CLEARCHAT #hyperion",
+	"parsed": {
+		"type": "clearchat",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"action": {
+			"type": "clear"
+		},
+		"is_recent": false,
+		"server_timestamp": 1765300000000
+	}
+}

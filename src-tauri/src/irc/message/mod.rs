@@ -3,6 +3,9 @@ pub(crate) mod prefix;
 pub(crate) mod tags;
 pub(crate) mod twitch;
 
+#[cfg(test)]
+mod tests;
+
 use std::fmt;
 
 pub use commands::*;

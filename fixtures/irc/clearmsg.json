@@ -1,0 +1,14 @@
+{
+	"raw": "@login=viewer;room-id=11111111;target-msg-id=00000000-0000-4000-8000-000000000001;tmi-sent-ts=1765300000000 :tmi.twitch.tv CLEARMSG #hyperion :bad message",
+	"parsed": {
+		"type": "clearmsg",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender_login": "viewer",
+		"message_id": "00000000-0000-4000-8000-000000000001",
+		"message_text": "bad message",
+		"is_action": false,
+		"is_recent": false,
+		"server_timestamp": 1765300000000
+	}
+}

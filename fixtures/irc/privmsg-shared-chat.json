@@ -1,0 +1,45 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=Viewer;emotes=;first-msg=0;flags=;id=00000000-0000-4000-8000-000000000001;mod=0;returning-chatter=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;turbo=0;user-id=22222222;user-type=;source-badge-info=;source-badges=moderator/1;source-id=00000000-0000-4000-8000-000000000004;source-only=0;source-room-id=44444444 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #hyperion :hello from the other channel",
+	"parsed": {
+		"type": "privmsg",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"message_text": "hello from the other channel",
+		"reply": null,
+		"is_action": false,
+		"is_first_msg": false,
+		"is_returning_chatter": false,
+		"is_highlighted": false,
+		"is_mod": false,
+		"is_subscriber": false,
+		"custom_reward_id": null,
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"badge_info": [],
+		"badges": [],
+		"bits": null,
+		"name_color": "#1E90FF",
+		"emotes": [],
+		"gif": null,
+		"message_id": "00000000-0000-4000-8000-000000000001",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": false,
+		"source": {
+			"message_id": "00000000-0000-4000-8000-000000000004",
+			"event_id": null,
+			"channel_id": "44444444",
+			"badges": [
+				{
+					"name": "moderator",
+					"version": "1"
+				}
+			],
+			"badge_info": []
+		},
+		"server_timestamp": 1765300000000
+	}
+}

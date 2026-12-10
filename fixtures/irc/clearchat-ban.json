@@ -1,0 +1,15 @@
+{
+	"raw": "@room-id=11111111;target-user-id=22222222;tmi-sent-ts=1765300000000 :tmi.twitch.tv CLEARCHAT #hyperion :viewer",
+	"parsed": {
+		"type": "clearchat",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"action": {
+			"type": "ban",
+			"user_login": "viewer",
+			"user_id": "22222222"
+		},
+		"is_recent": false,
+		"server_timestamp": 1765300000000
+	}
+}
