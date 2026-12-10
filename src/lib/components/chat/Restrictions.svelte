@@ -52,21 +52,19 @@
 		<button
 			{...props}
 			class={[
-				"chat-restrictions flex items-center control-focus",
-				topMostActive && "text-success",
+				"chat-restrictions flex items-center rounded-sm text-detail control-focus",
+				topMostActive ? "text-warning" : "text-fg-faint",
 			]}
 		>
 			<div class="status-dot mr-1 size-1.5 rounded-full bg-current/50"></div>
 
-			<span class="text-detail">
-				{topMostActive?.label ?? "No chat restrictions"}
-			</span>
+			{topMostActive?.label ?? "No restrictions"}
 		</button>
 	{/snippet}
 
 	<ul class="space-y-1">
 		{#each modes as mode (mode.label)}
-			<li class={["flex items-center", mode.active ? "text-success" : "text-fg-muted"]}>
+			<li class={["flex items-center", mode.active ? "text-warning" : "text-fg-muted"]}>
 				<div class="status-dot mr-1 size-1.5 rounded-full bg-current/50"></div>
 
 				{mode.label}

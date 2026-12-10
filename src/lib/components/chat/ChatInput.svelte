@@ -19,10 +19,11 @@
 	import Restrictions from "./Restrictions.svelte";
 
 	const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
+	const MAX_LENGTH = 500;
 
 	interface Props extends Omit<
 		ComponentProps<typeof InputGroup>,
-		"value" | "ref" | "groupRef" | "end"
+		"value" | "ref" | "groupRef" | "start" | "end"
 	> {
 		chat: Chat;
 	}
@@ -146,20 +147,26 @@
 	<ChatError message={error} />
 {/if}
 
-<div class="flex flex-col gap-1.5">
+<div
+	class={[
+		"chat-composer flex flex-col rounded-panel border border-line bg-surface-2 shadow-raised transition-[border-color,outline-color] duration-100",
+		"hover:border-line-strong has-[input:focus-visible]:border-line-strong has-[input:focus-visible]:outline-[1.5px] has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-focus",
+		(chat.replyTarget || error) && "rounded-t-none",
+		className,
+	]}
+	bind:this={anchor}
+>
 	<InputGroup
-		class={[
-			"chat-input h-12 rounded-xl",
-			(chat.replyTarget || error) && "rounded-t-none",
-			className,
-		]}
+		class="chat-input h-10 border-0 bg-transparent outline-none"
 		inputClass="px-3"
 		aria-label="Chat message"
 		autocapitalize="off"
 		autocorrect="off"
 		disabled={banned}
-		maxlength={500}
-		placeholder={banned ? "You are banned from the channel" : "Send a message"}
+		maxlength={MAX_LENGTH}
+		placeholder={banned
+			? "You are banned from the channel"
+			: `Message ${chat.channel.user.displayName}`}
 		oninput={() => completer?.reset()}
 		onkeydown={send}
 		onmousedown={() => completer?.reset()}
@@ -173,53 +180,54 @@
 				completer = el ? new Completer(chat, el) : undefined;
 			}
 		}
-		bind:groupRef={anchor}
-	>
-		{#snippet end()}
-			<span class="flex items-center gap-0.5 pe-1">
-				{#if chat.channel.isMod}
-					<DialogTrigger controller={dialogController(dialogs.poll(chat.channel.id))}>
-						{#snippet render({ props })}
-							<Button
-								{...props}
-								class={chatButton}
-								size="icon"
-								variant="ghost"
-								aria-label="Create poll"
-							>
-								<IconPoll />
-							</Button>
-						{/snippet}
-					</DialogTrigger>
+	/>
 
-					<DialogTrigger
-						controller={dialogController(dialogs.prediction(chat.channel.id))}
-					>
-						{#snippet render({ props })}
-							<Button
-								{...props}
-								class={chatButton}
-								size="icon"
-								variant="ghost"
-								aria-label="Create prediction"
-							>
-								<IconPrediction />
-							</Button>
-						{/snippet}
-					</DialogTrigger>
-				{/if}
-
-				<EmotePicker channel={chat.channel} />
-			</span>
-		{/snippet}
-	</InputGroup>
-
-	<div class="chat-input-footer flex items-center justify-between px-1">
-		<div class="character-counter text-detail text-fg-muted tabular-nums">
-			<span class:text-fg={chat.value.length === 500}>{chat.value.length}</span>
-			/ 500
-		</div>
-
+	<div class="chat-toolbar flex items-center gap-2 ps-3 pe-1 pb-1">
 		<Restrictions {chat} />
+
+		<div class="ms-auto flex items-center gap-0.5">
+			{#if chat.value.length}
+				<span
+					class={[
+						"character-counter px-1 text-detail tabular-nums",
+						chat.value.length === MAX_LENGTH ? "text-warning" : "text-fg-faint",
+					]}
+				>
+					{chat.value.length} / {MAX_LENGTH}
+				</span>
+			{/if}
+
+			{#if chat.channel.isMod}
+				<DialogTrigger controller={dialogController(dialogs.poll(chat.channel.id))}>
+					{#snippet render({ props })}
+						<Button
+							{...props}
+							class={chatButton}
+							size="icon"
+							variant="ghost"
+							aria-label="Create poll"
+						>
+							<IconPoll />
+						</Button>
+					{/snippet}
+				</DialogTrigger>
+
+				<DialogTrigger controller={dialogController(dialogs.prediction(chat.channel.id))}>
+					{#snippet render({ props })}
+						<Button
+							{...props}
+							class={chatButton}
+							size="icon"
+							variant="ghost"
+							aria-label="Create prediction"
+						>
+							<IconPrediction />
+						</Button>
+					{/snippet}
+				</DialogTrigger>
+			{/if}
+
+			<EmotePicker channel={chat.channel} />
+		</div>
 	</div>
 </div>
