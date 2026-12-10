@@ -132,11 +132,6 @@ export class Completer {
 	}
 
 	public tab(shift: boolean) {
-		// Ignore if in the middle of a word
-		if (this.chat.value.charAt(this.input.selectionStart ?? 0).trim() !== "") {
-			return;
-		}
-
 		if (this.suggestions.length) {
 			if (shift) {
 				this.prev();
@@ -146,6 +141,11 @@ export class Completer {
 
 			this.complete();
 		} else {
+			// Ignore if in the middle of a word.
+			if (this.chat.value.charAt(this.input.selectionStart ?? 0).trim() !== "") {
+				return;
+			}
+
 			this.#searchWord();
 
 			if (this.suggestions.length) {
