@@ -30,8 +30,8 @@
 
 {#if !sidebar.collapsed && channel.stream?.guests.size}
 	<div
-		class="absolute right-1 bottom-1 flex items-center justify-center rounded-full bg-surface-2"
+		class="absolute right-1 bottom-1 flex size-4 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line"
 	>
-		<IconGuests class="size-5" />
+		<IconGuests class="size-3" />
 	</div>
 {/if}

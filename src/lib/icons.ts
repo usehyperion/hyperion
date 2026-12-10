@@ -59,7 +59,7 @@ export { default as IconSplitRight } from "~icons/hugeicons/layout-2-column";
 export { default as IconCategory } from "~icons/hugeicons/game-controller-03";
 export { default as IconChannels } from "~icons/hugeicons/live-streaming-02";
 export { default as IconEphemeral } from "~icons/hugeicons/timer-02";
-export { default as IconGuests } from "~icons/hugeicons/more-horizontal-circle-01";
+export { default as IconGuests } from "~icons/hugeicons/user-multiple";
 export { default as IconRecent } from "~icons/hugeicons/time-quarter-pass";
 export { default as IconStreamInfo } from "~icons/hugeicons/information-circle";
 export { default as IconUptime } from "~icons/hugeicons/clock-01";
