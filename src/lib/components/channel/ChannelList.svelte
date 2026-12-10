@@ -52,23 +52,25 @@
 </script>
 
 {#if userChannel}
-	<Draggable channel={userChannel} />
+	<div class="py-1">
+		<Draggable channel={userChannel} />
+	</div>
 {/if}
 
 {#each groups as group}
 	<Separator />
 
-	{#if group.type === "Pinned"}
-		<div class="space-y-1.5">
+	<div class="py-1">
+		{#if group.type === "Pinned"}
 			{#each group.channels as channel, i (channel.user.id)}
 				<Sortable {channel} index={i} />
 			{/each}
-		</div>
-	{:else}
-		{#each group.channels as channel (channel.user.id)}
-			<div animate:flip={{ duration: 500 }}>
-				<Draggable {channel} />
-			</div>
-		{/each}
-	{/if}
+		{:else}
+			{#each group.channels as channel (channel.user.id)}
+				<div animate:flip={{ duration: 500 }}>
+					<Draggable {channel} />
+				</div>
+			{/each}
+		{/if}
+	</div>
 {/each}
