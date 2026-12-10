@@ -122,7 +122,9 @@ export function compilePattern(config: KeywordHighlightConfig) {
 	let pattern = config.regex ? config.pattern : RegExp.escape(config.pattern);
 
 	if (config.wholeWord) {
-		pattern = `\\b(?:${pattern})\\b`;
+		// \b never matches next to a symbol at either end of the pattern,
+		// e.g. "c++".
+		pattern = `(?<!\\w)(?:${pattern})(?!\\w)`;
 	}
 
 	try {
