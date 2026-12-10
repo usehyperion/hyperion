@@ -153,7 +153,7 @@
 					{#snippet trigger(props)}
 						<Button
 							{...props}
-							class="update-button size-min p-1 text-warning"
+							class="update-button size-min p-1 text-success"
 							size="icon"
 							variant="ghost"
 							aria-label={label}
