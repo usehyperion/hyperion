@@ -129,6 +129,30 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 		this.users.set(userId, index === -1 ? [...badges, badge] : badges.with(index, badge));
 	}
 
+	/**
+	 * Takes a provider's badge away from a user, or all of the provider's
+	 * badges if no version is given.
+	 */
+	public revoke(setId: string, userId: string, version?: string) {
+		const badges = this.users.get(userId);
+		if (!badges) return;
+
+		const kept = badges.filter(
+			(badge) =>
+				badge.setId !== setId || (version !== undefined && badge.version !== version),
+		);
+
+		if (kept.length === badges.length) {
+			return;
+		}
+
+		if (kept.length) {
+			this.users.set(userId, kept);
+		} else {
+			this.users.delete(userId);
+		}
+	}
+
 	#load(name: string) {
 		const existing = this.#loads.get(name);
 		if (existing) return existing;
@@ -204,15 +228,8 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 				if (badge.setId === name) this.delete(id);
 			}
 
-			for (const [userId, badges] of this.users) {
-				const kept = badges.filter((badge) => badge.setId !== name);
-				if (kept.length === badges.length) continue;
-
-				if (kept.length) {
-					this.users.set(userId, kept);
-				} else {
-					this.users.delete(userId);
-				}
+			for (const userId of this.users.keys()) {
+				this.revoke(name, userId);
 			}
 		}
 	}

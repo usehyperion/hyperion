@@ -206,6 +206,7 @@ export default class SevenTv extends Plugin.withSettings({
 		const subscriptions: Subscription[] = [
 			{ type: "cosmetic.create", condition: channel },
 			{ type: "entitlement.create", condition: channel },
+			{ type: "entitlement.delete", condition: channel },
 		];
 
 		if (setId) {
@@ -461,6 +462,11 @@ export default class SevenTv extends Plugin.withSettings({
 				break;
 			}
 
+			case "entitlement.delete": {
+				this.#onEntitlementDelete(dispatch.body.object);
+				break;
+			}
+
 			case "emote_set.create": {
 				this.#cosmetics.personalSets.set(dispatch.body.object.id, []);
 				break;
@@ -506,6 +512,7 @@ export default class SevenTv extends Plugin.withSettings({
 
 		switch (entitlement.kind) {
 			case "BADGE": {
+				this.#badgeProvider.revoke(twitch.id);
 				this.#badgeProvider.give(twitch.id, entitlement.ref_id);
 				break;
 			}
@@ -520,6 +527,37 @@ export default class SevenTv extends Plugin.withSettings({
 
 			case "EMOTE_SET": {
 				this.#cosmetics.userPersonalSets.set(twitch.id, entitlement.ref_id);
+				break;
+			}
+		}
+	}
+
+	#onEntitlementDelete(entitlement: EventMap["entitlement.delete"]) {
+		const twitch = twitchConnection(entitlement.user);
+		if (!twitch) return;
+
+		// Only removes the cosmetic if it hasn't been replaced already.
+		switch (entitlement.kind) {
+			case "BADGE": {
+				this.#badgeProvider.revoke(twitch.id, entitlement.ref_id);
+				break;
+			}
+
+			case "PAINT": {
+				const paint = this.#cosmetics.paints.get(entitlement.ref_id);
+
+				if (paint && this.#cosmetics.userPaints.get(twitch.id) === paint) {
+					this.#cosmetics.userPaints.delete(twitch.id);
+				}
+
+				break;
+			}
+
+			case "EMOTE_SET": {
+				if (this.#cosmetics.userPersonalSets.get(twitch.id) === entitlement.ref_id) {
+					this.#cosmetics.userPersonalSets.delete(twitch.id);
+				}
+
 				break;
 			}
 		}

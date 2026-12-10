@@ -173,6 +173,7 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 				return {
 					set: (badge) => void app.badges.setBadge(id, badge),
 					give: (userId, version) => app.badges.giveVersion(id, userId, version),
+					revoke: (userId, version) => app.badges.revoke(id, userId, version),
 					dispose: track(register(badgeProviders, id, provider)),
 				};
 			},

@@ -123,7 +123,7 @@ interface EmoteSetCreate extends EventObject {
 	owner: SevenTvUser;
 }
 
-interface EntitlementCreate {
+interface Entitlement {
 	id: string;
 	kind: "BADGE" | "PAINT" | "EMOTE_SET";
 	ref_id: string;
@@ -149,7 +149,8 @@ export interface EventMap {
 	"cosmetic.create": BadgeCosmetic | PaintCosmetic;
 	"emote_set.create": EmoteSetCreate;
 	"emote_set.update": ChangeMap<EmoteChange>;
-	"entitlement.create": EntitlementCreate;
+	"entitlement.create": Entitlement;
+	"entitlement.delete": Entitlement;
 	"user.update": ChangeMap<EventObject | null, true>;
 }
 
@@ -158,6 +159,7 @@ interface Bodies {
 	"emote_set.create": { object: EventMap["emote_set.create"] };
 	"emote_set.update": EventMap["emote_set.update"];
 	"entitlement.create": { object: EventMap["entitlement.create"] };
+	"entitlement.delete": { object: EventMap["entitlement.delete"] };
 	"user.update": EventMap["user.update"];
 }
 

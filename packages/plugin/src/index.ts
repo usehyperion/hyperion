@@ -277,6 +277,12 @@ export interface BadgeProviderHandle {
 	 * no badge with that version.
 	 */
 	give(userId: string, version: string): void;
+
+	/**
+	 * Takes a badge away from a user, or all of the provider's badges if no
+	 * version is given.
+	 */
+	revoke(userId: string, version?: string): void;
 	readonly dispose: Dispose;
 }
 
