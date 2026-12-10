@@ -2,11 +2,9 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { log } from "#lib/log.js";
 
-import { Emitter } from "./emitter";
+import { Emitter } from "./emitter.js";
 
-vi.mock("#lib/log.js", () => ({
-	log: { error: vi.fn() },
-}));
+vi.mock(import("#lib/log.js"));
 
 interface Events {
 	ping: [value: number];
