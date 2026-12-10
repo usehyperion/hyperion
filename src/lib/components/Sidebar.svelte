@@ -20,7 +20,7 @@
 <ScrollArea
 	class={[
 		"sidebar group shrink-0 overflow-hidden transition-[width] duration-200 ease-out-quint",
-		sidebar.collapsed ? "w-0" : "w-12",
+		sidebar.collapsed ? "w-0" : "w-14",
 	]}
 	data-collapsed={sidebar.collapsed}
 >

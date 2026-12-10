@@ -20,6 +20,21 @@
 	const { channel }: Props = $props();
 
 	const sidebar = useSidebar();
+
+	const focused = $derived(app.splits.focused?.active === channel.id);
+	const open = $derived(focused || app.splits.paneOf(channel.id) !== null);
+
+	const indicator = $derived.by(() => {
+		if (focused) {
+			return "h-5 bg-fg";
+		}
+
+		if (open) {
+			return "h-2 bg-fg-muted group-hover/item:h-3.5 group-hover/item:bg-fg";
+		}
+
+		return "h-0 group-hover/item:h-2 group-hover/item:bg-fg";
+	});
 </script>
 
 <Tooltip class="max-w-64 px-2 py-1.5 text-detail" delay={0} side="right" sideOffset={4}>
@@ -27,7 +42,7 @@
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
-			class="channel-list-item relative flex cursor-pointer items-center gap-2 p-2 transition-colors hover:bg-surface-3"
+			class="channel-list-item group/item relative flex cursor-pointer items-center justify-center py-1.5"
 			data-live={!!channel.stream}
 			data-pinned={channel.pinned || undefined}
 			data-ephemeral={channel.ephemeral || undefined}
@@ -35,6 +50,14 @@
 			onclick={() => app.open(channel)}
 			oncontextmenu={(event) => openMenu(event, () => createChannelMenu(channel))}
 		>
+			<span
+				class={[
+					"absolute top-1/2 left-0 w-1 -translate-y-1/2 rounded-r-full transition-[height,background-color] duration-200 ease-out-quint",
+					indicator,
+				]}
+				aria-hidden="true"
+			></span>
+
 			<ChannelIcon {channel} />
 		</div>
 	{/snippet}

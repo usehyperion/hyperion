@@ -21,7 +21,7 @@
 	</div>
 
 	{#if dragging}
-		<div class="absolute inset-1.5 flex items-center gap-2 px-1.5 opacity-70">
+		<div class="absolute inset-0 flex items-center justify-center opacity-70">
 			<ChannelIcon {channel} />
 		</div>
 	{/if}
