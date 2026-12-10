@@ -77,7 +77,7 @@
 		--danger: oklch(0.7 0.18 25);
 		--live: oklch(0.7 0.18 25);
 		--success: oklch(0.74 0.15 155);
-		--warning: oklch(0.8 0.14 80);
+		--warning: oklch(0.84 0.155 88);
 
 		--shadow-raised: 0 1px 0 0 oklch(1 0 0 / 6%) inset, 0 1px 2px 0 oklch(0 0 0 / 40%);
 		--shadow-popup: 0 12px 32px -8px oklch(0 0 0 / 60%), 0 2px 8px -2px oklch(0 0 0 / 40%);
