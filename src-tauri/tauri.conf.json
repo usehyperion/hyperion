@@ -16,6 +16,7 @@
 				"create": false,
 				"title": "Hyperion",
 				"minWidth": 500,
+				"dragDropEnabled": false,
 				"hiddenTitle": true,
 				"titleBarStyle": "Overlay",
 				"trafficLightPosition": {

@@ -4,25 +4,20 @@
 
 	import type { SplitDirection } from "#lib/splits/types.ts";
 	import { app } from "#lib/app.svelte.ts";
-	import SplitNode from "#lib/components/split/SplitNode.svelte";
+	import Splits from "#lib/components/split/Splits.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconChat } from "#lib/icons.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
+	import { dockedRects, neighbor } from "#lib/splits/geometry.ts";
 
-	createHotkey("Mod+T", () => app.splits.split(null, "right"));
+	createHotkey("Mod+T", () => app.splits.split(app.splits.focused?.id, "right"));
 
 	createHotkey("Mod+W", async () => {
-		const pane = app.splits.focused;
+		const active = app.splits.focused?.active;
 
-		if (!pane) {
-			return;
-		}
-
-		if (pane.active) {
-			await app.closeTab(pane.active);
-		} else {
-			await app.closePane(pane.id);
+		if (active) {
+			await app.closeTab(active);
 		}
 	});
 
@@ -39,22 +34,22 @@
 	]);
 
 	async function navigateTabs(offset: 1 | -1) {
-		const pane = app.splits.focused;
+		const stack = app.splits.focused;
 
-		if (!pane?.active || pane.tabs.length < 2) {
+		if (!stack?.active || stack.tabs.length < 2) {
 			return;
 		}
 
-		const index = pane.tabs.findIndex((tab) => tab.id === pane.active);
+		const index = stack.tabs.indexOf(stack.active);
 
 		if (index === -1) {
 			return;
 		}
 
-		const next = pane.tabs[(index + offset + pane.tabs.length) % pane.tabs.length];
+		const next = stack.tabs[(index + offset + stack.tabs.length) % stack.tabs.length];
 
 		if (next) {
-			await app.activate(next.id);
+			await app.activate(next);
 		}
 	}
 
@@ -65,32 +60,32 @@
 			return;
 		}
 
-		const paneId = app.splits.navigate(focused.id, direction);
+		const id = neighbor(dockedRects(), focused.id, direction);
 
-		if (!paneId) {
+		if (!id) {
 			return;
 		}
 
-		app.splits.focusedPaneId = paneId;
+		app.splits.focusedStackId = id;
 		app.focused?.chat.input?.focus();
 	}
 </script>
 
 <div class="h-full">
-	{#if app.splits.root}
-		<SplitNode node={app.splits.root} />
-	{:else}
-		<Empty
-			class="home-empty h-full"
-			icon={IconChat}
-			title="No channel selected"
-			description="Select a channel from your following list or search for a channel to start chatting."
-		>
-			<DialogTrigger controller={dialogController(dialogs.join)}>
-				{#snippet render({ props })}
-					<Button {...props}>Search channels</Button>
-				{/snippet}
-			</DialogTrigger>
-		</Empty>
-	{/if}
+	<Splits>
+		{#snippet empty()}
+			<Empty
+				class="home-empty h-full"
+				icon={IconChat}
+				title="No channel selected"
+				description="Select a channel from your following list or search for a channel to start chatting."
+			>
+				<DialogTrigger controller={dialogController(dialogs.join)}>
+					{#snippet render({ props })}
+						<Button {...props}>Search channels</Button>
+					{/snippet}
+				</DialogTrigger>
+			</Empty>
+		{/snippet}
+	</Splits>
 </div>

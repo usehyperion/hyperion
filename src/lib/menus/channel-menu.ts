@@ -11,7 +11,7 @@ function splitItem(channel: Channel, direction: SplitDirection) {
 	return {
 		id: `split-${direction}`,
 		text: `Split ${direction.charAt(0).toUpperCase() + direction.slice(1)}`,
-		enabled: app.splits.focused !== null && app.splits.paneOf(channel.id) === null,
+		enabled: app.splits.focused !== null && !app.splits.has(channel.id),
 		action: () => void app.openSplit(channel, direction),
 	};
 }

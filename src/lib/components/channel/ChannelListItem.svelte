@@ -1,8 +1,5 @@
 <script lang="ts">
-	import { createDraggable } from "@dnd-kit/svelte";
-	import { createSortable } from "@dnd-kit/svelte/sortable";
 	import NumberFlow from "@number-flow/svelte";
-	import { untrack } from "svelte";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import { app } from "#lib/app.svelte.ts";
@@ -12,29 +9,18 @@
 	import { createChannelMenu } from "#lib/menus/channel-menu.ts";
 	import { openMenu } from "#lib/menus/util.ts";
 	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
+	import { CHANNEL_MIME } from "#lib/splits/layout.ts";
 
 	import ChannelIcon from "./ChannelIcon.svelte";
 
 	interface Props {
 		channel: Channel;
-
-		/**
-		 * Position within the pinned group. When set, the item can also be reordered among other
-		 * pinned channels.
-		 */
-		index?: number;
 	}
 
-	const { channel, index }: Props = $props();
-
-	const data = $derived({
-		kind: "channel",
-		id: channel.id,
-		ephemeral: channel.ephemeral,
-	});
+	const { channel }: Props = $props();
 
 	const focused = $derived(app.splits.focused?.active === channel.id);
-	const open = $derived(focused || app.splits.paneOf(channel.id) !== null);
+	const open = $derived(focused || app.splits.has(channel.id));
 
 	const indicator = $derived.by(() => {
 		if (focused) {
@@ -48,35 +34,14 @@
 		return "h-0 group-hover/item:h-2 group-hover/item:bg-fg";
 	});
 
-	// Pinned and unpinned channels render in separate keyed blocks, so an item
-	// is remounted rather than switching between the two when its group changes.
-	const dnd = untrack(() => {
-		if (index === undefined) {
-			return createDraggable({
-				type: "channel",
-				get id() {
-					return `channel:${channel.id}`;
-				},
-				get data() {
-					return data;
-				},
-			});
-		}
+	let dragging = $state(false);
 
-		return createSortable({
-			type: "pinned",
-			accept: ["pinned"],
-			get id() {
-				return channel.id;
-			},
-			get index() {
-				return index;
-			},
-			get data() {
-				return data;
-			},
-		});
-	});
+	// A native drag, since the workspace only accepts drops from outside it
+	// through `DataTransfer`.
+	function onDragStart(event: DragEvent) {
+		event.dataTransfer?.setData(CHANNEL_MIME, channel.id);
+		dragging = true;
+	}
 </script>
 
 {#snippet indicators()}
@@ -131,10 +96,12 @@
 
 <Tooltip class="max-w-64 px-2 py-1.5 text-detail" delay={0} side="right" sideOffset={4}>
 	{#snippet trigger(props)}
+		<!-- The sortable list ignores presses on buttons unless they are marked as its handle. -->
 		<button
 			class={[
 				"channel-list-item group/item relative flex w-full cursor-pointer items-center justify-center py-1.5",
-				dnd.isDragging && "opacity-70",
+				channel.pinned && "ssl-handle",
+				dragging && "opacity-70",
 			]}
 			aria-label={channel.user.displayName}
 			data-live={channel.stream.live}
@@ -143,13 +110,15 @@
 			{...props}
 			onclick={() => app.open(channel)}
 			oncontextmenu={(event) => openMenu(event, () => createChannelMenu(channel))}
-			{@attach dnd.attach}
+			draggable={!channel.pinned}
+			ondragstart={onDragStart}
+			ondragend={() => (dragging = false)}
 		>
 			<span
 				class={[
 					"absolute top-1/2 left-0 w-1 -translate-y-1/2 rounded-r-full transition-[height,background-color] duration-200 ease-out-quint",
 					indicator,
-					dnd.isDragging && "invisible",
+					dragging && "invisible",
 				]}
 				aria-hidden="true"
 			></span>
