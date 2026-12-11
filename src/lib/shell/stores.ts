@@ -1,9 +1,9 @@
 import { RuneStore } from "@tauri-store/svelte";
 
 import type { User } from "../graphql/twitch";
-import type { Layout } from "../splits/types";
+import type { StoredLayout } from "../splits/types";
 
-import { restoreLayout } from "../splits/tree";
+import { restoreLayout } from "../splits/layout";
 
 export interface RecentSearch {
 	id: string;
@@ -18,7 +18,7 @@ interface Storage {
 	[key: string]: unknown;
 	user: User | null;
 	accounts: User[];
-	layout: Layout | null;
+	layout: StoredLayout | null;
 	pinned: string[];
 	recentSearches: RecentSearch[];
 	sidebarCollapsed: boolean;

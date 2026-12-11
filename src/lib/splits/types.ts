@@ -1,77 +1,33 @@
-export type SplitAxis = "horizontal" | "vertical";
+import type { DockTab, WorkspaceLayout } from "svelte-splite";
 
 export type SplitDirection = "up" | "down" | "left" | "right";
 
-export type SplitDropPosition = "top" | "right" | "bottom" | "left" | "center";
-
-export type SplitEdge = Exclude<SplitDropPosition, "center">;
-
-interface Node {
-	id: string;
-
-	/**
-	 * Size relative to its sibling, as a percentage.
-	 */
-	size: number;
-}
-
 /**
- * A channel tab within a pane.
+ * A tab in the workspace. Its id is the id of the channel it shows, or a
+ * placeholder id for a group with no channel yet.
  */
-export interface Tab {
-	/**
-	 * The id of the channel the tab shows.
-	 */
-	id: string;
-
+export interface ChannelTab extends DockTab {
 	/**
 	 * Whether the channel was joined ephemerally.
 	 */
 	ephemeral?: boolean;
 }
 
-/**
- * A leaf node holding an ordered stack of channel tabs.
- */
-export interface Pane extends Node {
-	readonly type: "pane";
+export type Layout = WorkspaceLayout<ChannelTab>;
 
-	/**
-	 * The tabs in tab order.
-	 */
-	tabs: Tab[];
-
-	/**
-	 * The id of the channel of the currently visible tab.
-	 */
-	active: string | null;
-}
-
-/**
- * A branch node splitting two children along an axis.
- */
-export interface Split extends Node {
-	readonly type: "split";
-	axis: SplitAxis;
-	before: SplitNode;
-	after: SplitNode;
-}
-
-export type SplitNode = Split | Pane;
-
-export const LAYOUT_VERSION = 2;
+export const LAYOUT_VERSION = 3;
 
 /**
  * The persisted split layout.
  */
-export interface Layout {
+export interface StoredLayout {
 	version: number;
-	root: SplitNode | null;
+	workspace: Layout;
 }
 
 /**
- * A normalized rectangle occupied by a pane, used for spatial focus navigation
- * and drop-zone geometry.
+ * A normalized rectangle occupied by a group, used for spatial focus
+ * navigation.
  */
 export interface Rect {
 	id: string;
@@ -79,33 +35,4 @@ export interface Rect {
 	y: number;
 	width: number;
 	height: number;
-}
-
-export interface DragState {
-	channelId: string;
-	sourcePaneId: string | null;
-	ephemeral: boolean;
-}
-
-export interface DropTarget {
-	paneId: string;
-	zone: SplitDropPosition | "tab-bar";
-}
-
-export interface DragData {
-	kind: "tab" | "channel";
-	id: string;
-	paneId?: string;
-
-	/**
-	 * Set by channel drags, which create a tab rather than move one. A tab drag
-	 * carries its flag on the tab itself.
-	 */
-	ephemeral?: boolean;
-}
-
-export interface DropData {
-	kind: "pane" | "tab" | "tab-bar";
-	paneId: string;
-	index?: number;
 }

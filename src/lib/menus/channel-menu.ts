@@ -10,9 +10,10 @@ import type { Channel } from "#lib/models/channel.svelte.js";
 import type { SplitDirection } from "#lib/splits/types.js";
 
 import { app } from "#lib/app.svelte.js";
+import { createTab } from "#lib/splits/layout.js";
 
 async function splitItem(channel: Channel, direction: SplitDirection) {
-	const enabled = app.splits.focused !== null && app.splits.paneOf(channel.id) === null;
+	const enabled = app.splits.focused !== null && !app.splits.has(channel.id);
 
 	return MenuItem.new({
 		id: `split-${direction}`,
@@ -24,7 +25,7 @@ async function splitItem(channel: Channel, direction: SplitDirection) {
 			const focused = app.splits.focused;
 			if (!focused) return;
 
-			app.splits.splitWithTab(focused.id, direction, channel);
+			app.splits.splitWithTab(focused.id, direction, createTab(channel));
 		},
 	});
 }

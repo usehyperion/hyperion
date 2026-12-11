@@ -8,11 +8,11 @@
 
 	interface Props {
 		channel: Channel;
-		dragging: boolean;
-		attach: Attachment<HTMLElement>;
+		dragging?: boolean;
+		attach?: Attachment<HTMLElement>;
 	}
 
-	const { channel, dragging, attach }: Props = $props();
+	const { channel, dragging = false, attach }: Props = $props();
 </script>
 
 <div class="relative" {@attach attach}>

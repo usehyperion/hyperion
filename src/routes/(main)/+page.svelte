@@ -6,12 +6,12 @@
 	import type { SplitDirection } from "#lib/splits/types.js";
 
 	import { app } from "#lib/app.svelte.js";
-	import SplitNode from "#lib/components/split/SplitNode.svelte";
+	import Splits from "#lib/components/split/Splits.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconChat, IconLoading } from "#lib/icons.js";
 	import { dialogController, dialogs } from "#lib/shell/dialog.js";
-	import { createPane } from "#lib/splits/tree.js";
+	import { dockedRects, neighbor } from "#lib/splits/geometry.js";
 
 	let loading = $state(true);
 
@@ -23,21 +23,14 @@
 	});
 
 	createHotkey("Mod+T", () => {
-		if (app.splits.focused) {
-			app.splits.split(app.splits.focused.id, "right");
-		} else {
-			app.splits.root = createPane();
-		}
+		app.splits.split(app.splits.focused?.id, "right");
 	});
 
 	createHotkey("Mod+W", async () => {
-		const pane = app.splits.focused;
-		if (!pane) return;
+		const active = app.splits.focused?.active;
 
-		if (pane.active) {
-			await app.closeTab(pane.active);
-		} else {
-			await app.closePane(pane.id);
+		if (active) {
+			await app.closeTab(active);
 		}
 	});
 
@@ -54,50 +47,53 @@
 	]);
 
 	async function navigateTabs(offset: 1 | -1) {
-		const pane = app.splits.focused;
-		if (!pane?.active || pane.tabs.length < 2) return;
+		const stack = app.splits.focused;
+		if (!stack?.active || stack.tabs.length < 2) return;
 
-		const index = pane.tabs.findIndex((tab) => tab.id === pane.active);
+		const index = stack.tabs.indexOf(stack.active);
 		if (index === -1) return;
 
-		const next = pane.tabs[(index + offset + pane.tabs.length) % pane.tabs.length];
+		const next = stack.tabs[(index + offset + stack.tabs.length) % stack.tabs.length];
 
 		if (next) {
-			await app.activate(next.id);
+			await app.activate(next);
 		}
 	}
 
 	function navigateSplit(direction: SplitDirection) {
-		if (!app.splits.focusedPaneId) return;
+		const stack = app.splits.focused;
+		if (!stack) return;
 
-		const paneId = app.splits.navigate(app.splits.focusedPaneId, direction);
-		if (!paneId) return;
+		const id = neighbor(dockedRects(), stack.id, direction);
+		if (!id) return;
 
-		app.splits.focusedPaneId = paneId;
+		app.splits.focusedStackId = id;
 		app.focused?.chat.input?.focus();
 	}
 </script>
 
 <div class="h-full">
-	{#if app.splits.root}
-		<SplitNode node={app.splits.root} />
-	{:else if loading}
+	{#if loading && !app.splits.layout.root}
 		<div class="flex size-full flex-col items-center justify-center">
 			<IconLoading class="size-6 animate-spin" />
 			<span class="mt-2 text-title font-medium">Loading</span>
 		</div>
 	{:else}
-		<Empty
-			class="home-empty h-full"
-			icon={IconChat}
-			title="No channel selected"
-			description="Select a channel from your following list or search for a channel to start chatting."
-		>
-			<DialogTrigger controller={dialogController(dialogs.join)}>
-				{#snippet render({ props })}
-					<Button {...props}>Search channels</Button>
-				{/snippet}
-			</DialogTrigger>
-		</Empty>
+		<Splits>
+			{#snippet empty()}
+				<Empty
+					class="home-empty h-full"
+					icon={IconChat}
+					title="No channel selected"
+					description="Select a channel from your following list or search for a channel to start chatting."
+				>
+					<DialogTrigger controller={dialogController(dialogs.join)}>
+						{#snippet render({ props })}
+							<Button {...props}>Search channels</Button>
+						{/snippet}
+					</DialogTrigger>
+				</Empty>
+			{/snippet}
+		</Splits>
 	{/if}
 </div>

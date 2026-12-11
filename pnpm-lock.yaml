@@ -178,21 +178,12 @@ importers:
 
   .:
     dependencies:
-      '@dnd-kit/abstract':
-        specifier: ^0.5.3
-        version: 0.5.3
-      '@dnd-kit/dom':
-        specifier: ^0.5.3
-        version: 0.5.3
-      '@dnd-kit/helpers':
-        specifier: ^0.5.3
-        version: 0.5.3
-      '@dnd-kit/svelte':
-        specifier: ^0.5.3
-        version: 0.5.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       '@number-flow/svelte':
         specifier: ^0.4.2
         version: 0.4.2(svelte@5.60.2(@typescript-eslint/types@8.74.0))
+      '@rodrigodagostino/svelte-sortable-list':
+        specifier: ^3.0.0
+        version: 3.0.0(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3))
@@ -265,12 +256,12 @@ importers:
       ofetch:
         specifier: ^1.5.1
         version: 1.5.1
-      paneforge:
-        specifier: ^1.0.2
-        version: 1.0.2(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       shadow-plugin:
         specifier: ^2.1.1
         version: 2.1.1
+      svelte-splite:
+        specifier: ^0.2.0
+        version: 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -442,29 +433,6 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
-
-  '@dnd-kit/abstract@0.5.3':
-    resolution: {integrity: sha512-KZQ2vftkO9BHupVzlUqB5d7JETL7ITlvslx3hrj4aObwjliAzuzV/n5wCpQllNd0Hxvg7FaQtLekJ8dplqKwbA==}
-
-  '@dnd-kit/collision@0.5.3':
-    resolution: {integrity: sha512-DBo8czkI72xnsHRWOMTn/GAyYgSWy9bmde85mrZ7ShqLhcbIbcu4PVJ3ZU9MBikePCSAVOoUTZE2gS40jogrEw==}
-
-  '@dnd-kit/dom@0.5.3':
-    resolution: {integrity: sha512-JJe+Qu/JmofGzHes3np91sQYwp5spvLcknjRkq+VO59JTqSnQNPXlhHXavRXTwQFabaaRyRzXyH/faAvubCNGw==}
-
-  '@dnd-kit/geometry@0.5.3':
-    resolution: {integrity: sha512-U+zscNjoHfJ1xUV+XDGF89jPCoILLivWSb/U9mfM7h83f6o3X9AS9uIwG46bXUpCqPvlI/9JcOlyga5uvfyjgw==}
-
-  '@dnd-kit/helpers@0.5.3':
-    resolution: {integrity: sha512-fErbbjwKMJEdr7e+AMsXaZ6aQY4xPYBMK+nqybB34tE6/lQDLetZHsgLDKNVePsYIZCq/7uWMtlFjqysscWg5A==}
-
-  '@dnd-kit/state@0.5.3':
-    resolution: {integrity: sha512-NJTQkBglAT/SXLc+IOLiKwNvsTrWmPG5AO+7Gn0F0n8XyVaf4VCbTCuPuU48sDBfcpg23O0tfGkfZNiZbYTvMw==}
-
-  '@dnd-kit/svelte@0.5.3':
-    resolution: {integrity: sha512-iIXJqeqQ7AKtP9e6doSonDIoALBgI+Qka96VXGyuknbToacp5QI1+/7Xtv4+QEiL/8owgTi/RLh6TKdxRUt8Zg==}
-    peerDependencies:
-      svelte: ^5.29.0
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -844,8 +812,10 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@preact/signals-core@1.14.5':
-    resolution: {integrity: sha512-vcRv7Ityz5JVmeiVqIluLFzT/PDS/AlhHUpw3/aUWqcVUs6bDGIPXE/6RSC4evBNWYvnniozg5Syfj33al3gkg==}
+  '@rodrigodagostino/svelte-sortable-list@3.0.0':
+    resolution: {integrity: sha512-RETcicCRlhbQx8N7G+D41dSLsjqaOT537Rkk77Cb3ZzdggAJ6wYbb+Jc5Bi/aFBR9Xd98IpSI/szepUQ0hqKpg==}
+    peerDependencies:
+      svelte: ^5.29.0
 
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
@@ -1943,11 +1913,6 @@ packages:
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
 
-  paneforge@1.0.2:
-    resolution: {integrity: sha512-KzmIXQH1wCfwZ4RsMohD/IUtEjVhteR+c+ulb/CHYJHX8SuDXoJmChtsc/Xs5Wl8NHS4L5Q7cxL8MG40gSU1bA==}
-    peerDependencies:
-      svelte: ^5.29.0
-
   path-exists@4.0.0:
     resolution: {integrity: sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==}
     engines: {node: '>=8'}
@@ -2016,11 +1981,6 @@ packages:
     peerDependencies:
       svelte: ^5.7.0
 
-  runed@0.29.2:
-    resolution: {integrity: sha512-0cq6cA6sYGZwl/FvVqjx9YN+1xEBu9sDDyuWdDW1yWX7JF2wmvmVKfH+hVCZs+csW+P3ARH92MjI3H9QTagOQA==}
-    peerDependencies:
-      svelte: ^5.7.0
-
   sade@1.8.1:
     resolution: {integrity: sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A==}
     engines: {node: '>=6'}
@@ -2066,17 +2026,16 @@ packages:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0
 
+  svelte-splite@0.2.0:
+    resolution: {integrity: sha512-RW4v2JTZ+Qo34eyoff9zY+YoVBfxtWDGYNod4wZLO9onXXHKX5j7OKv+N/5AzBI6AihpmniQ1aPK+dJkVIVWRw==}
+    peerDependencies:
+      svelte: ^5.0.0
+
   svelte-toolbelt@0.7.1:
     resolution: {integrity: sha512-HcBOcR17Vx9bjaOceUvxkY3nGmbBmCBBbuWLLEWO6jtmWH8f/QoWmbyUfQZrpDINH39en1b8mptfPQT9VKQ1xQ==}
     engines: {node: '>=18', pnpm: '>=8.7.0'}
     peerDependencies:
       svelte: ^5.0.0
-
-  svelte-toolbelt@0.9.3:
-    resolution: {integrity: sha512-HCSWxCtVmv+c6g1ACb8LTwHVbDqLKJvHpo6J8TaqwUme2hj9ATJCpjCPNISR1OCq2Q4U1KT41if9ON0isINQZw==}
-    engines: {node: '>=18', pnpm: '>=8.7.0'}
-    peerDependencies:
-      svelte: ^5.30.2
 
   svelte2tsx@0.7.64:
     resolution: {integrity: sha512-/aPUIr0+kyVtiPr+HGl88YMR4DQdpjskiw5/90FWgek3W0lL1DPkdeMAFdhZ4bVui5M1UEhdfyqY+/iWmyqNvg==}
@@ -2135,9 +2094,6 @@ packages:
     engines: {node: '>=18.12'}
     peerDependencies:
       typescript: '>=4.8.4'
-
-  tslib@2.9.1:
-    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
   tsrs@7.1.0-beta.tsrs7:
     resolution: {integrity: sha512-4icnd4E6UlDHfvKo/TgbdrIHl9ey3n0HlcIGKpy0WGLiud2/erKJs+QCJjZrEwNkeEPWPeR3Pu8oBo9yP71qoQ==}
@@ -2426,49 +2382,6 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@dnd-kit/abstract@0.5.3':
-    dependencies:
-      '@dnd-kit/geometry': 0.5.3
-      '@dnd-kit/state': 0.5.3
-      tslib: 2.9.1
-
-  '@dnd-kit/collision@0.5.3':
-    dependencies:
-      '@dnd-kit/abstract': 0.5.3
-      '@dnd-kit/geometry': 0.5.3
-      tslib: 2.9.1
-
-  '@dnd-kit/dom@0.5.3':
-    dependencies:
-      '@dnd-kit/abstract': 0.5.3
-      '@dnd-kit/collision': 0.5.3
-      '@dnd-kit/geometry': 0.5.3
-      '@dnd-kit/state': 0.5.3
-      tslib: 2.9.1
-
-  '@dnd-kit/geometry@0.5.3':
-    dependencies:
-      '@dnd-kit/state': 0.5.3
-      tslib: 2.9.1
-
-  '@dnd-kit/helpers@0.5.3':
-    dependencies:
-      '@dnd-kit/abstract': 0.5.3
-      tslib: 2.9.1
-
-  '@dnd-kit/state@0.5.3':
-    dependencies:
-      '@preact/signals-core': 1.14.5
-      tslib: 2.9.1
-
-  '@dnd-kit/svelte@0.5.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))':
-    dependencies:
-      '@dnd-kit/abstract': 0.5.3
-      '@dnd-kit/dom': 0.5.3
-      '@dnd-kit/state': 0.5.3
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
-      tslib: 2.9.1
-
   '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0(jiti@2.7.0))':
     dependencies:
       eslint: 10.16.0(jiti@2.7.0)
@@ -2713,7 +2626,9 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@preact/signals-core@1.14.5': {}
+  '@rodrigodagostino/svelte-sortable-list@3.0.0(svelte@5.60.2(@typescript-eslint/types@8.74.0))':
+    dependencies:
+      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
 
   '@rolldown/pluginutils@1.1.1': {}
 
@@ -3655,12 +3570,6 @@ snapshots:
 
   package-manager-detector@1.10.0: {}
 
-  paneforge@1.0.2(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
-    dependencies:
-      runed: 0.23.4(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
-      svelte-toolbelt: 0.9.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-
   path-exists@4.0.0: {}
 
   path-key@3.1.1: {}
@@ -3721,11 +3630,6 @@ snapshots:
       esm-env: 1.2.2
       svelte: 5.60.2(@typescript-eslint/types@8.74.0)
 
-  runed@0.29.2(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
-    dependencies:
-      esm-env: 1.2.2
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
-
   sade@1.8.1:
     dependencies:
       mri: 1.2.0
@@ -3769,17 +3673,16 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
+  svelte-splite@0.2.0(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
+    dependencies:
+      '@ui-sdk/core': 0.1.0-beta.24
+      '@ui-sdk/svelte': 0.1.0-beta.24(@ui-sdk/core@0.1.0-beta.24)(svelte@5.60.2(@typescript-eslint/types@8.74.0))
+      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
+
   svelte-toolbelt@0.7.1(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
     dependencies:
       clsx: 2.1.1
       runed: 0.23.4(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-      style-to-object: 1.0.14
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
-
-  svelte-toolbelt@0.9.3(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
-    dependencies:
-      clsx: 2.1.1
-      runed: 0.29.2(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       style-to-object: 1.0.14
       svelte: 5.60.2(@typescript-eslint/types@8.74.0)
 
@@ -3840,8 +3743,6 @@ snapshots:
   ts-api-utils@2.5.0(typescript@6.0.3):
     dependencies:
       typescript: 6.0.3
-
-  tslib@2.9.1: {}
 
   tsrs@7.1.0-beta.tsrs7:
     optionalDependencies:

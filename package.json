@@ -21,11 +21,8 @@
 		"prepare": "vp config"
 	},
 	"dependencies": {
-		"@dnd-kit/abstract": "^0.5.3",
-		"@dnd-kit/dom": "^0.5.3",
-		"@dnd-kit/helpers": "^0.5.3",
-		"@dnd-kit/svelte": "^0.5.3",
 		"@number-flow/svelte": "^0.4.2",
+		"@rodrigodagostino/svelte-sortable-list": "^3.0.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"@tanstack/svelte-hotkeys": "^0.28.1",
 		"@tauri-apps/api": "^2.13.0",
@@ -50,8 +47,8 @@
 		"graphql-web-lite": "16.6.0-4",
 		"mode-watcher": "^1.1.0",
 		"ofetch": "^1.5.1",
-		"paneforge": "^1.0.2",
 		"shadow-plugin": "^2.1.1",
+		"svelte-splite": "^0.2.0",
 		"tailwindcss": "^4.3.5",
 		"tldts": "^7.6.4",
 		"valibot": "^1.5.0",

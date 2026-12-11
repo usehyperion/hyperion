@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SortableList, sortItems } from "@rodrigodagostino/svelte-sortable-list";
 	import { flip } from "svelte/animate";
 
 	import type { Channel } from "#lib/models/channel.svelte.js";
@@ -7,8 +8,8 @@
 	import { storage } from "#lib/shell/stores.js";
 
 	import Draggable from "../Draggable.svelte";
-	import Sortable from "../Sortable.svelte";
 	import Separator from "../ui/Separator.svelte";
+	import ChannelListItem from "./ChannelListItem.svelte";
 
 	const sorted = $derived(
 		app.channels
@@ -49,6 +50,20 @@
 
 		return [pinned, ephemeral, online, offline].filter((g) => g.channels.length);
 	});
+
+	function reorderPinned(event: SortableList.RootEvents["ondragend"], channels: Channel[]) {
+		const { draggedItemIndex, targetItemIndex, isCanceled } = event;
+		if (isCanceled || targetItemIndex === null || draggedItemIndex === targetItemIndex) return;
+
+		const ids = sortItems(
+			channels.map((channel) => channel.id),
+			draggedItemIndex,
+			targetItemIndex,
+		);
+
+		// Keep pinned channels that aren't listed, e.g. ones that aren't loaded.
+		storage.state.pinned = [...ids, ...storage.state.pinned.filter((id) => !ids.includes(id))];
+	}
 </script>
 
 {#if userChannel}
@@ -62,9 +77,19 @@
 
 	<div class="py-1">
 		{#if group.type === "Pinned"}
-			{#each group.channels as channel, i (channel.user.id)}
-				<Sortable {channel} index={i} />
-			{/each}
+			<SortableList.Root
+				gap={0}
+				hasLockedAxis
+				hasBounds
+				aria-label="Pinned channels"
+				ondragend={(event) => reorderPinned(event, group.channels)}
+			>
+				{#each group.channels as channel, i (channel.user.id)}
+					<SortableList.Item id={channel.id} index={i}>
+						<ChannelListItem {channel} />
+					</SortableList.Item>
+				{/each}
+			</SortableList.Root>
 		{:else}
 			{#each group.channels as channel (channel.user.id)}
 				<div animate:flip={{ duration: 500 }}>

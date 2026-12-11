@@ -19,7 +19,7 @@ import { CurrentUser } from "./models/current-user.svelte";
 import { settings } from "./settings";
 import { storage } from "./shell/stores";
 import { SplitController } from "./splits/controller.svelte";
-import { firstLeaf } from "./splits/tree";
+import { createTab } from "./splits/layout";
 import { TwitchClient } from "./twitch/client";
 
 /**
@@ -81,7 +81,7 @@ class App {
 	}
 
 	/**
-	 * The channel shown in the focused pane.
+	 * The channel shown in the focused group.
 	 */
 	public get focused() {
 		const id = this.splits.focused?.active;
@@ -184,7 +184,7 @@ class App {
 	}
 
 	/**
-	 * Joins the channel and shows it in the focused pane unless it's already
+	 * Joins the channel and shows it in the focused group unless it's already
 	 * part of the layout.
 	 */
 	public async open(channel: Channel) {
@@ -192,7 +192,7 @@ class App {
 		// joining state right away.
 		const joining = channel.join();
 
-		this.splits.ensure(channel);
+		this.splits.ensure(createTab(channel));
 
 		await Promise.all([
 			joining,
@@ -226,28 +226,42 @@ class App {
 	}
 
 	/**
-	 * Focuses the first pane and joins its active channel.
+	 * Focuses the first group and joins its active channel.
 	 */
 	public async restoreLayout() {
 		// Only on launch; afterwards the layout is already live.
-		if (!this.splits.root || this.splits.focusedPaneId) return;
+		const stack = this.splits.focused;
+		if (!stack || this.splits.focusedStackId) return;
 
-		const pane = firstLeaf(this.splits.root);
-		this.splits.focusedPaneId = pane.id;
+		this.splits.focusedStackId = stack.id;
 
-		if (pane.active) await this.activate(pane.active);
+		if (stack.active) await this.activate(stack.active);
 	}
 
 	public async closeTab(id: string) {
 		this.splits.closeTab(id);
-		await this.#leaveClosed([id]);
+		await this.leaveClosed([id]);
 	}
 
-	public async closePane(paneId: string) {
-		const ids = this.splits.pane(paneId)?.tabs.map((tab) => tab.id) ?? [];
+	public async closePane(stackId: string) {
+		const ids = this.splits.stack(stackId)?.tabs ?? [];
 
-		this.splits.closePane(paneId);
-		await this.#leaveClosed(ids);
+		this.splits.closeStack(stackId);
+		await this.leaveClosed(ids);
+	}
+
+	/**
+	 * Leaves the channels of closed tabs if the user wants that.
+	 */
+	public async leaveClosed(ids: string[]) {
+		if (!settings.state["splits.leaveOnClose"]) return;
+
+		await Promise.all(
+			ids.flatMap((id) => {
+				const channel = this.channels.get(id);
+				return channel ? [channel.leave()] : [];
+			}),
+		);
 	}
 
 	/**
@@ -293,7 +307,7 @@ class App {
 		}
 
 		for (const id of this.#followed) {
-			if (ids.has(id) || id === this.user?.id || this.splits.paneOf(id)) continue;
+			if (ids.has(id) || id === this.user?.id || this.splits.has(id)) continue;
 
 			const channel = this.channels.get(id);
 			if (channel && channel.status === "idle") this.channels.delete(id);
@@ -391,17 +405,6 @@ class App {
 
 		storage.state.user = user.data;
 		await saveStorage();
-	}
-
-	async #leaveClosed(ids: string[]) {
-		if (!settings.state["splits.leaveOnClose"]) return;
-
-		await Promise.all(
-			ids.flatMap((id) => {
-				const channel = this.channels.get(id);
-				return channel ? [channel.leave()] : [];
-			}),
-		);
 	}
 }
 

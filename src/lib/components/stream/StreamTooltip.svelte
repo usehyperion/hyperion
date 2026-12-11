@@ -22,7 +22,7 @@
 	const sidebar = useSidebar();
 
 	const focused = $derived(app.splits.focused?.active === channel.id);
-	const open = $derived(focused || app.splits.paneOf(channel.id) !== null);
+	const open = $derived(focused || app.splits.has(channel.id));
 
 	const indicator = $derived.by(() => {
 		if (focused) {

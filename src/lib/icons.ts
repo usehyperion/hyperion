@@ -52,8 +52,15 @@ export { default as IconPlugins } from "~icons/hugeicons/puzzle";
 export { default as IconSplits } from "~icons/hugeicons/layout-01";
 
 // Splits and tabs
+export { default as IconDock } from "~icons/hugeicons/dock";
+export { default as IconGrip } from "~icons/hugeicons/drag-drop-vertical";
+export { default as IconMaximize } from "~icons/hugeicons/maximize-screen";
+export { default as IconMore } from "~icons/hugeicons/more-horizontal";
+export { default as IconRestore } from "~icons/hugeicons/minimize-screen";
 export { default as IconSplitDown } from "~icons/hugeicons/layout-2-row";
 export { default as IconSplitRight } from "~icons/hugeicons/layout-2-column";
+export { default as IconUnfoldLess } from "~icons/hugeicons/unfold-less";
+export { default as IconUnfoldMore } from "~icons/hugeicons/unfold-more";
 
 // Channels and streams
 export { default as IconCategory } from "~icons/hugeicons/game-controller-03";
