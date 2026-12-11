@@ -204,7 +204,10 @@
 
 {#snippet control(type: ControlType, rest: HTMLButtonAttributes)}
 	<button
-		class="flex h-title-bar w-12 items-center justify-center bg-transparent text-[10px] font-light transition-colors hover:bg-surface-3 hover:data-[control=close]:bg-danger hover:data-[control=close]:text-fg-inverse"
+		class={[
+			"flex h-title-bar w-9 items-center justify-center bg-transparent text-[10px] font-light transition-colors",
+			"hover:bg-surface-3 hover:data-[control=close]:bg-[#ff0000] hover:data-[control=close]:text-white",
+		]}
 		data-control={type}
 		{...rest}
 	>
