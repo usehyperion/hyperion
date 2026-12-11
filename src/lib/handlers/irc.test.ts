@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+import type { app } from "#lib/app.svelte.js";
+import type { settings } from "#lib/settings.js";
+import type { IrcMessage } from "#lib/twitch/irc.js";
+
+import type { Handler } from "./helper.js";
+
+import { dispatch } from "./index.js";
+
+vi.mock(import("@tauri-apps/plugin-os"));
+vi.mock(import("@tauri-apps/api/core"));
+vi.mock(import("#lib/log.js"));
+
+vi.mock(import("#lib/shell/popout.js"), () => ({
+	openPopout: vi.fn(),
+}));
+
+vi.mock(import("#lib/settings.js"), () => ({
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	settings: { state: {} } as unknown as typeof settings,
+}));
+
+vi.mock(import("#lib/app.svelte.js"), () => ({
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	app: {
+		user: {
+			id: "me",
+			username: "me",
+		},
+		channels: {
+			get: (id: string) => (id === channel.id ? channel : undefined),
+			getByLogin: (login: string) => (login === "hyperion" ? channel : undefined),
+		},
+	} as unknown as typeof app,
+}));
+
+// Generated from raw IRC lines by the backend's tests in src-tauri/src/irc/message/tests.rs.
+const fixtures = import.meta.glob<IrcMessage>("../../../fixtures/irc/*.json", {
+	eager: true,
+	import: "parsed",
+});
+
+const handlers = import.meta.glob<Handler>("./irc/*.ts", {
+	eager: true,
+	import: "default",
+});
+
+const message = {
+	id: "00000000-0000-4000-8000-000000000001",
+	deleted: false,
+	isUser: () => true,
+};
+
+const chat = {
+	messages: [message],
+	mode: {},
+	deleteMessages: vi.fn(),
+	event: vi.fn(),
+	notice: vi.fn(),
+};
+
+const channel = {
+	id: "11111111",
+	receivesModActions: false,
+	chat,
+	viewers: { fetch: vi.fn(async (id: string) => ({ id })) },
+};
+
+beforeEach(() => {
+	vi.clearAllMocks();
+
+	message.deleted = false;
+	chat.mode = {};
+});
+
+function fixture(name: string) {
+	const parsed = fixtures[`../../../fixtures/irc/${name}.json`];
+
+	if (!parsed) {
+		throw new Error(`No fixture named ${name}`);
+	}
+
+	return parsed;
+}
+
+async function receive(name: string) {
+	const parsed = fixture(name);
+	await dispatch("irc", parsed.type, parsed);
+}
+
+describe("IRC handlers", () => {
+	it("have a handler for every message the backend sends", () => {
+		const names = new Set(Object.values(handlers).map((handler) => handler.name));
+
+		for (const parsed of Object.values(fixtures)) {
+			expect(names).toContain(parsed.type);
+		}
+	});
+
+	it("deletes a timed out user's messages and shows the duration", async () => {
+		await receive("clearchat-timeout");
+
+		expect(chat.deleteMessages).toHaveBeenCalledWith("22222222");
+		expect(chat.event).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ seconds: 600, viewer: { id: "22222222" } }),
+			expect.anything(),
+		);
+	});
+
+	it("deletes a banned user's messages", async () => {
+		await receive("clearchat-ban");
+
+		expect(chat.deleteMessages).toHaveBeenCalledWith("22222222");
+		expect(chat.event).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ banned: true }),
+			expect.anything(),
+		);
+	});
+
+	it("deletes every message when chat is cleared", async () => {
+		await receive("clearchat-clear");
+
+		expect(chat.deleteMessages).toHaveBeenCalledWith();
+	});
+
+	it("marks a single deleted message", async () => {
+		await receive("clearmsg");
+
+		expect(message.deleted).toBe(true);
+	});
+
+	it("applies room modes, reading -1 as follower-only being off", async () => {
+		await receive("roomstate");
+
+		expect(chat.mode).toEqual({
+			subOnly: false,
+			followerOnly: null,
+			slow: 30,
+			unique: false,
+			emoteOnly: false,
+		});
+	});
+});

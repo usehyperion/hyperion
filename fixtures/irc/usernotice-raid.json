@@ -1,0 +1,31 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=Raider;emotes=;flags=;id=00000000-0000-4000-8000-000000000002;login=raider;mod=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;user-id=66666666;user-type=;msg-id=raid;msg-param-displayName=Raider;msg-param-login=raider;msg-param-profileImageURL=https://static-cdn.jtvnw.net/jtv_user_pictures/raider-profile_image-70x70.png;msg-param-viewerCount=1234;system-msg=1234\\sraiders\\sfrom\\sRaider\\shave\\sjoined! :tmi.twitch.tv USERNOTICE #hyperion",
+	"parsed": {
+		"type": "usernotice",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender": {
+			"id": "66666666",
+			"login": "raider",
+			"name": "Raider"
+		},
+		"message_text": null,
+		"system_message": "1234 raiders from Raider have joined!",
+		"event": {
+			"type": "raid",
+			"viewer_count": 1234,
+			"profile_image_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/raider-profile_image-70x70.png"
+		},
+		"event_id": "raid",
+		"badge_info": [],
+		"badges": [],
+		"emotes": [],
+		"name_color": "#1E90FF",
+		"message_id": "00000000-0000-4000-8000-000000000002",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}

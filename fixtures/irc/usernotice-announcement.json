@@ -1,0 +1,35 @@
+{
+	"raw": "@badge-info=;badges=moderator/1;color=#1E90FF;display-name=Viewer;emotes=;flags=;id=00000000-0000-4000-8000-000000000002;login=viewer;mod=1;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;user-id=22222222;user-type=;msg-id=announcement;msg-param-color=PRIMARY;system-msg= :tmi.twitch.tv USERNOTICE #hyperion :Stream starts in 5 minutes",
+	"parsed": {
+		"type": "usernotice",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"message_text": "Stream starts in 5 minutes",
+		"system_message": "Stream starts in 5 minutes",
+		"event": {
+			"type": "announcement",
+			"color": "PRIMARY"
+		},
+		"event_id": "announcement",
+		"badge_info": [],
+		"badges": [
+			{
+				"name": "moderator",
+				"version": "1"
+			}
+		],
+		"emotes": [],
+		"name_color": "#1E90FF",
+		"message_id": "00000000-0000-4000-8000-000000000002",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}
