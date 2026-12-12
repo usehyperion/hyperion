@@ -1,28 +1,54 @@
 <script lang="ts">
-	import type { ChannelTab } from "#lib/splits/types.js";
+	import type { DockviewPanelApi } from "dockview";
 
 	import { app } from "#lib/app.svelte.js";
+	import { IconClose } from "#lib/icons.js";
 
 	interface Props {
-		tab: ChannelTab;
+		api: DockviewPanelApi;
 	}
 
-	const { tab }: Props = $props();
+	const { api }: Props = $props();
 
-	const channel = $derived(app.channels.get(tab.id));
+	const channel = $derived(app.channels.get(api.id));
+
+	function close() {
+		void app.closeTab(api.id);
+	}
+
+	function onauxclick(event: MouseEvent) {
+		if (event.button === 1) close();
+	}
 </script>
 
-{#if channel}
-	<img
-		class={["tab-avatar size-4 shrink-0 rounded-full", !channel.stream && "grayscale"]}
-		src={channel.user.avatarUrl}
-		alt=""
-		width="150"
-		height="150"
-		draggable="false"
-	/>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="split-tab-content" {onauxclick}>
+	{#if channel}
+		<img
+			class={["split-tab-avatar", !channel.stream && "grayscale"]}
+			src={channel.user.avatarUrl}
+			alt=""
+			width="150"
+			height="150"
+			draggable="false"
+		/>
 
-	<span class="truncate">{channel.user.displayName}</span>
-{:else}
-	<span class="truncate">{tab.title}</span>
-{/if}
+		<span class="truncate">{channel.user.displayName}</span>
+	{:else}
+		<span class="truncate">{api.title}</span>
+	{/if}
+
+	<button
+		class="split-tab-close"
+		type="button"
+		title="Close"
+		aria-label="Close"
+		onpointerdown={(event) => event.stopPropagation()}
+		onclick={(event) => {
+			event.stopPropagation();
+			close();
+		}}
+	>
+		<IconClose aria-hidden="true" />
+	</button>
+</div>

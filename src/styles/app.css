@@ -5,6 +5,7 @@
 @import "shadow-plugin";
 
 @import "./controls.css";
+@import "./dockview.css";
 
 @layer properties {
 	@property --scroll-fade {

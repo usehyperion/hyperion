@@ -1,150 +1,251 @@
 import {
-	activateTab,
-	addTab,
-	closeTab,
-	createLayout,
-	dockedStacks,
-	findNode,
-	findStack,
-	findTab,
-	type DropTarget,
-	type StackNode,
-} from "svelte-splite";
+	directionToPosition,
+	positionToDirection,
+	type DockviewApi,
+	type DockviewGroupPanel,
+	type Direction,
+	type DockviewIDisposable,
+	type Position,
+} from "dockview";
 
+import { log } from "#lib/log.js";
 import { storage } from "#lib/shell/stores.js";
 
-import { createPlaceholder, directionSide, prunePlaceholders } from "./layout";
-import { LAYOUT_VERSION, type ChannelTab, type Layout, type SplitDirection } from "./types";
+import { toDirection } from "./layout";
+import { LAYOUT_VERSION, type ChannelTab, type SplitDirection, type TabGroup } from "./types";
 
-const EMPTY_LAYOUT: Layout = createLayout({ tabs: [] });
+type Action = (api: DockviewApi) => void;
 
 export class SplitController {
-	public focusedStackId = $state<string | null>(null);
+	#focusedGroupId = $state<string | null>(null);
 
 	/**
-	 * The focused group if it is still part of the layout, otherwise the first
-	 * docked group.
+	 * The groups as of the last change, kept for when no workspace is mounted.
 	 */
-	public readonly focused = $derived.by((): StackNode | null => {
-		const focused = this.focusedStackId ? this.stack(this.focusedStackId) : null;
-		return focused ?? dockedStacks(this.layout)[0] ?? null;
-	});
+	#groups = $state.raw<TabGroup[]>([]);
 
 	/**
-	 * The persisted layout, used until the first change.
+	 * The focused group, or the first group if none has focus.
 	 */
-	readonly #stored = $derived($state.snapshot(storage.state.layout)?.workspace ?? EMPTY_LAYOUT);
+	public readonly focused = $derived.by(
+		() =>
+			this.#groups.find((group) => group.id === this.#focusedGroupId) ??
+			this.#groups[0] ??
+			null,
+	);
 
-	#layout = $state.raw<Layout | null>(null);
+	#api: DockviewApi | null = null;
 
-	public get layout(): Layout {
-		return this.#layout ?? this.#stored;
-	}
+	#subscriptions: DockviewIDisposable[] = [];
 
 	/**
-	 * Takes a layout from the workspace. It's saved once the change is
-	 * committed rather than on every step of a resize.
+	 * Changes made while no workspace is mounted, applied once one is.
 	 */
-	public set layout(value: Layout) {
-		this.#layout = value;
-	}
+	#pending: Action[] = [];
 
-	public stack(id: string): StackNode | null {
-		return findStack(this.layout, id)?.stack ?? null;
-	}
+	#restored = false;
 
-	/**
-	 * The group containing the given tab, if any.
-	 */
-	public stackOf(tabId: string): StackNode | null {
-		return findTab(this.layout, tabId)?.stack ?? null;
+	public group(id: string): TabGroup | null {
+		return this.#groups.find((group) => group.id === id) ?? null;
 	}
 
 	public has(tabId: string) {
-		return findTab(this.layout, tabId) !== undefined;
+		return this.#groups.some((group) => group.tabs.includes(tabId));
+	}
+
+	/**
+	 * Takes over a mounted workspace, restoring the saved layout and applying
+	 * the changes made while none was mounted.
+	 */
+	public attach(api: DockviewApi) {
+		this.#api = api;
+		this.#restore(api);
+
+		for (const action of this.#pending.splice(0)) {
+			action(api);
+		}
+
+		this.#subscriptions = [
+			api.onDidLayoutChange(() => this.#sync()),
+			api.onDidActiveGroupChange(() => this.#sync()),
+			api.onDidActivePanelChange(() => this.#sync()),
+		];
+
+		this.#sync();
+	}
+
+	public detach() {
+		for (const subscription of this.#subscriptions) {
+			subscription.dispose();
+		}
+
+		this.#subscriptions = [];
+		this.#api = null;
 	}
 
 	/**
 	 * Ensures the given channel is open as a tab. Activates it if already in the
-	 * layout; otherwise opens it in the focused group in place of its
-	 * placeholder, or in a new root group.
+	 * layout; otherwise opens it in the focused group.
 	 */
 	public ensure(tab: ChannelTab) {
-		if (this.has(tab.id)) {
-			this.activate(tab.id);
-			return;
-		}
+		this.#run((api) => {
+			const panel = api.getPanel(tab.id);
 
-		const target: DropTarget | undefined = this.focused
-			? { type: "stack", stack: this.focused.id }
-			: undefined;
-
-		this.#apply(addTab(this.layout, tab, target), tab.id);
+			if (panel) {
+				panel.api.setActive();
+			} else {
+				this.#place(api, tab, api.activeGroup, "within");
+			}
+		});
 	}
 
-	/**
-	 * Activates the given tab and focuses its group.
-	 */
 	public activate(id: string) {
-		this.#apply(activateTab(this.layout, id), id);
+		this.#run((api) => api.getPanel(id)?.api.setActive());
 	}
 
 	/**
 	 * Closes the given tab, closing the group if it becomes empty.
 	 */
 	public closeTab(id: string) {
-		this.#apply(closeTab(this.layout, id));
+		this.#run((api) => api.getPanel(id)?.api.close());
 	}
 
 	/**
 	 * Closes the group and all of its tabs.
 	 */
-	public closeStack(stackId: string) {
-		const tabs = this.stack(stackId)?.tabs ?? [];
-		this.#apply(tabs.reduce((next, id) => closeTab(next, id), this.layout));
+	public closeGroup(id: string) {
+		this.#run((api) => api.getGroup(id)?.api.close());
 	}
 
 	/**
-	 * Splits the given group in the given direction, opening a new group with a
-	 * placeholder.
+	 * Opens an empty group beside the given one, or at the edge of the layout.
 	 */
-	public split(stackId: string | undefined, direction: SplitDirection) {
-		this.splitWithTab(stackId, direction, createPlaceholder());
+	public split(groupId: string | undefined, direction: SplitDirection) {
+		this.#run((api) => {
+			const reference = this.#dockedGroup(api, groupId);
+
+			const group = reference
+				? api.addGroup({ referenceGroup: reference, direction: toDirection(direction) })
+				: api.addGroup({ direction: toDirection(direction) });
+
+			group.api.setActive();
+		});
 	}
 
 	/**
 	 * Splits the given group in the given direction, moving the tab into the new
 	 * group.
 	 */
-	public splitWithTab(stackId: string | undefined, direction: SplitDirection, tab: ChannelTab) {
-		// A group in a floating window has no side to split, so split the docked
-		// layout instead.
-		const node = stackId && findNode(this.layout, stackId) ? stackId : this.layout.root?.id;
-
-		const target: DropTarget | undefined = node
-			? { type: "split", node, side: directionSide(direction) }
-			: undefined;
-
-		this.#apply(addTab(this.layout, tab, target), tab.id);
+	public splitWithTab(groupId: string | undefined, direction: SplitDirection, tab: ChannelTab) {
+		this.#run((api) =>
+			this.#place(api, tab, this.#dockedGroup(api, groupId), toDirection(direction)),
+		);
 	}
 
 	/**
-	 * Saves a change made in the workspace, focusing the group of the given tab.
+	 * Places a channel dropped on the workspace.
 	 */
-	public commit(focusTabId?: string) {
-		this.#apply(this.layout, focusTabId);
+	public drop(
+		tab: ChannelTab,
+		group: DockviewGroupPanel | undefined,
+		position: Position,
+		index?: number,
+	) {
+		this.#run((api) => this.#place(api, tab, group, positionToDirection(position), index));
 	}
 
-	#apply(next: Layout, focusTabId?: string) {
-		this.#layout = prunePlaceholders(next);
+	/**
+	 * Focuses the group next to the focused one. Returns whether there was one.
+	 */
+	public navigate(direction: SplitDirection) {
+		const group = this.#api?.activeGroup;
+		const next = group && this.#api?.adjacentGroupInDirection(group, direction);
 
-		if (focusTabId) {
-			this.focusedStackId = this.stackOf(focusTabId)?.id ?? this.focusedStackId;
+		next?.api.setActive();
+		return next !== undefined;
+	}
+
+	#run(action: Action) {
+		if (this.#api) {
+			action(this.#api);
+		} else {
+			this.#pending.push(action);
+		}
+	}
+
+	#place(
+		api: DockviewApi,
+		tab: ChannelTab,
+		group: DockviewGroupPanel | undefined,
+		direction: Direction,
+		index?: number,
+	) {
+		const panel = api.getPanel(tab.id);
+
+		if (panel) {
+			panel.api.moveTo({ group, position: directionToPosition(direction), index });
+			return;
 		}
 
-		storage.state.layout = {
-			version: LAYOUT_VERSION,
-			workspace: $state.snapshot(this.#layout),
-		};
+		let position;
+
+		if (group) {
+			position = { referenceGroup: group, direction, index };
+		} else if (direction !== "within") {
+			position = { direction };
+		}
+
+		api.addPanel({
+			id: tab.id,
+			title: tab.title,
+			component: "channel",
+			// Kept in the params so it's saved with the layout.
+			params: tab.ephemeral ? { ephemeral: true } : undefined,
+			position,
+		});
+	}
+
+	/**
+	 * The given group if it's docked, since a floating group has no sides to
+	 * split.
+	 */
+	#dockedGroup(api: DockviewApi, id: string | undefined) {
+		const group = api.groups.find((group) => group.id === id);
+		return group?.api.location.type === "grid" ? group : undefined;
+	}
+
+	#restore(api: DockviewApi) {
+		const workspace = storage.state.layout?.workspace;
+
+		if (workspace) {
+			try {
+				api.fromJSON($state.snapshot(workspace));
+			} catch (error) {
+				log.warn("Failed to restore the split layout", error);
+				api.clear();
+			}
+		}
+
+		if (this.#restored) return;
+		this.#restored = true;
+
+		// Ephemeral channels aren't kept across launches.
+		for (const panel of api.panels.filter((panel) => panel.params?.ephemeral)) {
+			panel.api.close();
+		}
+	}
+
+	#sync() {
+		const api = this.#api;
+		if (!api) return;
+
+		this.#groups = api.groups.map((group) => ({
+			id: group.id,
+			tabs: group.panels.map((panel) => panel.id),
+			active: group.activePanel?.id ?? null,
+		}));
+
+		this.#focusedGroupId = api.activeGroup?.id ?? null;
+		storage.state.layout = { version: LAYOUT_VERSION, workspace: api.toJSON() };
 	}
 }

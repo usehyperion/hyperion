@@ -244,6 +244,9 @@ importers:
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
+      dockview:
+        specifier: ^8.11.1
+        version: 8.11.1
       gql.tada:
         specifier: ^1.11.6
         version: 1.11.6(@gql.tada/svelte-support@1.0.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3))(graphql@17.1.0)(typescript@6.0.3)
@@ -259,9 +262,6 @@ importers:
       shadow-plugin:
         specifier: ^2.1.1
         version: 2.1.1
-      svelte-splite:
-        specifier: ^0.2.0
-        version: 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -1506,6 +1506,12 @@ packages:
     resolution: {integrity: sha512-8L3d5HaKt6/wnWKRtwmJu7qrLM6YiGb6mxktIFfgjQzQzIAR5vAZdHioZv/252Pp4SN/xu47oxe7RlwoZzWTTA==}
     engines: {node: '>=18'}
 
+  dockview-core@8.11.1:
+    resolution: {integrity: sha512-i/SeMMke/i08MdFO9DvQNR06dZNGBIzP/V3oKw8lhxaZDltjUkv97ch6RKSmMbIb54X4Dr3Edotcc+p+nUwfZw==}
+
+  dockview@8.11.1:
+    resolution: {integrity: sha512-a5taS1AWXiyuqMzrzwouwW3nn6GIxUjnfNGKm2YLhQ+t+3k6Zb0S1lnEngwfWYX2wwctI5z0FT77/YxyuCArGA==}
+
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
@@ -2025,11 +2031,6 @@ packages:
     peerDependencies:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0
-
-  svelte-splite@0.2.0:
-    resolution: {integrity: sha512-RW4v2JTZ+Qo34eyoff9zY+YoVBfxtWDGYNod4wZLO9onXXHKX5j7OKv+N/5AzBI6AihpmniQ1aPK+dJkVIVWRw==}
-    peerDependencies:
-      svelte: ^5.0.0
 
   svelte-toolbelt@0.7.1:
     resolution: {integrity: sha512-HcBOcR17Vx9bjaOceUvxkY3nGmbBmCBBbuWLLEWO6jtmWH8f/QoWmbyUfQZrpDINH39en1b8mptfPQT9VKQ1xQ==}
@@ -3170,6 +3171,12 @@ snapshots:
 
   devalue@6.0.4: {}
 
+  dockview-core@8.11.1: {}
+
+  dockview@8.11.1:
+    dependencies:
+      dockview-core: 8.11.1
+
   dom-accessibility-api@0.5.16: {}
 
   enhanced-resolve@5.27.2:
@@ -3672,12 +3679,6 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - picomatch
-
-  svelte-splite@0.2.0(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
-    dependencies:
-      '@ui-sdk/core': 0.1.0-beta.24
-      '@ui-sdk/svelte': 0.1.0-beta.24(@ui-sdk/core@0.1.0-beta.24)(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
 
   svelte-toolbelt@0.7.1(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
     dependencies:

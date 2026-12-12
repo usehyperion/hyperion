@@ -11,7 +11,6 @@ minimumReleaseAgeExclude:
   - "@voidzero-dev/*"
   - "svelte"
   - "vite-plus"
-  - svelte-splite@0.2.0
 overrides:
   vite@*: "catalog:"
 permissions:

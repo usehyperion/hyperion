@@ -1,81 +1,155 @@
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import type { DockviewApi } from "dockview";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { storage } from "#lib/shell/stores.js";
 
 import { SplitController } from "./controller.svelte";
-import { isPlaceholder, restoreLayout } from "./layout";
-import { LAYOUT_VERSION } from "./types";
+import { LAYOUT_VERSION, type StoredLayout } from "./types";
+
+vi.mock(import("#lib/log.js"));
 
 vi.mock(import("#lib/shell/stores.js"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	storage: {
-		state: { layout: null },
-	} as unknown as typeof import("#lib/shell/stores.js").storage,
+	storage: { state: { layout: null } } as unknown as typeof storage,
 }));
 
-beforeEach(() => {
-	storage.state.layout = null;
-});
+interface FakePanel {
+	id: string;
+	params?: Record<string, unknown>;
+	api: { setActive: () => void; close: () => void };
+}
 
-const channel = (id: string, ephemeral?: boolean) => ({ id, title: id, ephemeral });
+interface FakePanelState {
+	params?: Record<string, unknown>;
+}
+
+interface FakeLayout {
+	panels: Record<string, FakePanelState>;
+}
+
+interface FakePanelOptions {
+	id: string;
+	params?: Record<string, unknown>;
+}
+
+/**
+ * A single-group workspace with just enough of the API for the controller.
+ */
+function createApi() {
+	let panels: FakePanel[] = [];
+	const listeners: (() => void)[] = [];
+
+	const group = {
+		id: "group",
+		api: { location: { type: "grid" } },
+		get panels() {
+			return panels;
+		},
+		get activePanel() {
+			return panels.at(-1);
+		},
+	};
+
+	function changed() {
+		for (const listener of listeners) {
+			listener();
+		}
+	}
+
+	function add(id: string, params?: Record<string, unknown>) {
+		const panel: FakePanel = {
+			id,
+			params,
+			api: {
+				setActive() {},
+				close() {
+					panels = panels.filter((other) => other !== panel);
+					changed();
+				},
+			},
+		};
+
+		panels.push(panel);
+	}
+
+	function listen(listener: () => void) {
+		listeners.push(listener);
+		return { dispose() {} };
+	}
+
+	const api = {
+		get panels() {
+			return panels;
+		},
+		get groups() {
+			return panels.length ? [group] : [];
+		},
+		get activeGroup() {
+			return panels.length ? group : undefined;
+		},
+		getPanel: (id: string) => panels.find((panel) => panel.id === id),
+		addPanel(options: FakePanelOptions) {
+			add(options.id, options.params);
+			changed();
+		},
+		fromJSON(data: FakeLayout) {
+			panels = [];
+
+			for (const [id, state] of Object.entries(data.panels)) {
+				add(id, state.params);
+			}
+		},
+		toJSON: (): FakeLayout => ({
+			panels: Object.fromEntries(panels.map((panel) => [panel.id, { params: panel.params }])),
+		}),
+		clear() {
+			panels = [];
+		},
+		onDidLayoutChange: listen,
+		onDidActiveGroupChange: listen,
+		onDidActivePanelChange: listen,
+	};
+
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	return api as unknown as DockviewApi;
+}
+
+function store(panels: Record<string, FakePanelState>) {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	storage.state.layout = {
+		version: LAYOUT_VERSION,
+		workspace: { panels },
+	} as unknown as StoredLayout;
+}
 
 describe("SplitController", () => {
-	test("opening a channel replaces the placeholder of the focused group", () => {
-		const splits = new SplitController();
-
-		splits.ensure(channel("a"));
-		splits.split(splits.focused?.id, "right");
-
-		const placeholder = splits.focused;
-		expect(placeholder?.tabs.every(isPlaceholder)).toBe(true);
-
-		splits.ensure(channel("b"));
-
-		expect(splits.focused?.id).toBe(placeholder?.id);
-		expect(splits.focused?.tabs).toEqual(["b"]);
-		expect(Object.keys(splits.layout.tabs).some(isPlaceholder)).toBe(false);
+	beforeEach(() => {
+		storage.state.layout = null;
 	});
 
-	test("opening an open channel activates it instead of adding it again", () => {
+	it("opens channels requested while no workspace is mounted", () => {
 		const splits = new SplitController();
 
-		splits.ensure(channel("a"));
-		splits.ensure(channel("b"));
-		splits.splitWithTab(splits.focused?.id, "down", channel("c"));
-		splits.ensure(channel("a"));
+		splits.ensure({ id: "a", title: "A" });
+		expect(splits.has("a")).toBe(false);
 
-		expect(splits.focused?.tabs).toEqual(["a", "b"]);
-		expect(splits.focused?.active).toBe("a");
+		splits.attach(createApi());
+		expect(splits.has("a")).toBe(true);
 	});
 
-	test("closing a group's only channel removes the group", () => {
+	it("closes ephemeral tabs on launch but not when the workspace remounts", () => {
+		store({ a: {}, b: { params: { ephemeral: true } } });
+
 		const splits = new SplitController();
+		splits.attach(createApi());
 
-		splits.ensure(channel("a"));
-		splits.splitWithTab(splits.focused?.id, "right", channel("b"));
-		splits.closeTab("b");
+		expect(splits.has("a")).toBe(true);
+		expect(splits.has("b")).toBe(false);
 
-		expect(splits.layout.root).toMatchObject({ type: "stack", tabs: ["a"] });
-	});
-});
+		splits.ensure({ id: "c", title: "C", ephemeral: true });
+		splits.detach();
+		splits.attach(createApi());
 
-describe("restoreLayout", () => {
-	test("drops ephemeral tabs and the groups they leave empty", () => {
-		const splits = new SplitController();
-
-		splits.ensure(channel("a"));
-		splits.splitWithTab(splits.focused?.id, "right", channel("b", true));
-
-		const restored = restoreLayout({ version: LAYOUT_VERSION, workspace: splits.layout });
-
-		expect(Object.keys(restored?.workspace.tabs ?? {})).toEqual(["a"]);
-		expect(restored?.workspace.root).toMatchObject({ type: "stack", tabs: ["a"] });
-	});
-
-	test("discards layouts from other versions", () => {
-		const splits = new SplitController();
-		splits.ensure(channel("a"));
-
-		expect(restoreLayout({ version: LAYOUT_VERSION - 1, workspace: splits.layout })).toBeNull();
+		expect(splits.has("c")).toBe(true);
 	});
 });

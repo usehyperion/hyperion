@@ -11,13 +11,11 @@
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconChat, IconLoading } from "#lib/icons.js";
 	import { dialogController, dialogs } from "#lib/shell/dialog.js";
-	import { dockedRects, neighbor } from "#lib/splits/geometry.js";
 
 	let loading = $state(true);
 
 	onMount(async () => {
 		await app.user?.loadEmoteSets();
-		await app.restoreLayout();
 
 		loading = false;
 	});
@@ -47,13 +45,13 @@
 	]);
 
 	async function navigateTabs(offset: 1 | -1) {
-		const stack = app.splits.focused;
-		if (!stack?.active || stack.tabs.length < 2) return;
+		const group = app.splits.focused;
+		if (!group?.active || group.tabs.length < 2) return;
 
-		const index = stack.tabs.indexOf(stack.active);
+		const index = group.tabs.indexOf(group.active);
 		if (index === -1) return;
 
-		const next = stack.tabs[(index + offset + stack.tabs.length) % stack.tabs.length];
+		const next = group.tabs[(index + offset + group.tabs.length) % group.tabs.length];
 
 		if (next) {
 			await app.activate(next);
@@ -61,19 +59,14 @@
 	}
 
 	function navigateSplit(direction: SplitDirection) {
-		const stack = app.splits.focused;
-		if (!stack) return;
-
-		const id = neighbor(dockedRects(), stack.id, direction);
-		if (!id) return;
-
-		app.splits.focusedStackId = id;
-		app.focused?.chat.input?.focus();
+		if (app.splits.navigate(direction)) {
+			app.focused?.chat.input?.focus();
+		}
 	}
 </script>
 
 <div class="h-full">
-	{#if loading && !app.splits.layout.root}
+	{#if loading}
 		<div class="flex size-full flex-col items-center justify-center">
 			<IconLoading class="size-6 animate-spin" />
 			<span class="mt-2 text-title font-medium">Loading</span>
