@@ -50,7 +50,6 @@
 		"graphql-web-lite": "16.6.0-4",
 		"mode-watcher": "^1.1.0",
 		"ofetch": "^1.5.1",
-		"paneforge": "^1.0.2",
 		"shadow-plugin": "^2.1.1",
 		"tailwindcss": "^4.3.5",
 		"tldts": "^7.6.4",

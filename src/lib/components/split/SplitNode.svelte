@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Pane, PaneGroup, PaneResizer } from "paneforge";
+	import { Resizable, ResizableHandle, ResizablePanel } from "@ui-sdk/svelte/resizable";
 
 	import type { SplitNode } from "#lib/splits/types.js";
 
@@ -19,24 +19,22 @@
 {#if isLeaf(node)}
 	<SplitView pane={node} />
 {:else}
-	<PaneGroup
+	<Resizable
 		class="size-full"
-		direction={node.axis}
-		onLayoutChange={(layout) => app.splits.resize(node.id, layout)}
+		orientation={node.axis}
+		onLayoutCommit={(layout) => app.splits.resize(node.id, layout)}
 	>
-		<Pane defaultSize={node.before.size} minSize={10}>
+		<ResizablePanel defaultSize={node.before.size} minSize={10}>
 			<Self node={node.before} />
-		</Pane>
+		</ResizablePanel>
 
-		<PaneResizer
-			class={[
-				"split-resizer relative flex items-center justify-center bg-surface-2 transition-colors hover:bg-accent",
-				node.axis === "horizontal" ? "w-1 cursor-col-resize" : "h-1 cursor-row-resize",
-			]}
+		<ResizableHandle
+			class="split-resizer bg-surface-2 transition-colors data-dragging:bg-accent data-hovering:bg-accent horizontal:w-1 vertical:h-1"
+			aria-label="Resize split"
 		/>
 
-		<Pane defaultSize={node.after.size} minSize={10}>
+		<ResizablePanel defaultSize={node.after.size} minSize={10}>
 			<Self node={node.after} />
-		</Pane>
-	</PaneGroup>
+		</ResizablePanel>
+	</Resizable>
 {/if}
