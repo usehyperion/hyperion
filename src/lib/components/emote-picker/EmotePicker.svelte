@@ -5,6 +5,7 @@
 	import type { Channel } from "#lib/models/channel.svelte.js";
 
 	import { app } from "#lib/app.svelte.js";
+	import { emoteToken } from "#lib/chat/tokens.js";
 	import { globalSetMeta, groupEmoteSets, toProviderSets } from "#lib/emotes.js";
 	import { IconEmotes, IconSearch } from "#lib/icons.js";
 	import { emoteProviders } from "#lib/plugins/registry.js";
@@ -68,13 +69,13 @@
 	});
 
 	function appendEmote(name: string) {
-		if (!channel.chat.input) return;
+		const { input, value } = channel.chat;
+		if (!input) return;
 
-		if (channel.chat.value.length > 0) {
-			channel.chat.value += ` ${name}`;
-		} else {
-			channel.chat.value = name;
-		}
+		const token = emoteToken(name);
+		const spaced = !value || /\s$/.test(value);
+
+		input.insert(spaced ? [token, " "] : [" ", token, " "], { at: "end" });
 	}
 </script>
 

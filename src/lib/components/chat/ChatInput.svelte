@@ -1,19 +1,30 @@
 <script lang="ts">
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
-	import { type ComponentProps, tick } from "svelte";
+	import {
+		createTokenInputController,
+		fromText,
+		TokenInput,
+		TokenInputEditor,
+		TokenInputToken,
+		toText,
+		type TokenInputValue,
+		type TokenInputValueChangeDetails,
+	} from "@ui-sdk/svelte/token-input";
 	import type { KeyboardEventHandler } from "svelte/elements";
 
 	import type { Chat } from "#lib/models/chat.svelte.js";
+	import type { ClassValue } from "#lib/util/styles.js";
 
 	import { Completer } from "#lib/chat/completer.svelte.js";
+	import { chatCodec, findEmote } from "#lib/chat/tokens.js";
 	import { CommandError } from "#lib/errors/command-error.js";
 	import { IconPoll, IconPrediction } from "#lib/icons.js";
 	import { dialogController, dialogs } from "#lib/shell/dialog.js";
 
 	import EmotePicker from "../emote-picker/EmotePicker.svelte";
+	import EmoteLayers from "../emote/EmoteLayers.svelte";
 	import Suggestions from "../Suggestions.svelte";
 	import Button from "../ui/Button.svelte";
-	import InputGroup from "../ui/InputGroup.svelte";
 	import ChatError from "./ChatError.svelte";
 	import ChatReply from "./ChatReply.svelte";
 	import Restrictions from "./Restrictions.svelte";
@@ -21,26 +32,33 @@
 	const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 	const MAX_LENGTH = 500;
 
-	interface Props extends Omit<
-		ComponentProps<typeof InputGroup>,
-		"value" | "ref" | "groupRef" | "start" | "end"
-	> {
+	interface Props {
+		class?: ClassValue;
 		chat: Chat;
 	}
 
-	const { class: className, chat, ...rest }: Props = $props();
+	const { class: className, chat }: Props = $props();
 
-	const chatButton = "[&_svg:not([class*='size-'])]:size-4";
+	const input = createTokenInputController();
+
+	const codec = $derived(chatCodec(chat));
+	const completer = $derived(new Completer(chat, input));
 
 	let anchor = $state<HTMLDivElement | null>(null);
-	let input = $state<HTMLInputElement | null>(null);
-	let completer = $state<Completer>();
 
 	let historyIdx = $state(-1);
 	let error = $state<string>("");
 	let suggesting = $state(false);
 
 	const banned = $derived(chat.channel.banned);
+
+	$effect(() => {
+		chat.input = input;
+
+		return () => {
+			chat.input = null;
+		};
+	});
 
 	$effect(() => {
 		void error;
@@ -52,10 +70,48 @@
 		return () => clearTimeout(timeout);
 	});
 
-	const send: KeyboardEventHandler<HTMLInputElement> = async (event) => {
-		if (!completer || event.defaultPrevented) return;
+	function onValueChange(value: TokenInputValue, details: TokenInputValueChangeDetails) {
+		const text = toText(value, codec);
 
-		const input = event.currentTarget;
+		if (text.length > MAX_LENGTH && text.length > chat.value.length) {
+			details.cancel();
+			return;
+		}
+
+		chat.value = text;
+
+		if (details.reason !== "imperative") {
+			completer.reset();
+		}
+	}
+
+	function recall(message: string) {
+		input.setValue(fromText(message, codec));
+		input.focus({ at: "end" });
+	}
+
+	async function send(keep: boolean) {
+		const message = chat.value.replaceAll("\n", " ").trim();
+
+		if (!message) return;
+		if (!keep) input.clear();
+
+		historyIdx = -1;
+		chat.history.push(message);
+
+		try {
+			await chat.send(message);
+		} catch (err) {
+			if (err instanceof CommandError) {
+				error = err.message;
+			} else {
+				error = "An unexpected error occurred.";
+			}
+		}
+	}
+
+	const onkeydown: KeyboardEventHandler<HTMLDivElement> = (event) => {
+		if (event.defaultPrevented || event.isComposing) return;
 
 		if (suggesting) {
 			// ui-sdk ignores shift+tab so the cycling behavior needs to be done
@@ -63,7 +119,7 @@
 			if (event.key === "Tab") {
 				event.preventDefault();
 
-				input.dispatchEvent(
+				event.currentTarget.dispatchEvent(
 					new KeyboardEvent("keydown", {
 						key: event.shiftKey ? "ArrowUp" : "ArrowDown",
 						bubbles: true,
@@ -81,7 +137,6 @@
 		} else if (event.key === "Escape") {
 			chat.replyTarget = null;
 		} else if (event.key === "ArrowUp") {
-			// Keep the caret from jumping to the start of the input.
 			event.preventDefault();
 
 			if (!chat.history.length) return;
@@ -92,54 +147,30 @@
 				historyIdx--;
 			}
 
-			chat.value = chat.history[historyIdx];
-
-			await tick();
-			input.setSelectionRange(chat.value.length, chat.value.length);
+			recall(chat.history[historyIdx]);
 		} else if (event.key === "ArrowDown") {
 			if (historyIdx === -1) return;
 
-			if (historyIdx < chat.history.length - 1) {
-				historyIdx++;
-				chat.value = chat.history[historyIdx];
-			} else {
-				historyIdx = -1;
-				chat.value = "";
-			}
-
-			input.setSelectionRange(chat.value.length, chat.value.length);
-		} else if (event.key === "Enter") {
 			event.preventDefault();
 
-			const message = chat.value.trim();
-
-			if (!message) return;
-			if (!event.ctrlKey) chat.value = "";
-
-			historyIdx = -1;
-			chat.history.push(message);
-
-			try {
-				await chat.send(message);
-			} catch (err) {
-				if (err instanceof CommandError) {
-					error = err.message;
-				} else {
-					error = "An unexpected error occurred.";
-				}
+			if (historyIdx < chat.history.length - 1) {
+				historyIdx++;
+				recall(chat.history[historyIdx]);
+			} else {
+				historyIdx = -1;
+				input.clear();
 			}
+		} else if (event.key === "Enter" && (event.shiftKey || event.ctrlKey)) {
+			// Chat messages are a single line, and Ctrl+Enter sends without
+			// clearing so the same message can be repeated.
+			event.preventDefault();
+
+			if (event.ctrlKey) void send(true);
 		} else if (completer.suggestions.length && !MODIFIER_KEYS.has(event.key)) {
 			completer.reset();
 		}
 	};
 </script>
-
-<Suggestions
-	{input}
-	{anchor}
-	search={(trigger, query) => completer?.suggest(trigger, query) ?? []}
-	bind:open={suggesting}
-/>
 
 {#if chat.replyTarget}
 	<ChatReply target={chat.replyTarget} oncancel={() => (chat.replyTarget = null)} />
@@ -150,37 +181,62 @@
 <div
 	class={[
 		"chat-composer flex flex-col rounded-panel border border-line bg-surface-2 shadow-raised transition-[border-color,outline-color] duration-100",
-		"hover:border-line-strong has-[input:focus-visible]:border-line-strong has-[input:focus-visible]:outline-[1.5px] has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-focus",
+		"hover:border-line-strong has-[.chat-input:focus-visible]:border-line-strong has-[.chat-input:focus-visible]:outline-[1.5px] has-[.chat-input:focus-visible]:-outline-offset-1 has-[.chat-input:focus-visible]:outline-focus",
 		(chat.replyTarget || error) && "rounded-t-none",
 		className,
 	]}
 	bind:this={anchor}
 >
-	<InputGroup
-		class="chat-input h-10 border-0 bg-transparent outline-none"
-		inputClass="px-3"
-		aria-label="Chat message"
-		autocapitalize="off"
-		autocorrect="off"
+	<TokenInput
+		controller={input}
+		{codec}
 		disabled={banned}
-		maxlength={MAX_LENGTH}
-		placeholder={banned
-			? "You are banned from the channel"
-			: `Message ${chat.channel.user.displayName}`}
-		oninput={() => completer?.reset()}
-		onkeydown={send}
-		onmousedown={() => completer?.reset()}
-		{...rest}
-		bind:value={chat.value}
-		bind:ref={
-			() => input,
-			(el) => {
-				input = el;
-				chat.input = el;
-				completer = el ? new Completer(chat, el) : undefined;
-			}
-		}
-	/>
+		defaultValue={fromText(chat.value, codec)}
+		onSubmit={() => send(false)}
+		{onValueChange}
+	>
+		{#snippet token(token)}
+			{@const emote = token.type === "emote" ? findEmote(chat, token.value) : undefined}
+
+			{#if emote}
+				<TokenInputToken
+					class="inline-flex h-lh items-center rounded-sm align-top data-selected:bg-fg/20"
+				>
+					<EmoteLayers class="h-7 w-auto" {emote} layers={[]} size="display" />
+				</TokenInputToken>
+			{:else}
+				<TokenInputToken
+					class="rounded-sm font-semibold data-selected:bg-fg/20"
+					style={token.type === "mention"
+						? chat.channel.viewers.getByLogin(token.value.toLowerCase())?.user.style
+						: undefined}
+				>
+					{token.label}
+				</TokenInputToken>
+			{/if}
+		{/snippet}
+
+		<Suggestions
+			{anchor}
+			search={(trigger, query) => completer.suggest(trigger, query)}
+			bind:open={suggesting}
+		/>
+
+		<TokenInputEditor
+			class={[
+				"chat-input max-h-32 min-h-10 overflow-y-auto px-3 py-2.5 text-body wrap-anywhere whitespace-pre-wrap outline-none selection:bg-fg/20",
+				"data-disabled:cursor-not-allowed data-empty:before:pointer-events-none data-empty:before:text-fg-faint data-empty:before:content-[attr(aria-placeholder)]",
+			]}
+			aria-label="Chat message"
+			autocapitalize="off"
+			autocorrect="off"
+			placeholder={banned
+				? "You are banned from the channel"
+				: `Message ${chat.channel.user.displayName}`}
+			{onkeydown}
+			onmousedown={() => completer.reset()}
+		/>
+	</TokenInput>
 
 	<div class="chat-toolbar flex items-center gap-2 ps-3 pe-1 pb-1">
 		<Restrictions {chat} />
@@ -200,14 +256,8 @@
 			{#if chat.channel.isMod}
 				<DialogTrigger controller={dialogController(dialogs.poll(chat.channel.id))}>
 					{#snippet render({ props })}
-						<Button
-							{...props}
-							class={chatButton}
-							size="icon"
-							variant="ghost"
-							aria-label="Create poll"
-						>
-							<IconPoll />
+						<Button {...props} size="icon" variant="ghost" aria-label="Create poll">
+							<IconPoll class="size-4" />
 						</Button>
 					{/snippet}
 				</DialogTrigger>
@@ -216,12 +266,11 @@
 					{#snippet render({ props })}
 						<Button
 							{...props}
-							class={chatButton}
 							size="icon"
 							variant="ghost"
 							aria-label="Create prediction"
 						>
-							<IconPrediction />
+							<IconPrediction class="size-4" />
 						</Button>
 					{/snippet}
 				</DialogTrigger>
