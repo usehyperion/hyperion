@@ -21,11 +21,13 @@
 
 <TooltipTrigger controller={tooltip} {payload}>
 	{#snippet render({ props })}
+		<!-- Exactly one line tall to fit within a row's height; taller emotes
+		overflow evenly into the surrounding padding. -->
 		<button
-			class="emote -my-2 inline-grid align-middle"
-			data-provider={emote.provider}
+			class="emote inline-grid h-lh grid-rows-[1lh] place-items-center align-top"
 			type="button"
-			style:padding="{settings.state['chat.emotes.padding']}px"
+			data-provider={emote.provider}
+			style:padding-inline="{settings.state['chat.emotes.padding']}px"
 			{...props}
 		>
 			<EmoteLayers {emote} {layers} size="display" />

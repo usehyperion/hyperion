@@ -85,7 +85,7 @@ export default {
 					id: "chat.emotes.padding",
 					type: "slider",
 					label: "Padding",
-					description: "Adjust the spacing around emotes in chat.",
+					description: "Adjust the horizontal spacing around emotes in chat.",
 					formatValue: (value) => `${value}px`,
 					showSteps: true,
 					min: 0,
