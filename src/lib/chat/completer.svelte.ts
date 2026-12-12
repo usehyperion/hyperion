@@ -1,3 +1,5 @@
+import type { TextRange, Token, TokenInputController } from "@ui-sdk/core/token-input";
+
 import type { Command } from "../commands";
 import type { Emote } from "../emotes";
 import type { Chat } from "../models/chat.svelte";
@@ -9,6 +11,7 @@ import { hasPermission, commands } from "../commands";
 import { emoteSources } from "../emotes";
 import { log } from "../log";
 import { debounce } from "../util/index.js";
+import { emoteToken, mentionToken, plainText } from "./tokens";
 
 interface BaseSuggestion {
 	value: string;
@@ -48,6 +51,17 @@ interface Match<T> {
 	rank: number;
 }
 
+function toContent(suggestion: Suggestion): string | Token {
+	switch (suggestion.type) {
+		case "emote":
+			return emoteToken(suggestion.value);
+		case "user":
+			return mentionToken(suggestion.value, suggestion.display);
+		default:
+			return suggestion.value;
+	}
+}
+
 function isTrigger(char: string): char is Trigger {
 	return char === "@" || char === ":" || char === "/";
 }
@@ -59,8 +73,8 @@ export class Completer {
 
 	#options: Record<Trigger, SearchOptions<any>>;
 
-	// Where the inserted suggestion is while cycling through suggestions.
-	#span: { start: number; end: number } | null = null;
+	// Where the inserted suggestion and its trailing space are while cycling.
+	#span: TextRange | null = null;
 
 	// Debounced so a burst of keystrokes collapses into a single batched request.
 	#hydrateAvatars = debounce((users: User[]) => {
@@ -71,7 +85,7 @@ export class Completer {
 
 	public constructor(
 		private readonly chat: Chat,
-		private readonly input: HTMLInputElement,
+		private readonly input: TokenInputController,
 	) {
 		const commandOptions: SearchOptions<Command> = {
 			source: () => commands.filter((command) => hasPermission(command, chat.channel)),
@@ -141,12 +155,14 @@ export class Completer {
 
 			this.complete();
 		} else {
+			const { text, caret } = this.#read();
+
 			// Ignore if in the middle of a word.
-			if (this.chat.value.charAt(this.input.selectionStart ?? 0).trim() !== "") {
+			if (text.charAt(caret).trim() !== "") {
 				return;
 			}
 
-			this.#searchWord();
+			this.#searchWord(text, caret);
 
 			if (this.suggestions.length) {
 				this.complete();
@@ -172,24 +188,22 @@ export class Completer {
 
 	public complete() {
 		const suggestion = this.suggestions[this.current];
-		const text = this.chat.value;
-		const cursor = this.input.selectionStart ?? text.length;
+		const { text, caret } = this.#read();
 
-		// The word being completed ends at the cursor. Once a suggestion was
+		// The word being completed ends at the caret. Once a suggestion was
 		// inserted, cycling replaces that instead.
-		const { start, end } = this.#span ?? {
-			start: cursor - this.query.length,
-			end: cursor,
-		};
+		const start = this.#span?.start ?? caret - this.query.length;
+		let end = this.#span?.end ?? caret;
 
-		this.chat.value = `${text.slice(0, start) + suggestion.value} ${text.slice(end).trim()}`;
-		this.input.focus();
+		while (/\s/.test(text.charAt(end))) {
+			end++;
+		}
 
-		const endPos = start + suggestion.value.length + 1;
-		this.input.setSelectionRange(endPos, endPos);
+		const content = toContent(suggestion);
+		this.input.insert([content, " "], { at: { start, end } });
 
-		this.query = suggestion.value;
-		this.#span = { start, end: start + suggestion.value.length };
+		const length = typeof content === "string" ? content.length : 1;
+		this.#span = { start, end: start + length + 1 };
 	}
 
 	public next() {
@@ -207,17 +221,25 @@ export class Completer {
 		this.current = 0;
 	}
 
-	#searchWord() {
-		const text = this.chat.value;
-		const cursor = this.input.selectionStart ?? text.length;
+	#read() {
+		const text = plainText(this.input.getValue());
+		const caret = this.input.editor.selection()?.start ?? text.length;
 
-		const word = text.slice(0, cursor).split(" ").pop() ?? "";
+		return { text, caret };
+	}
+
+	#searchWord(text: string, caret: number) {
+		const word =
+			text
+				.slice(0, caret)
+				.split(/[\s\u{fffc}]/u)
+				.pop() ?? "";
 		const trigger = word.charAt(0);
 
 		this.#span = null;
 
 		if (isTrigger(trigger)) {
-			this.query = trigger === "@" ? word.slice(1) : word;
+			this.query = word;
 			this.suggestions = this.suggest(trigger, word.slice(1));
 
 			return;

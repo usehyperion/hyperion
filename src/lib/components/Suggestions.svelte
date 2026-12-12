@@ -5,7 +5,6 @@
 		TriggerMenuItem,
 		TriggerMenuList,
 		TriggerMenuStatus,
-		textFieldAdapter,
 	} from "@ui-sdk/svelte/trigger-menu";
 	import type { TriggerDefinition } from "@ui-sdk/svelte/trigger-menu";
 
@@ -17,16 +16,17 @@
 		UserSuggestion,
 	} from "#lib/chat/completer.svelte.js";
 
+	import { emoteToken, mentionToken } from "#lib/chat/tokens.js";
+
 	import Avatar from "./ui/Avatar.svelte";
 
 	interface Props {
-		input: HTMLInputElement | null;
 		anchor: HTMLElement | null;
 		open?: boolean;
 		search: (trigger: Trigger, query: string) => Suggestion[];
 	}
 
-	let { input, anchor, open = $bindable(false), search }: Props = $props();
+	let { anchor, open = $bindable(false), search }: Props = $props();
 
 	const roleLabels: Record<NonNullable<UserSuggestion["role"]>, string> = {
 		broadcaster: "Broadcaster",
@@ -35,18 +35,18 @@
 	};
 
 	// Items are composed from the completer's ranked results, so the menu
-	// shouldn't filter them again. Emotes drop `:` once inserted.
+	// shouldn't filter them again.
 	const triggers: TriggerDefinition[] = [
 		{
 			char: "@",
 			filter: false,
-			insert: (item) => `@${item.value} `,
+			insert: (item) => mentionToken(item.value, item.label),
 		},
 		{
 			char: ":",
 			filter: false,
 			pattern: /\S/u,
-			insert: (item) => `${item.value} `,
+			insert: (item) => emoteToken(item.value),
 		},
 		{
 			char: "/",
@@ -57,8 +57,6 @@
 	];
 
 	let last: { key: string; suggestions: Suggestion[] } | null = null;
-
-	const editor = $derived(input ? textFieldAdapter(input) : undefined);
 
 	// List state changes with every highlight move, so only search again when
 	// the query does.
@@ -122,7 +120,7 @@
 	{/if}
 {/snippet}
 
-<TriggerMenu {editor} {triggers} onOpenChange={() => (last = null)} bind:open>
+<TriggerMenu {triggers} onOpenChange={() => (last = null)} bind:open>
 	<TriggerMenuStatus class="sr-only" />
 
 	<TriggerMenuContent

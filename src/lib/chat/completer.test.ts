@@ -1,3 +1,10 @@
+import {
+	toText,
+	type TextRange,
+	type Token,
+	type TokenInputController,
+	type TokenInputValue,
+} from "@ui-sdk/core/token-input";
 import type { Emote } from "@usehyperion/types";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -6,6 +13,7 @@ import type { Chat } from "../models/chat.svelte.js";
 import type { Viewer } from "../models/viewer.svelte.js";
 
 import { Completer } from "./completer.svelte.js";
+import { chatCodec } from "./tokens.js";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("#lib/log.js"));
@@ -21,7 +29,8 @@ vi.mock(import("#lib/commands/index.js"), () => ({
 }));
 
 let chat: Chat;
-let input: HTMLInputElement;
+let input: FakeInput;
+let completer: Completer;
 
 beforeEach(() => {
 	const viewers = new Map([
@@ -32,7 +41,6 @@ beforeEach(() => {
 	// Only what the completer reads.
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	chat = {
-		value: "",
 		channel: {
 			emotes: new Map([
 				["Kappa", emote("Kappa")],
@@ -43,17 +51,41 @@ beforeEach(() => {
 		},
 	} as unknown as Chat;
 
-	const fake = {
-		selectionStart: 0,
-		focus() {},
-		setSelectionRange(start: number) {
-			fake.selectionStart = start;
-		},
+	input = new FakeInput();
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	completer = new Completer(chat, input as unknown as TokenInputController);
+});
+
+// Holds the value as single characters and tokens, so offsets match the
+// editor's, where a token counts as one.
+class FakeInput {
+	public value: TokenInputValue = [];
+	public caret = 0;
+
+	public editor = {
+		selection: () => ({ start: this.caret, end: this.caret }),
 	};
 
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	input = fake as unknown as HTMLInputElement;
-});
+	public getValue() {
+		return this.value;
+	}
+
+	public insert(content: TokenInputValue, { at }: { at: TextRange }) {
+		const inserted = units(content);
+		const next = units(this.value);
+
+		next.splice(at.start, at.end - at.start, ...inserted);
+
+		this.value = next;
+		this.caret = at.start + inserted.length;
+	}
+}
+
+function units(value: TokenInputValue) {
+	return value.flatMap<string | Token>((part) =>
+		typeof part === "string" ? part.split("") : [part],
+	);
+}
 
 function emote(name: string): Emote {
 	return {
@@ -77,41 +109,42 @@ function viewer(login: string, displayName: string) {
 	} as unknown as Viewer;
 }
 
-function type(completer: Completer, text: string, cursor = text.length) {
+function type(text: string, cursor = text.length) {
 	completer.reset();
-	chat.value = text;
-	input.selectionStart = cursor;
+	input.value = [text];
+	input.caret = cursor;
+}
+
+function text() {
+	return toText(input.getValue(), chatCodec(chat));
 }
 
 describe("Completer", () => {
 	it("replaces the inserted suggestion when cycling", () => {
-		const completer = new Completer(chat, input);
-		type(completer, "hi Kap");
+		type("hi Kap");
 
 		completer.tab(false);
-		expect(chat.value).toBe("hi Kappa ");
+		expect(text()).toBe("hi Kappa ");
 
 		completer.tab(false);
-		expect(chat.value).toBe("hi KappaPride ");
+		expect(text()).toBe("hi KappaPride ");
 
 		completer.tab(true);
-		expect(chat.value).toBe("hi Kappa ");
+		expect(text()).toBe("hi Kappa ");
 	});
 
 	it("keeps the text after the cursor when cycling", () => {
-		const completer = new Completer(chat, input);
-		type(completer, "Kap world", 3);
+		type("Kap world", 3);
 
 		completer.tab(false);
-		expect(chat.value).toBe("Kappa world");
+		expect(text()).toBe("Kappa world");
 
 		completer.tab(false);
-		expect(chat.value).toBe("KappaPride world");
+		expect(text()).toBe("KappaPride world");
 	});
 
 	it("suggests each name once", () => {
-		const completer = new Completer(chat, input);
-		type(completer, "Kap");
+		type("Kap");
 
 		completer.tab(false);
 
@@ -123,18 +156,25 @@ describe("Completer", () => {
 	});
 
 	it("mentions users with localized names by login", () => {
-		const completer = new Completer(chat, input);
-		type(completer, "hey @ali");
+		type("hey @ali");
 
 		completer.tab(false);
-		expect(chat.value).toBe("hey @alice ");
+		expect(text()).toBe("hey @alice ");
+		expect(input.value).toContainEqual({ type: "mention", value: "alice", label: "@アリス" });
+	});
+
+	it("completes the word after a token", () => {
+		input.value = ["hi ", { type: "emote", value: "Kappa", label: "Kappa" }, " Kap"];
+		input.caret = 8;
+
+		completer.tab(false);
+		expect(text()).toBe("hi Kappa Kappa ");
 	});
 
 	it("does nothing in the middle of a word", () => {
-		const completer = new Completer(chat, input);
-		type(completer, "Kappa", 2);
+		type("Kappa", 2);
 
 		completer.tab(false);
-		expect(chat.value).toBe("Kappa");
+		expect(text()).toBe("Kappa");
 	});
 });
