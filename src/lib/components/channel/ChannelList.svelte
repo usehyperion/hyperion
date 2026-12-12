@@ -11,6 +11,9 @@
 	import Separator from "../ui/Separator.svelte";
 	import ChannelListItem from "./ChannelListItem.svelte";
 
+	const CLICK_GAP = 4;
+	let press: PointerEvent | null = null;
+
 	const sorted = $derived(
 		app.channels
 			.values()
@@ -38,10 +41,15 @@
 		for (const channel of sorted) {
 			if (channel.id === app.user?.id) continue;
 
-			if (channel.pinned) pinned.channels.push(channel);
-			else if (channel.ephemeral) ephemeral.channels.push(channel);
-			else if (channel.stream) online.channels.push(channel);
-			else offline.channels.push(channel);
+			if (channel.pinned) {
+				pinned.channels.push(channel);
+			} else if (channel.ephemeral) {
+				ephemeral.channels.push(channel);
+			} else if (channel.stream) {
+				online.channels.push(channel);
+			} else {
+				offline.channels.push(channel);
+			}
 		}
 
 		pinned.channels.sort(
@@ -51,9 +59,32 @@
 		return [pinned, ephemeral, online, offline].filter((g) => g.channels.length);
 	});
 
+	function onPinnedPointerDown(event: PointerEvent) {
+		press = event.button === 0 ? event : null;
+	}
+
+	function onPinnedPointerUp(event: PointerEvent) {
+		if (!press || !(event.target instanceof Element)) return;
+
+		const moved = Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY);
+		press = null;
+
+		if (moved > CLICK_GAP) return;
+
+		const id = event.target.closest(".ssl-item")?.id;
+		const channel = id ? app.channels.get(id) : undefined;
+
+		if (channel) {
+			void app.open(channel);
+		}
+	}
+
 	function reorderPinned(event: SortableList.RootEvents["ondragend"], channels: Channel[]) {
 		const { draggedItemIndex, targetItemIndex, isCanceled } = event;
-		if (isCanceled || targetItemIndex === null || draggedItemIndex === targetItemIndex) return;
+
+		if (isCanceled || targetItemIndex === null || draggedItemIndex === targetItemIndex) {
+			return;
+		}
 
 		const ids = sortItems(
 			channels.map((channel) => channel.id),
@@ -77,19 +108,28 @@
 
 	<div class="py-1">
 		{#if group.type === "Pinned"}
-			<SortableList.Root
-				gap={0}
-				hasLockedAxis
-				hasBounds
-				aria-label="Pinned channels"
-				ondragend={(event) => reorderPinned(event, group.channels)}
+			<!-- Stopping clicks keeps a click that does reach the channel from opening it twice. -->
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<div
+				onpointerdowncapture={onPinnedPointerDown}
+				onpointerupcapture={onPinnedPointerUp}
+				onclickcapture={(event) => event.stopPropagation()}
 			>
-				{#each group.channels as channel, i (channel.user.id)}
-					<SortableList.Item id={channel.id} index={i}>
-						<ChannelListItem {channel} />
-					</SortableList.Item>
-				{/each}
-			</SortableList.Root>
+				<SortableList.Root
+					gap={0}
+					hasLockedAxis
+					hasBounds
+					aria-label="Pinned channels"
+					ondragend={(event) => reorderPinned(event, group.channels)}
+				>
+					{#each group.channels as channel, i (channel.user.id)}
+						<SortableList.Item id={channel.id} index={i}>
+							<ChannelListItem {channel} />
+						</SortableList.Item>
+					{/each}
+				</SortableList.Root>
+			</div>
 		{:else}
 			{#each group.channels as channel (channel.user.id)}
 				<div animate:flip={{ duration: 500 }}>
