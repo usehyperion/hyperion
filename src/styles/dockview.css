@@ -1,9 +1,5 @@
 @import "dockview/dist/styles/dockview.css";
 
-/*
- * Dockview's themes only set variables, so this one maps them onto the app's
- * tokens and follows the light and dark modes with them.
- */
 .dockview-theme-hyperion {
 	--dv-tabs-and-actions-container-font-size: var(--text-body);
 	--dv-tabs-and-actions-container-height: 2rem;
@@ -16,55 +12,141 @@
 	--dv-spacing-padding: 0;
 	--dv-overlay-z-index: 999;
 
-	--dv-group-view-background-color: var(--color-surface-0);
-	--dv-tabs-and-actions-container-background-color: var(--color-surface-1);
-	--dv-activegroup-visiblepanel-tab-background-color: var(--color-surface-0);
-	--dv-activegroup-hiddenpanel-tab-background-color: transparent;
-	--dv-inactivegroup-visiblepanel-tab-background-color: var(--color-surface-0);
-	--dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+	--dv-group-view-background-color: var(--color-surface-1);
+	--dv-tabs-and-actions-container-background-color: var(--color-surface-0);
+
+	--dv-activegroup-visiblepanel-tab-background-color: var(--color-surface-2);
 	--dv-activegroup-visiblepanel-tab-color: var(--color-fg);
+	--dv-activegroup-hiddenpanel-tab-background-color: transparent;
 	--dv-activegroup-hiddenpanel-tab-color: var(--color-fg-muted);
+
+	--dv-inactivegroup-visiblepanel-tab-background-color: var(--color-surface-1);
 	--dv-inactivegroup-visiblepanel-tab-color: var(--color-fg-muted);
+	--dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
 	--dv-inactivegroup-hiddenpanel-tab-color: var(--color-fg-faint);
+
 	--dv-tab-divider-color: var(--color-line);
-	--dv-icon-hover-background-color: var(--color-surface-2);
+	--dv-icon-hover-background-color: var(--color-surface-3);
 
 	--dv-separator-border: var(--color-line);
 	--dv-sash-color: transparent;
 	--dv-sash-border-radius: 0;
-	--dv-active-sash-color: var(--color-accent);
-	--dv-active-sash-transition-duration: 0.1s;
-	--dv-active-sash-transition-delay: 0.3s;
+	--dv-active-sash-color: var(--color-info);
+	--dv-active-sash-transition-duration: 100ms;
+	--dv-active-sash-transition-delay: 150ms;
 
-	--dv-drag-over-background-color: color-mix(in oklab, var(--color-fg) 12%, transparent);
-	--dv-drag-over-border-color: var(--color-fg);
+	--dv-drag-over-background-color: transparent;
+	--dv-drag-over-border-color: var(--color-info);
 	--dv-drag-over-border: none;
-	--dv-edge-dock-indicator-color: var(--color-accent);
+	--dv-edge-dock-indicator-color: var(--color-info);
 	--dv-edge-drop-strip-size: 8px;
 	--dv-paneview-active-outline-color: var(--color-focus);
 	--dv-paneview-header-border-color: var(--color-line);
 }
 
 .dockview-theme-hyperion .dv-tab {
-	border-right: 1px solid var(--color-line);
-	padding-inline: 0.5rem;
+	position: relative;
 	max-width: 12rem;
+	padding-inline: 0.625rem 0.375rem;
+	border-right: 1px solid var(--color-line);
 	user-select: none;
+	transition-property: background-color, color;
+	transition-duration: 100ms;
+	transition-timing-function: var(--ease-out-quart);
+}
+
+.dockview-theme-hyperion .dv-groupview .dv-tabs-container > .dv-tab.dv-inactive-tab:hover {
+	background-color: color-mix(in oklab, var(--color-surface-0) 55%, transparent);
+	color: var(--color-fg);
+}
+
+.dockview-theme-hyperion .dv-groupview.dv-active-group .dv-tab.dv-active-tab::before {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	height: 2px;
+	background-color: var(--color-fg);
+	content: "";
 }
 
 .dockview-theme-hyperion .dv-tab:focus-visible::after,
 .dockview-theme-hyperion .dv-tab:has(:focus-visible)::after {
-	outline-color: var(--color-focus) !important;
+	outline: 1.5px solid var(--color-focus) !important;
+	outline-offset: -1.5px;
 }
 
-.dockview-theme-hyperion .dv-tabs-and-actions-container {
-	border-bottom: 1px solid var(--color-line);
+.dockview-theme-hyperion .dv-tabs-overflow-dropdown-default {
+	margin-inline: 0.25rem;
+	padding-inline: 0.375rem;
+	color: var(--color-fg-muted);
 }
 
-.dockview-theme-hyperion .dv-right-actions-container {
-	align-items: center;
-	gap: 0.125rem;
-	padding-inline: 0.25rem;
+.dockview-theme-hyperion .dv-tabs-overflow-dropdown-default:hover {
+	border-radius: 5px;
+	color: var(--color-fg);
+}
+
+.dockview-theme-hyperion .dv-tabs-overflow-container {
+	padding: 0.25rem;
+	border: 1px solid var(--color-line-strong);
+	border-radius: var(--radius-panel);
+	background-color: var(--color-surface-1);
+	box-shadow: var(--shadow-popup);
+}
+
+.dockview-theme-hyperion .dv-tabs-overflow-container .dv-tab {
+	height: var(--spacing-control);
+	max-width: none;
+	border: none;
+	border-radius: 5px;
+}
+
+.dockview-theme-hyperion .dv-tabs-overflow-container .dv-tab::before {
+	display: none;
+}
+
+.dockview-theme-hyperion
+	:is(.dv-drop-target-selection, .dv-drop-target-anchor):not(
+		.dv-drop-target-selection-line,
+		.dv-drop-target-anchor-line
+	)::after {
+	position: absolute;
+	inset: 0.25rem;
+	border: 1px solid color-mix(in oklab, var(--color-info) 75%, transparent);
+	border-radius: var(--radius-panel);
+	background-color: color-mix(in oklab, var(--color-info) 25%, transparent);
+	content: "";
+}
+
+.dockview-theme-hyperion :is(.dv-drop-target-selection-line, .dv-drop-target-anchor-line) {
+	--dv-drag-over-border-color: transparent;
+
+	&::after {
+		position: absolute;
+		border-radius: 9999px;
+		background-color: var(--color-info);
+		content: "";
+	}
+
+	&.dv-drop-target-left::after {
+		inset: 0.25rem auto 0.25rem -1.5px;
+		width: 2px;
+	}
+
+	&.dv-drop-target-right::after {
+		inset: 0.25rem -1.5px 0.25rem auto;
+		width: 2px;
+	}
+
+	&.dv-drop-target-top::after {
+		inset: -1.5px 0.25rem auto;
+		height: 2px;
+	}
+
+	&.dv-drop-target-bottom::after {
+		inset: auto 0.25rem -1.5px;
+		height: 2px;
+	}
 }
 
 .split-tab,
@@ -75,7 +157,7 @@
 .split-tab-content {
 	display: flex;
 	align-items: center;
-	gap: 0.375rem;
+	gap: 0.5rem;
 	min-width: 0;
 }
 
@@ -86,6 +168,12 @@
 	border-radius: 9999px;
 }
 
+.split-tab-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .split-tab-close {
 	display: flex;
 	width: 1.25rem;
@@ -94,26 +182,62 @@
 	align-items: center;
 	justify-content: center;
 	margin-inline-start: auto;
-	border-radius: 0.25rem;
+	border-radius: 5px;
+	color: var(--color-fg-muted);
 	opacity: 0;
-}
+	transition-property: background-color, color, opacity;
+	transition-duration: 100ms;
+	transition-timing-function: var(--ease-out-quart);
 
-.split-tab-close:hover {
-	background-color: var(--color-surface-2);
-}
+	&:hover {
+		background-color: var(--color-surface-3);
+		color: var(--color-fg);
+	}
 
-.split-tab-close svg {
-	width: 0.75rem;
-	height: 0.75rem;
-}
+	&:focus-visible {
+		outline: 1.5px solid var(--color-focus);
+		outline-offset: -1.5px;
+	}
 
-.split-view,
-.split-watermark {
-	height: 100%;
+	& svg {
+		width: 0.75rem;
+		height: 0.75rem;
+	}
 }
 
 .dv-tab:hover .split-tab-close,
 .dv-active-tab .split-tab-close,
 .split-tab-close:focus-visible {
 	opacity: 1;
+}
+
+.split-actions {
+	display: flex;
+	height: 100%;
+	align-items: center;
+	gap: 0.125rem;
+	padding-inline: 0.375rem;
+	transition: opacity 100ms var(--ease-out-quart);
+}
+
+.split-actions-divider {
+	width: 1px;
+	height: 1rem;
+	margin-inline: 0.25rem;
+	background-color: var(--color-line-strong);
+}
+
+.dv-groupview:not(.dv-active-group) .split-actions {
+	opacity: 0;
+}
+
+.dv-groupview:not(.dv-active-group)
+	.dv-tabs-and-actions-container:is(:hover, :focus-within)
+	.split-actions {
+	opacity: 1;
+}
+
+.split-view,
+.split-watermark {
+	height: 100%;
 }

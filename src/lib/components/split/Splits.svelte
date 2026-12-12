@@ -14,9 +14,6 @@
 	import Watermark from "./Watermark.svelte";
 
 	interface Props {
-		/**
-		 * Rendered when the layout has no groups.
-		 */
 		empty: Snippet;
 	}
 
@@ -27,6 +24,7 @@
 	const theme: DockviewTheme = {
 		name: "hyperion",
 		className: "dockview-theme-hyperion",
+		dndTabIndicator: "line",
 	};
 
 	function isChannelDrag(event: DragEvent | PointerEvent): event is DragEvent {

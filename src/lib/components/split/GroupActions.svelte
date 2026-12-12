@@ -34,6 +34,8 @@
 	<IconSplitDown aria-hidden="true" />
 </button>
 
+<span class="split-actions-divider" aria-hidden="true"></span>
+
 <button
 	class={action}
 	type="button"
