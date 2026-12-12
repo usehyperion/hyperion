@@ -33,16 +33,18 @@
 			draggable="false"
 		/>
 
-		<span class="truncate">{channel.user.displayName}</span>
+		<span class="split-tab-name" title={channel.user.displayName}>
+			{channel.user.displayName}
+		</span>
 	{:else}
-		<span class="truncate">{api.title}</span>
+		<span class="split-tab-name" title={api.title}>{api.title}</span>
 	{/if}
 
 	<button
 		class="split-tab-close"
 		type="button"
-		title="Close"
-		aria-label="Close"
+		title="Close tab"
+		aria-label="Close tab"
 		onpointerdown={(event) => event.stopPropagation()}
 		onclick={(event) => {
 			event.stopPropagation();

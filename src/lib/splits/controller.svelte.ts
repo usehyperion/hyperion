@@ -36,14 +36,12 @@ export class SplitController {
 	);
 
 	#api: DockviewApi | null = null;
-
 	#subscriptions: DockviewIDisposable[] = [];
 
 	/**
 	 * Changes made while no workspace is mounted, applied once one is.
 	 */
 	#pending: Action[] = [];
-
 	#restored = false;
 
 	public group(id: string): TabGroup | null {
@@ -184,7 +182,12 @@ export class SplitController {
 		const panel = api.getPanel(tab.id);
 
 		if (panel) {
-			panel.api.moveTo({ group, position: directionToPosition(direction), index });
+			panel.api.moveTo({
+				group,
+				position: directionToPosition(direction),
+				index,
+			});
+
 			return;
 		}
 

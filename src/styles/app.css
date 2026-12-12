@@ -45,6 +45,7 @@
 		--tint: oklch(0.21 0.006 286 / 4%);
 
 		--accent: oklch(0.54 0.24 293);
+		--info: oklch(0.56 0.13 250);
 		--focus: oklch(0.55 0.01 286);
 		--danger: oklch(0.55 0.21 27);
 		--live: oklch(0.55 0.21 27);
@@ -74,6 +75,7 @@
 		--tint: oklch(1 0 0 / 4%);
 
 		--accent: oklch(0.75 0.155 301);
+		--info: oklch(0.72 0.11 250);
 		--focus: oklch(0.72 0.006 286);
 		--danger: oklch(0.7 0.18 25);
 		--live: oklch(0.7 0.18 25);
@@ -121,6 +123,7 @@
 	--color-tint: var(--tint);
 
 	--color-accent: var(--accent);
+	--color-info: var(--info);
 	--color-focus: var(--focus);
 	--color-danger: var(--danger);
 	--color-live: var(--live);
