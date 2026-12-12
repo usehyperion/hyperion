@@ -242,30 +242,14 @@ class App {
 
 	public async closeTab(id: string) {
 		this.splits.closeTab(id);
-		await this.leaveClosed([id]);
+		await this.#leaveClosed([id]);
 	}
 
-	public async closePane(stackId: string) {
-		const ids = this.splits.stack(stackId)?.tabs ?? [];
+	public async closeGroup(id: string) {
+		const ids = this.splits.group(id)?.tabs ?? [];
 
-		this.splits.closeStack(stackId);
-		await this.leaveClosed(ids);
-	}
-
-	/**
-	 * Leaves the channels of closed tabs if the user wants that.
-	 */
-	public async leaveClosed(ids: string[]) {
-		if (!settings.state["splits.leaveOnClose"]) {
-			return;
-		}
-
-		await Promise.all(
-			ids.flatMap((id) => {
-				const channel = this.channels.get(id);
-				return channel ? [channel.leave()] : [];
-			}),
-		);
+		this.splits.closeGroup(id);
+		await this.#leaveClosed(ids);
 	}
 
 	/**
@@ -320,6 +304,22 @@ class App {
 		}
 
 		this.#followed = ids;
+	}
+
+	/**
+	 * Leaves the channels of closed tabs if the user wants that.
+	 */
+	async #leaveClosed(ids: string[]) {
+		if (!settings.state["splits.leaveOnClose"]) {
+			return;
+		}
+
+		await Promise.all(
+			ids.flatMap((id) => {
+				const channel = this.channels.get(id);
+				return channel ? [channel.leave()] : [];
+			}),
+		);
 	}
 
 	async #connectUntilReady() {

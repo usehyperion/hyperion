@@ -9,15 +9,20 @@
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconChat } from "#lib/icons.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
-	import { dockedRects, neighbor } from "#lib/splits/geometry.ts";
 
 	createHotkey("Mod+T", () => app.splits.split(app.splits.focused?.id, "right"));
 
 	createHotkey("Mod+W", async () => {
-		const active = app.splits.focused?.active;
+		const group = app.splits.focused;
 
-		if (active) {
-			await app.closeTab(active);
+		if (!group) {
+			return;
+		}
+
+		if (group.active) {
+			await app.closeTab(group.active);
+		} else {
+			await app.closeGroup(group.id);
 		}
 	});
 
@@ -34,19 +39,19 @@
 	]);
 
 	async function navigateTabs(offset: 1 | -1) {
-		const stack = app.splits.focused;
+		const group = app.splits.focused;
 
-		if (!stack?.active || stack.tabs.length < 2) {
+		if (!group?.active || group.tabs.length < 2) {
 			return;
 		}
 
-		const index = stack.tabs.indexOf(stack.active);
+		const index = group.tabs.indexOf(group.active);
 
 		if (index === -1) {
 			return;
 		}
 
-		const next = stack.tabs[(index + offset + stack.tabs.length) % stack.tabs.length];
+		const next = group.tabs[(index + offset + group.tabs.length) % group.tabs.length];
 
 		if (next) {
 			await app.activate(next);
@@ -54,20 +59,9 @@
 	}
 
 	function navigateSplit(direction: SplitDirection) {
-		const focused = app.splits.focused;
-
-		if (!focused) {
-			return;
+		if (app.splits.navigate(direction)) {
+			app.focused?.chat.input?.focus();
 		}
-
-		const id = neighbor(dockedRects(), focused.id, direction);
-
-		if (!id) {
-			return;
-		}
-
-		app.splits.focusedStackId = id;
-		app.focused?.chat.input?.focus();
 	}
 </script>
 
