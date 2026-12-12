@@ -200,6 +200,10 @@
 		outline-color: var(--color-focus);
 	}
 
+	html {
+		overscroll-behavior: none;
+	}
+
 	body {
 		background-color: var(--color-surface-0);
 		color: var(--color-fg);
