@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createDockview, type DockviewApi, type DockviewTheme } from "dockview";
-	import { getAllContexts, untrack, type Snippet } from "svelte";
+	import { getAllContexts, type Snippet } from "svelte";
 
 	import { app } from "#lib/app.svelte.js";
 	import { CHANNEL_MIME, createTab } from "#lib/splits/layout.js";
@@ -49,18 +49,11 @@
 		];
 	}
 
-	/**
-	 * Untracked since restoring and syncing the layout reads and writes the
-	 * stored layout, which would otherwise rerun the attachment forever.
-	 */
 	function dockview(node: HTMLElement) {
-		return untrack(() => mountDockview(node));
-	}
-
-	function mountDockview(node: HTMLElement) {
 		const api = createDockview(node, {
 			theme,
 			disableFloatingGroups: true,
+			defaultTabComponent: "channel",
 			createComponent: () =>
 				render(SplitView, context, (params) => ({ api: params.api }), "split-view"),
 			createTabComponent: () =>

@@ -7,6 +7,7 @@ import {
 	type DockviewIDisposable,
 	type Position,
 } from "dockview";
+import { untrack } from "svelte";
 
 import { log } from "#lib/log.js";
 import { storage } from "#lib/shell/stores.js";
@@ -215,11 +216,13 @@ export class SplitController {
 	}
 
 	#restore(api: DockviewApi) {
-		const workspace = storage.state.layout?.workspace;
+		// Untracked since syncing writes the stored layout, which would otherwise
+		// rerun the effect attaching the workspace forever.
+		const workspace = untrack(() => $state.snapshot(storage.state.layout?.workspace));
 
 		if (workspace) {
 			try {
-				api.fromJSON($state.snapshot(workspace));
+				api.fromJSON(workspace);
 			} catch (error) {
 				log.warn("Failed to restore the split layout", error);
 				api.clear();
