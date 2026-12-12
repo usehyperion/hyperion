@@ -200,7 +200,7 @@
 
 			{#if emote}
 				<TokenInputToken
-					class="-my-1 inline-grid rounded-sm align-middle data-selected:bg-fg/20"
+					class="inline-flex h-lh items-center rounded-sm align-top data-selected:bg-fg/20"
 				>
 					<EmoteLayers class="h-7 w-auto" {emote} layers={[]} size="display" />
 				</TokenInputToken>
