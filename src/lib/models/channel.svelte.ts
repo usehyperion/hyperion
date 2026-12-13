@@ -67,9 +67,9 @@ export class Channel implements Core.Channel {
 	public readonly pinned: boolean;
 
 	/**
-	 * The stream associated with the channel if it's currently live.
+	 * The channel's stream, which is offline and empty until it's loaded.
 	 */
-	public stream = $state<Stream | null>(null);
+	public stream: Stream;
 
 	/**
 	 * The poll associated with the channel if one is currently active.
@@ -104,10 +104,10 @@ export class Channel implements Core.Channel {
 	public constructor(
 		public readonly client: TwitchClient,
 		public readonly user: User,
-		stream: Stream | null = null,
+		stream?: Stream,
 	) {
 		this.id = user.id;
-		this.stream = stream;
+		this.stream = $state(stream ?? Stream.empty(user.id));
 
 		this.chat = new Chat(this);
 		this.badges = new ChannelBadgeManager(this);
@@ -239,13 +239,14 @@ export class Channel implements Core.Channel {
 		}
 	}
 
-	/**
-	 * Retrieves the stream of the channel; `null` if it's offline.
-	 */
 	public async fetchStream() {
 		const { user } = await this.client.gql(streamQuery, { id: this.id });
 
-		this.stream = user?.stream ? Stream.from(this.id, user.stream, user.channel) : null;
+		if (user) {
+			this.stream = Stream.from(this.id, user);
+		} else {
+			this.stream.end();
+		}
 
 		return this.stream;
 	}

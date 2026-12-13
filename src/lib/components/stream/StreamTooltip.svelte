@@ -42,7 +42,7 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			class="channel-list-item group/item relative flex cursor-pointer items-center justify-center py-1.5"
-			data-live={!!channel.stream}
+			data-live={channel.stream.live}
 			data-pinned={channel.pinned || undefined}
 			data-ephemeral={channel.ephemeral || undefined}
 			{...props}
@@ -75,7 +75,7 @@
 {/snippet}
 
 {#snippet details()}
-	{#if channel.stream}
+	{#if channel.stream.live}
 		<div class="space-y-0.5">
 			{#if !sidebar.collapsed}
 				<div class="flex items-center gap-1">
@@ -84,7 +84,8 @@
 					<div
 						class="stream-tooltip-channel overflow-hidden text-ellipsis whitespace-nowrap text-accent"
 					>
-						{channel.user.displayName} &bullet; {channel.stream.game.name}
+						{channel.user.displayName}{#if channel.stream.game}
+							&bullet; {channel.stream.game.name}{/if}
 					</div>
 				</div>
 			{/if}

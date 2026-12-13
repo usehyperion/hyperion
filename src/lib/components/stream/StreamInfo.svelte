@@ -1,16 +1,30 @@
 <script lang="ts">
-	import type { Stream } from "#lib/models/stream.svelte.ts";
-	import { IconCategory, IconExpand, IconPopout } from "#lib/icons.ts";
+	import dayjs from "dayjs";
+
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import { IconCategory, IconChannels, IconExpand, IconPopout, IconUptime } from "#lib/icons.ts";
+	import { everyMinute } from "#lib/util/clock.ts";
 
 	import Popover from "../ui/Popover.svelte";
 
 	interface Props {
-		stream: Stream;
-		username: string;
+		channel: Channel;
 		anchor?: HTMLElement | null;
 	}
 
-	const { stream, username, anchor }: Props = $props();
+	const { channel, anchor }: Props = $props();
+
+	const stream = $derived(channel.stream);
+	const username = $derived(channel.user.username);
+	const imageUrl = $derived(stream.live ? stream.thumbnailUrl : stream.offlineImageUrl);
+
+	const lastLive = $derived.by(() => {
+		if (!stream.startedAt) {
+			return "Offline";
+		}
+
+		return `Last live ${dayjs(stream.startedAt).from(everyMinute.now)}`;
+	});
 </script>
 
 <Popover
@@ -29,7 +43,9 @@
 			type="button"
 			aria-label="Stream info: {stream.title}"
 		>
-			<span class="truncate text-fg">{stream.title}</span>
+			<span class={["truncate", stream.live ? "text-fg" : "text-fg-muted"]}
+				>{stream.title}</span
+			>
 
 			<IconExpand class="ms-auto size-3 shrink-0 text-fg-faint" aria-hidden="true" />
 		</button>
@@ -37,19 +53,19 @@
 
 	<div class="@container">
 		<div class="flex flex-col gap-2 @md:flex-row @md:items-start">
-			{#if stream.thumbnailUrl}
-				<a
-					class="group relative block w-full shrink-0 overflow-hidden rounded-control border border-line bg-surface-2 control-focus @md:w-56"
-					href="https://www.twitch.tv/{username}"
-					target="_blank"
-					rel="noopener noreferrer"
-					draggable="false"
-					aria-label="Watch {username} on Twitch"
-					data-bare
-				>
+			<a
+				class="group relative block w-full shrink-0 overflow-hidden rounded-control border border-line bg-surface-2 control-focus @md:w-56"
+				href="https://www.twitch.tv/{username}"
+				target="_blank"
+				rel="noopener noreferrer"
+				draggable="false"
+				aria-label="{stream.live ? 'Watch' : 'Open'} {username} on Twitch"
+				data-bare
+			>
+				{#if imageUrl}
 					<img
 						class="aspect-video w-full object-cover"
-						src={stream.thumbnailUrl}
+						src={imageUrl}
 						alt=""
 						width="640"
 						height="360"
@@ -57,38 +73,62 @@
 						decoding="async"
 						draggable="false"
 					/>
-
-					<span
-						class="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/50 text-detail font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+				{:else}
+					<div
+						class="stream-thumbnail-placeholder flex aspect-video w-full flex-col items-center justify-center gap-1.5 text-detail text-fg-faint"
 						aria-hidden="true"
 					>
-						<IconPopout class="size-4" />
-						Watch on Twitch
-					</span>
-				</a>
-			{/if}
+						<IconChannels class="size-6" />
+						{stream.live ? "No preview" : "Offline"}
+					</div>
+				{/if}
+
+				<span
+					class="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/50 text-detail font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+					aria-hidden="true"
+				>
+					<IconPopout class="size-4" />
+					{stream.live ? "Watch" : "Open"} on Twitch
+				</span>
+			</a>
 
 			<div class="min-w-0 space-y-2">
 				<p class="text-body font-medium wrap-break-word">{stream.title}</p>
 
-				<div class="flex items-center gap-1 text-detail text-accent">
-					<IconCategory class="shrink-0" />
+				{#if stream.game}
+					<div class="flex items-center gap-1 text-detail text-accent">
+						<IconCategory class="shrink-0" />
 
-					{#if stream.game.slug}
-						<a
-							class="truncate hover:underline"
-							title={stream.game.name}
-							href="https://www.twitch.tv/directory/category/{stream.game.slug}"
-							target="_blank"
-							rel="noopener noreferrer"
-							data-bare
+						{#if stream.game.slug}
+							<a
+								class="truncate hover:underline"
+								title={stream.game.name}
+								href="https://www.twitch.tv/directory/category/{stream.game.slug}"
+								target="_blank"
+								rel="noopener noreferrer"
+								data-bare
+							>
+								{stream.game.name}
+							</a>
+						{:else}
+							<span class="truncate">{stream.game.name}</span>
+						{/if}
+					</div>
+				{/if}
+
+				{#if !stream.live}
+					<div class="flex items-center gap-1 text-detail text-fg-muted">
+						<IconUptime class="shrink-0 text-fg-faint" aria-hidden="true" />
+
+						<span
+							title={stream.startedAt
+								? dayjs(stream.startedAt).format("LLL")
+								: undefined}
 						>
-							{stream.game.name}
-						</a>
-					{:else}
-						<span class="truncate">{stream.game.name}</span>
-					{/if}
-				</div>
+							{lastLive}
+						</span>
+					</div>
+				{/if}
 
 				{@render tags()}
 			</div>

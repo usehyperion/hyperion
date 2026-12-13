@@ -89,7 +89,7 @@
 						class="mx-auto flex max-w-max items-center gap-2 rounded bg-surface-0 px-2 py-1"
 					>
 						<Avatar
-							class={["size-6", !channel.stream && "grayscale"]}
+							class={["size-6", !channel.stream.live && "grayscale"]}
 							src={channel.user.avatarUrl}
 							alt={channel.user.displayName}
 							width="150"

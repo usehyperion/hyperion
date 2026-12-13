@@ -14,7 +14,7 @@ export default defineHandler("irc", {
 
 		const message = await UserMessage.fromIrc(channel, data);
 
-		if (message.event?.type === "raid" && !data.is_recent && channel.stream) {
+		if (message.event?.type === "raid" && !data.is_recent && channel.stream.live) {
 			channel.stream.viewers += message.event.viewer_count;
 		}
 
