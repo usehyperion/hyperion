@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { TokenInputController } from "@ui-sdk/core/token-input";
 import type { Component, ComponentProps } from "svelte";
 
 import { app } from "#lib/app.svelte.js";
@@ -86,7 +87,7 @@ export class Chat {
 	 * What the current user has entered in the chat.
 	 */
 	public history: string[] = [];
-	public input = $state<HTMLInputElement | null>(null);
+	public input = $state<TokenInputController | null>(null);
 
 	public value = $state("");
 	public pinned = $state<Pin | null>(null);

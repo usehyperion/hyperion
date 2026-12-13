@@ -92,6 +92,12 @@ export default {
 					max: 10,
 					step: 1,
 				},
+				{
+					id: "chat.emotes.inputPreviews",
+					type: "switch",
+					label: "Preview emotes while typing",
+					description: "Show emotes as images in the message box as you type.",
+				},
 			],
 		},
 		{
