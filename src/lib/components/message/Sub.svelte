@@ -37,12 +37,12 @@
 	<div class="flex gap-1">
 		{#if sub.type === "sub_or_resub" || sub.type === "prime_paid_upgrade" || sub.type === "gift_paid_upgrade"}
 			{#if sub.type === "sub_or_resub" && sub.sub_plan === "Prime"}
-				<PrimeCrown class="fill-current" />
+				<PrimeCrown class="first-line-icon fill-current" />
 			{:else}
-				<IconSubscriber class="mt-0.5 shrink-0" />
+				<IconSubscriber class="first-line-icon" />
 			{/if}
 		{:else}
-			<IconGiftSub class="mt-px shrink-0" />
+			<IconGiftSub class="first-line-icon" />
 		{/if}
 
 		{#if sub.type === "sub_or_resub"}

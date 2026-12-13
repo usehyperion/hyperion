@@ -272,3 +272,10 @@
 		animation-range: calc(100% - calc(var(--spacing) * 24));
 	}
 }
+
+@utility first-line-icon {
+	flex-shrink: 0;
+	width: var(--icon-size, 1em);
+	height: var(--icon-size, 1em);
+	margin-block-start: calc((1lh - var(--icon-size, 1em)) / 2);
+}

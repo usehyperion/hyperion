@@ -65,7 +65,7 @@
 		>
 			{#if type === "bits_badge_tier"}
 				<div class="flex gap-1">
-					<IconBitsBadge class="mt-0.5 shrink-0" />
+					<IconBitsBadge class="first-line-icon" />
 
 					<p>
 						<Username user={message.author} />
@@ -78,7 +78,7 @@
 				{@const amount = message.event.donation_amount / 10 ** message.event.exponent}
 
 				<div class="flex gap-1">
-					<IconCharity class="mt-0.5 shrink-0" />
+					<IconCharity class="first-line-icon" />
 
 					<div class="flex flex-col gap-0.5">
 						<Username user={message.author} />
@@ -144,7 +144,7 @@
 				</p>
 			{:else if type === "watch_streak"}
 				<div class="flex gap-1">
-					<IconWatchStreak class="mt-0.5 shrink-0" />
+					<IconWatchStreak class="first-line-icon" />
 
 					<p>
 						<Username user={message.author} />

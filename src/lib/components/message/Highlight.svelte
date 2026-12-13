@@ -53,8 +53,8 @@
 			<div
 				class="highlight-header flex items-center bg-surface-2 px-2.5 py-1.5 text-detail font-medium"
 			>
-				<div class="flex items-center">
-					<decoration.icon class="mr-2 size-4" />
+				<div class="flex">
+					<decoration.icon class="first-line-icon mr-2 [--icon-size:--spacing(4)]" />
 
 					{decoration.label}
 
