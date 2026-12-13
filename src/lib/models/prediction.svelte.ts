@@ -21,7 +21,11 @@ export interface PredictionOutcome {
 }
 
 export function duelColor(index: number, count: number): "BLUE" | "PINK" | null {
-	return count !== 2 ? null : index === 0 ? "BLUE" : "PINK";
+	if (count !== 2) {
+		return null;
+	}
+
+	return index === 0 ? "BLUE" : "PINK";
 }
 
 function fromGql(channel: string, prediction: PredictionDetails): ApiPrediction {

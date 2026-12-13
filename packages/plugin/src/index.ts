@@ -146,7 +146,7 @@ export interface EmoteProviderOptions {
 
 	/**
 	 * How many seconds the app uses cached emotes before it fetches them again. Pass `false` to
-	 * cache emotes yourself with {@linkcode Plugin.cache}, for example to check whether they changed
+	 * cache emotes yourself with {@linkcode Plugin.cache}, for example to check if they changed
 	 * rather than refetching them after a fixed time.
 	 *
 	 * @default 300 // 5 minutes

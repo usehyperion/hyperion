@@ -341,16 +341,17 @@ export class SplitController {
 	}
 
 	#findSplit(splitId: string): Split | null {
-		const walk = (node: SplitNode | null): Split | null => {
+		function walk(node: SplitNode | null): Split | null {
 			if (!node || tree.isLeaf(node)) {
 				return null;
 			}
+
 			if (node.id === splitId) {
 				return node;
 			}
 
 			return walk(node.before) ?? walk(node.after);
-		};
+		}
 
 		return walk(this.root);
 	}
@@ -386,12 +387,15 @@ export class SplitController {
 		if (x < hEdge) {
 			return "left";
 		}
+
 		if (x > rect.width - hEdge) {
 			return "right";
 		}
+
 		if (y < vEdge) {
 			return "top";
 		}
+
 		if (y > rect.height - vEdge) {
 			return "bottom";
 		}

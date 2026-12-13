@@ -63,6 +63,7 @@ export function parseScalar(spec: ScalarArg, token: string) {
 	if (spec.type === "bool") {
 		return parseBool(token);
 	}
+
 	if (spec.off && parseBool(token) === false) {
 		return 0;
 	}

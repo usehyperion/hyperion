@@ -21,6 +21,7 @@
 				if (a.stream && !b.stream) {
 					return -1;
 				}
+
 				if (!a.stream && b.stream) {
 					return 1;
 				}

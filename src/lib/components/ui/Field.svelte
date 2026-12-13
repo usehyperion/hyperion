@@ -44,7 +44,8 @@
 		row: "flex items-center justify-between gap-4",
 	};
 
-	// A wrapping label names its control with all of its text, so point the control at the label and description parts instead.
+	// A wrapping label names its control with all of its text, so point the control at the label
+	// and description parts instead.
 	function wire(node: HTMLElement) {
 		const control = node.querySelector<HTMLElement>(
 			"[role=radio], [role=checkbox], [role=switch], input, button",

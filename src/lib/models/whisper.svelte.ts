@@ -27,8 +27,8 @@ export interface WhisperMessage {
  * Where a whisper is in loading its message history.
  *
  * - `unloaded`: only the preview is known; live messages update the preview.
- * - `loading`: the history request is in flight; live messages are buffered so they can be merged in
- *   once it resolves.
+ * - `loading`: the history request is in flight; live messages are buffered to be merged in once it
+ *   resolves.
  * - `loaded`: live messages are appended to the loaded messages.
  */
 type HistoryState =
@@ -131,6 +131,7 @@ export class Whisper {
 		if (this.#history.status === "loaded") {
 			return Promise.resolve();
 		}
+
 		if (this.#history.status === "loading") {
 			return this.#history.request;
 		}

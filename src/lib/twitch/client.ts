@@ -29,7 +29,11 @@ export class TwitchClient {
 	 */
 	public token: string | null = null;
 
-	public constructor(private readonly onRevoked: () => void) {}
+	readonly #onRevoked: () => void;
+
+	public constructor(onRevoked: () => void) {
+		this.#onRevoked = onRevoked;
+	}
 
 	public async gql<T, U>(
 		query: TadaDocumentNode<T, U>,
@@ -49,7 +53,7 @@ export class TwitchClient {
 			});
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 401 && this.token === token) {
-				this.onRevoked();
+				this.#onRevoked();
 			}
 
 			throw error;

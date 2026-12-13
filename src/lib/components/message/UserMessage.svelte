@@ -36,9 +36,11 @@
 		if (message.viewer.monitored) {
 			return "Monitoring";
 		}
+
 		if (message.viewer.restricted) {
 			return "Restricted";
 		}
+
 		if (message.viewer.possibleBanEvader) {
 			return "Possible Ban Evader";
 		}

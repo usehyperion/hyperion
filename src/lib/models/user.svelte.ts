@@ -233,13 +233,15 @@ export class User implements Core.User {
 			return null;
 		}
 
-		const type = rel.sub?.gift?.isGift
-			? "gift"
-			: rel.sub?.purchasedWithPrime
-				? "prime"
-				: rel.sub?.tier
-					? "paid"
-					: null;
+		let type: RelationshipSubscription["type"] = null;
+
+		if (rel.sub?.gift?.isGift) {
+			type = "gift";
+		} else if (rel.sub?.purchasedWithPrime) {
+			type = "prime";
+		} else if (rel.sub?.tier) {
+			type = "paid";
+		}
 
 		this.relationships.set(channel.id, {
 			badges: channelViewer.earnedBadges?.map(Badge.fromGql) ?? [],

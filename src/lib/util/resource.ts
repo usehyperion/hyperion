@@ -10,7 +10,7 @@ export interface Once<T> {
 export function once<T>(load: () => Promise<T>): Once<T> {
 	let pending: Promise<T> | null = null;
 
-	const run = () => {
+	function run() {
 		if (pending) {
 			return pending;
 		}
@@ -25,7 +25,7 @@ export function once<T>(load: () => Promise<T>): Once<T> {
 		pending = current;
 
 		return current;
-	};
+	}
 
 	return Object.assign(run, {
 		reset() {

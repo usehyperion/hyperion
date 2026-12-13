@@ -61,6 +61,22 @@ function toContent(suggestion: Suggestion): string | Token {
 	}
 }
 
+function roleOf(viewer: Viewer): UserSuggestion["role"] {
+	if (viewer.broadcaster) {
+		return "broadcaster";
+	}
+
+	if (viewer.moderator) {
+		return "moderator";
+	}
+
+	if (viewer.vip) {
+		return "vip";
+	}
+
+	return undefined;
+}
+
 function isTrigger(char: string): char is Trigger {
 	return char === "@" || char === ":" || char === "/";
 }
@@ -70,6 +86,9 @@ export class Completer {
 	public current = $state(0);
 	public suggestions = $state<Suggestion[]>([]);
 
+	readonly #chat: Chat;
+	readonly #input: TokenInputController;
+
 	#options: Record<Trigger, SearchOptions<any>>;
 
 	// Where the inserted suggestion and its trailing space are while cycling.
@@ -77,15 +96,15 @@ export class Completer {
 
 	// Debounced so a burst of keystrokes collapses into a single batched request.
 	#hydrateAvatars = debounce((users: User[]) => {
-		this.chat.channel.client.users
+		this.#chat.channel.client.users
 			.fetchAvatars(users)
 			.catch(log.swallow("Failed to load avatars"));
 	}, 200);
 
-	public constructor(
-		private readonly chat: Chat,
-		private readonly input: TokenInputController,
-	) {
+	public constructor(chat: Chat, input: TokenInputController) {
+		this.#chat = chat;
+		this.#input = input;
+
 		const commandOptions: SearchOptions<Command> = {
 			source: () => commands.filter((command) => hasPermission(command, chat.channel)),
 			comparee: (item) => item.name,
@@ -127,13 +146,7 @@ export class Completer {
 				display: item.user.displayName,
 				style: item.user.style,
 				user: item.user,
-				role: item.broadcaster
-					? "broadcaster"
-					: item.moderator
-						? "moderator"
-						: item.vip
-							? "vip"
-							: undefined,
+				role: roleOf(item),
 			}),
 		};
 
@@ -199,7 +212,7 @@ export class Completer {
 		}
 
 		const content = toContent(suggestion);
-		this.input.insert([content, " "], { at: { start, end } });
+		this.#input.insert([content, " "], { at: { start, end } });
 
 		const length = typeof content === "string" ? content.length : 1;
 		this.#span = { start, end: start + length + 1 };
@@ -221,8 +234,8 @@ export class Completer {
 	}
 
 	#read() {
-		const text = plainText(this.input.getValue());
-		const caret = this.input.editor.selection()?.start ?? text.length;
+		const text = plainText(this.#input.getValue());
+		const caret = this.#input.editor.selection()?.start ?? text.length;
 
 		return { text, caret };
 	}

@@ -16,6 +16,7 @@ function describe(cause: unknown): string {
 	if (cause instanceof Error) {
 		return cause.toString();
 	}
+
 	if (typeof cause === "string") {
 		return cause;
 	}

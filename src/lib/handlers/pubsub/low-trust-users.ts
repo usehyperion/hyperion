@@ -49,7 +49,13 @@ export default defineHandler("pubsub", {
 		const viewer = await channel.viewers.fetch(target_user_id);
 		const moderator = await channel.viewers.fetch(updated_by.id);
 
-		const previous = viewer.monitored ? "monitoring" : viewer.restricted ? "restricting" : null;
+		let previous: (typeof TREATMENT_NAMES)[keyof typeof TREATMENT_NAMES] = null;
+
+		if (viewer.monitored) {
+			previous = "monitoring";
+		} else if (viewer.restricted) {
+			previous = "restricting";
+		}
 
 		const current = TREATMENT_NAMES[treatment];
 

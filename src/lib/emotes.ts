@@ -167,8 +167,7 @@ interface EmoteSource {
 }
 
 /**
- * Splits an emote's {@linkcode Emote.srcset} into its candidate urls and the pixel densities they're
- * for.
+ * Splits an emote's {@linkcode Emote.srcset} into its candidate urls and their pixel densities.
  */
 export function emoteSources(emote: Pick<Emote, "srcset">): EmoteSource[] {
 	return emote.srcset.map((candidate) => {

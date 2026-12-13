@@ -74,9 +74,15 @@ export default defineConfig({
 	lint: oxlint(
 		{ perfectionist: true },
 		{
+			options: {
+				typeAware: true,
+			},
 			rules: {
+				"@stylistic/no-mixed-spaces-and-tabs": ["error", "smart-tabs"],
+				"no-shadow": "allow",
 				"no-underscore-dangle": ["error", { allow: ["__typename"] }],
 				"import/no-unassigned-import": "allow",
+				"typescript/no-floating-promises": "allow",
 				"unicorn/filename-case": [
 					"error",
 					{
@@ -89,6 +95,14 @@ export default defineConfig({
 				"unicorn/no-null": "allow",
 				"unicorn/number-literal-case": "error",
 			},
+			overrides: [
+				{
+					files: ["*.svelte"],
+					rules: {
+						"import/no-self-import": "allow",
+					},
+				},
+			],
 		},
 	),
 });

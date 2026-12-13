@@ -46,12 +46,15 @@ function roleOf(base: ChatterRole, viewer?: Viewer): ChatterRole {
 	if (viewer.broadcaster) {
 		candidates.push("broadcaster");
 	}
+
 	if (viewer.user.staff) {
 		candidates.push("staff");
 	}
+
 	if (viewer.moderator) {
 		candidates.push("moderator");
 	}
+
 	if (viewer.vip) {
 		candidates.push("vip");
 	}

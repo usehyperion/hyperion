@@ -114,6 +114,7 @@
 		if (!message) {
 			return;
 		}
+
 		if (!keep) {
 			input.clear();
 		}

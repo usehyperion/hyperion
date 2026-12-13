@@ -81,12 +81,14 @@ export async function execute(channel: Channel, line: string) {
 	}
 
 	if (!hasPermission(command, channel)) {
+		if (!app.user) {
+			throw new CommandError("You must be logged in to use commands.");
+		}
+
 		throw new CommandError(
-			!app.user
-				? "You must be logged in to use commands."
-				: command.permission === "broadcaster"
-					? "Only the broadcaster can use this command."
-					: "You must be a moderator to use this command.",
+			command.permission === "broadcaster"
+				? "Only the broadcaster can use this command."
+				: "You must be a moderator to use this command.",
 		);
 	}
 

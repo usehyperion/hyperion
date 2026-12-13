@@ -2,7 +2,7 @@
  * Generates app icons from static/logo.svg.
  *
  * - Flat PNGs and the Windows ICO are rendered straight from the logo.
- * - The logo's three shapes are written into the Icon Composer document as layers, which ictool then
+ * - The logo's three shapes are written into the Icon Composer document as layers, which ictool
  *   renders into the macOS ICNS. Only this gets the background.
  *
  * The logo must keep its Top, Middle, and Bottom groups, each with one path.

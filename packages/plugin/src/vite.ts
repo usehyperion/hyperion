@@ -106,9 +106,11 @@ function readManifest(root: string, fail: (message: string) => never): BuiltMani
 		fail(`${pkgPath} must depend on ${API_PACKAGE}`);
 
 	const require = createRequire(pkgPath);
-	const installed = (name: string) =>
+
+	function installed(name: string) {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		(require(`${name}/package.json`) as { version: string }).version;
+		return (require(`${name}/package.json`) as { version: string }).version;
+	}
 
 	return {
 		id,

@@ -110,10 +110,10 @@
 			return;
 		}
 
-		const stop = () => {
+		function stop() {
 			dragging = false;
 			preview = undefined;
-		};
+		}
 
 		window.addEventListener("pointerup", stop);
 		window.addEventListener("pointercancel", stop);
@@ -175,12 +175,13 @@
 		const thumb = ratio(position) * width;
 
 		// Run into the rounded cap at either end so the bar leaves no gap.
-		const edge =
-			target === bounds.min
-				? -(THUMB_INSET - 1)
-				: target === bounds.max
-					? width + THUMB_INSET - 1
-					: center;
+		let edge = center;
+
+		if (target === bounds.min) {
+			edge = -(THUMB_INSET - 1);
+		} else if (target === bounds.max) {
+			edge = width + THUMB_INSET - 1;
+		}
 
 		preview = {
 			start: Math.min(thumb, edge),

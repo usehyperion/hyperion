@@ -101,10 +101,11 @@ export function request<T, U>(
 	{ headers, signal }: GqlRequestOptions = {},
 ): Promise<T> {
 	// @ts-expect-error - outdated types
+	// oxlint-disable-next-line typescript/no-unsafe-enum-assignment
 	const query: string = print(document);
 	const mutation = !isQuery(document);
 
-	const send = async () => {
+	async function send() {
 		const response = await fetchJson<GqlResponse<T>>(url, {
 			method: "POST",
 			headers: await headers?.(),
@@ -129,7 +130,7 @@ export function request<T, U>(
 		}
 
 		return response.data;
-	};
+	}
 
 	return mutation || signal
 		? send()

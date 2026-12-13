@@ -2,10 +2,11 @@ import type { FragmentOf, ResultOf } from "gql.tada";
 import { initGraphQLTada } from "gql.tada";
 
 import type { NonNullableDeep } from ".";
+import type { introspection } from "./twitch-env";
 
 const gql = initGraphQLTada<{
 	disableMasking: true;
-	introspection: import("./twitch-env").introspection;
+	introspection: introspection;
 	scalars: {
 		Time: string;
 		Cursor: string;

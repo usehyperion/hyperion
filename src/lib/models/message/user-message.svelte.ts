@@ -146,6 +146,7 @@ export class UserMessage extends Message {
 	}
 	public static from(channel: Channel, msg: FromMessage) {
 		// CTCP ACTION framing: "\x01ACTION <text>\x01"
+		// oxlint-disable-next-line no-control-regex
 		const match = /^\x01ACTION (.*?)\x01?$/s.exec(msg.text);
 		const action = match !== null;
 		const text = match ? match[1] : msg.text;

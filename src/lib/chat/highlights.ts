@@ -106,24 +106,31 @@ export function highlightOf(text: string, viewer: Viewer, username: string | und
 	if (mentions(text, username)) {
 		return "mention";
 	}
+
 	if (viewer.new) {
 		return "new";
 	}
+
 	if (viewer.returning) {
 		return "returning";
 	}
+
 	if (viewer.broadcaster) {
 		return "broadcaster";
 	}
+
 	if (viewer.moderator) {
 		return "moderator";
 	}
+
 	if (viewer.suspicious) {
 		return "suspicious";
 	}
+
 	if (viewer.vip) {
 		return "vip";
 	}
+
 	if (viewer.subscriber) {
 		return "subscriber";
 	}

@@ -21,12 +21,13 @@ type EmoteSource = (
 export class EmoteManager extends SvelteMap<string, Emote> {
 	readonly #loaded = new Set<string>();
 	readonly #requests = new Map<string, Latest>();
+	readonly #cacheId: string;
+	readonly #source: EmoteSource;
 
-	public constructor(
-		private readonly cacheId: string,
-		private readonly source: EmoteSource,
-	) {
+	public constructor(cacheId: string, source: EmoteSource) {
 		super();
+		this.#cacheId = cacheId;
+		this.#source = source;
 	}
 
 	/**
@@ -86,7 +87,7 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 	 */
 	public async load(name: string, force = false) {
 		const provider = emoteProviders.get(name);
-		const source = provider && this.source(provider);
+		const source = provider && this.#source(provider);
 
 		if (!source) {
 			return;
@@ -114,7 +115,7 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 				emotes = await source(ctx);
 			} else {
 				emotes = await cache.revalidate(
-					`emotes:${name.toLowerCase()}:${this.cacheId}`,
+					`emotes:${name.toLowerCase()}:${this.#cacheId}`,
 					() => source(ctx),
 					{
 						fresh: provider.fresh,
@@ -154,7 +155,7 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 
 		await Promise.all(
 			emoteProviders.values().map(async (provider) => {
-				if (!provider.enabled() || !this.source(provider)) {
+				if (!provider.enabled() || !this.#source(provider)) {
 					this.clear(provider.name);
 					return;
 				}

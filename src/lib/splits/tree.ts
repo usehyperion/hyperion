@@ -66,7 +66,7 @@ export function splitLeaf(
 ): SplitNode {
 	const insertBefore = direction === "left" || direction === "up";
 
-	const transform = (node: SplitNode): SplitNode => {
+	function transform(node: SplitNode): SplitNode {
 		if (isLeaf(node)) {
 			if (node.id !== paneId) {
 				return node;
@@ -90,7 +90,7 @@ export function splitLeaf(
 			before: transform(node.before),
 			after: transform(node.after),
 		};
-	};
+	}
 
 	return transform(root);
 }
@@ -106,6 +106,7 @@ function removeTabs(root: SplitNode, predicate: (tab: Tab) => boolean): SplitNod
 		if (tabs.length === root.tabs.length) {
 			return root;
 		}
+
 		if (!tabs.length) {
 			return null;
 		}
@@ -144,7 +145,7 @@ export function removeLeaf(root: SplitNode, paneId: string): SplitNode | null {
 		return root.id === paneId ? null : root;
 	}
 
-	const transform = (node: SplitNode): SplitNode => {
+	function transform(node: SplitNode): SplitNode {
 		if (isLeaf(node)) {
 			return node;
 		}
@@ -162,7 +163,7 @@ export function removeLeaf(root: SplitNode, paneId: string): SplitNode | null {
 			before: transform(node.before),
 			after: transform(node.after),
 		};
-	};
+	}
 
 	return transform(root);
 }

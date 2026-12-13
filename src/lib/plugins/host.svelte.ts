@@ -116,8 +116,9 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		decorate: (style) => track(add(userDecorators, guard(id, "decorate", style, undefined))),
 	};
 
-	const enabled = (name: string, callback = () => true) =>
-		guard(id, `${name} enabled`, callback, false);
+	function enabled(name: string, callback = () => true) {
+		return guard(id, `${name} enabled`, callback, false);
+	}
 
 	return {
 		id,
