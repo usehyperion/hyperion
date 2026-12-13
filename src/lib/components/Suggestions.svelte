@@ -16,7 +16,7 @@
 		UserSuggestion,
 	} from "#lib/chat/completer.svelte.js";
 
-	import { emoteToken, mentionToken } from "#lib/chat/tokens.js";
+	import { emoteContent, mentionToken } from "#lib/chat/tokens.js";
 
 	import Avatar from "./ui/Avatar.svelte";
 
@@ -46,7 +46,10 @@
 			char: ":",
 			filter: false,
 			pattern: /\S/u,
-			insert: (item) => emoteToken(item.value),
+			insert: (item) => {
+				const content = emoteContent(item.value);
+				return typeof content === "string" ? `${content} ` : content;
+			},
 		},
 		{
 			char: "/",

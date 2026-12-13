@@ -4,6 +4,7 @@ import type { Emote } from "../emotes";
 import type { Chat } from "../models/chat.svelte";
 
 import { app } from "../app.svelte";
+import { settings } from "../settings";
 
 export function findEmote(chat: Chat, name: string): Emote | undefined {
 	return (
@@ -13,7 +14,11 @@ export function findEmote(chat: Chat, name: string): Emote | undefined {
 	);
 }
 
-export function emoteToken(name: string): Token {
+export function emoteContent(name: string): string | Token {
+	return settings.state["chat.emotes.inputPreviews"] ? emoteToken(name) : name;
+}
+
+function emoteToken(name: string): Token {
 	return {
 		type: "emote",
 		value: name,
@@ -83,5 +88,7 @@ function wordToken(chat: Chat, word: string) {
 		return mentionToken(login, viewer?.user.displayName ?? login);
 	}
 
-	return findEmote(chat, word) ? emoteToken(word) : undefined;
+	return settings.state["chat.emotes.inputPreviews"] && findEmote(chat, word)
+		? emoteToken(word)
+		: undefined;
 }

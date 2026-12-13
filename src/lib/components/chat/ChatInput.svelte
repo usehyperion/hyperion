@@ -19,6 +19,7 @@
 	import { chatCodec, findEmote, plainText, typedToken } from "#lib/chat/tokens.js";
 	import { CommandError } from "#lib/errors/command-error.js";
 	import { IconPoll, IconPrediction } from "#lib/icons.js";
+	import { settings } from "#lib/settings.js";
 	import { dialogController, dialogs } from "#lib/shell/dialog.js";
 
 	import EmotePicker from "../emote-picker/EmotePicker.svelte";
@@ -212,7 +213,10 @@
 		{onValueChange}
 	>
 		{#snippet token(token)}
-			{@const emote = token.type === "emote" ? findEmote(chat, token.value) : undefined}
+			{@const emote =
+				token.type === "emote" && settings.state["chat.emotes.inputPreviews"]
+					? findEmote(chat, token.value)
+					: undefined}
 
 			{#if emote}
 				<TokenInputToken
@@ -222,7 +226,10 @@
 				</TokenInputToken>
 			{:else}
 				<TokenInputToken
-					class="rounded-sm font-semibold data-selected:bg-fg/20"
+					class={[
+						"rounded-sm data-selected:bg-fg/20",
+						token.type === "mention" && "font-semibold",
+					]}
 					style={token.type === "mention"
 						? chat.channel.viewers.getByLogin(token.value.toLowerCase())?.user.style
 						: undefined}

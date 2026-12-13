@@ -4,9 +4,15 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import type { app } from "../app.svelte.js";
 import type { Chat } from "../models/chat.svelte.js";
 
+import { settings } from "../settings.js";
 import { chatCodec, typedToken } from "./tokens.js";
 
 vi.mock(import("@tauri-apps/plugin-os"));
+
+vi.mock(import("#lib/settings.js"), () => ({
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	settings: { state: { "chat.emotes.inputPreviews": true } } as unknown as typeof settings,
+}));
 
 vi.mock(import("#lib/app.svelte.js"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
@@ -35,6 +41,17 @@ describe("chatCodec", () => {
 			{ type: "emote", value: "Kappa", label: "Kappa" },
 			"  KappaPride!",
 		]);
+	});
+
+	it("keeps emotes as text while previews are off", () => {
+		settings.state["chat.emotes.inputPreviews"] = false;
+
+		expect(fromText("Kappa @alice", codec)).toEqual([
+			"Kappa ",
+			{ type: "mention", value: "alice", label: "@アリス" },
+		]);
+
+		settings.state["chat.emotes.inputPreviews"] = true;
 	});
 
 	it("labels unknown mentions by what was typed", () => {

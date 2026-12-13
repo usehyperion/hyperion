@@ -11,12 +11,18 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { app } from "../app.svelte.js";
 import type { Chat } from "../models/chat.svelte.js";
 import type { Viewer } from "../models/viewer.svelte.js";
+import type { settings } from "../settings.js";
 
 import { Completer } from "./completer.svelte.js";
 import { chatCodec } from "./tokens.js";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("#lib/log.js"));
+
+vi.mock(import("#lib/settings.js"), () => ({
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	settings: { state: { "chat.emotes.inputPreviews": true } } as unknown as typeof settings,
+}));
 
 vi.mock(import("#lib/app.svelte.js"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion

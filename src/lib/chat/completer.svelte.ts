@@ -11,7 +11,7 @@ import { hasPermission, commands } from "../commands";
 import { emoteSources } from "../emotes";
 import { log } from "../log";
 import { debounce } from "../util/index.js";
-import { emoteToken, mentionToken, plainText } from "./tokens";
+import { emoteContent, mentionToken, plainText } from "./tokens";
 
 interface BaseSuggestion {
 	value: string;
@@ -54,7 +54,7 @@ interface Match<T> {
 function toContent(suggestion: Suggestion): string | Token {
 	switch (suggestion.type) {
 		case "emote":
-			return emoteToken(suggestion.value);
+			return emoteContent(suggestion.value);
 		case "user":
 			return mentionToken(suggestion.value, suggestion.display);
 		default:
