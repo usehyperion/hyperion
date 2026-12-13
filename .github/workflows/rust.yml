@@ -22,7 +22,7 @@ on:
 jobs:
   lint:
     if: github.event.pull_request.draft == false
-    name: Lint
+    name: Lint & Test
     runs-on: blacksmith-2vcpu-ubuntu-2404
     defaults:
       run:
