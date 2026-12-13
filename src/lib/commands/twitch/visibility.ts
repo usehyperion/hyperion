@@ -1,5 +1,5 @@
-import type { Channel } from "#lib/models/channel.svelte.js";
-import type { Notice as NoticeModel } from "#lib/models/notice.svelte.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import type { Notice as NoticeModel } from "#lib/models/notice.svelte.ts";
 
 import { command } from "../define";
 

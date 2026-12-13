@@ -13,8 +13,13 @@ const fallback = {
 } satisfies Record<LogLevel, (...data: unknown[]) => void>;
 
 function describe(cause: unknown): string {
-	if (cause instanceof Error) return cause.toString();
-	if (typeof cause === "string") return cause;
+	if (cause instanceof Error) {
+		return cause.toString();
+	}
+
+	if (typeof cause === "string") {
+		return cause;
+	}
 
 	try {
 		return JSON.stringify(cause);

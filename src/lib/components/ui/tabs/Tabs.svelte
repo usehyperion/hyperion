@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Tabs } from "@ui-sdk/svelte/tabs";
 	import type { ComponentProps } from "svelte";
+	import { Tabs } from "@ui-sdk/svelte/tabs";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	let { class: className, value = $bindable(), ...rest }: ComponentProps<typeof Tabs> = $props();
 </script>

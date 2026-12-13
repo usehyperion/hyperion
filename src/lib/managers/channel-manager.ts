@@ -1,12 +1,11 @@
 import { SvelteMap } from "svelte/reactivity";
 
-import type { User } from "#lib/models/user.svelte.js";
-import type { TwitchClient } from "#lib/twitch/client.js";
-
-import { searchSuggestionsQuery, streamsQuery } from "#lib/graphql/twitch.js";
-import { Channel } from "#lib/models/channel.svelte.js";
-import { Stream } from "#lib/models/stream.svelte.js";
-import { chunk } from "#lib/util/index.js";
+import type { User } from "#lib/models/user.svelte.ts";
+import type { TwitchClient } from "#lib/twitch/client.ts";
+import { searchSuggestionsQuery, streamsQuery } from "#lib/graphql/twitch.ts";
+import { Channel } from "#lib/models/channel.svelte.ts";
+import { Stream } from "#lib/models/stream.svelte.ts";
+import { chunk } from "#lib/util/index.ts";
 
 export class ChannelManager extends SvelteMap<string, Channel> {
 	// Channels that are known but not listed, e.g. shared chat sources.
@@ -89,7 +88,10 @@ export class ChannelManager extends SvelteMap<string, Channel> {
 	 */
 	public async fetchUnlisted(id: string) {
 		const listed = this.get(id);
-		if (listed) return listed;
+
+		if (listed) {
+			return listed;
+		}
 
 		return this.#unlisted.getOrInsertComputed(id, () =>
 			this.client.users.fetch(id).then(

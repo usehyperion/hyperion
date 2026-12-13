@@ -1,16 +1,15 @@
 <script lang="ts">
 	import PrimeCrown from "~icons/local/prime-crown";
 
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
+	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 	import type {
 		GiftPaidUpgradeEvent,
 		PrimePaidUpgradeEvent,
 		SubGiftEvent,
 		SubMysteryGiftEvent,
 		SubOrResubEvent,
-	} from "#lib/twitch/irc.js";
-
-	import { IconGiftSub, IconSubscriber } from "#lib/icons.js";
+	} from "#lib/twitch/irc.ts";
+	import { IconGiftSub, IconSubscriber } from "#lib/icons.ts";
 
 	import Username from "../user/Username.svelte";
 	import Callout from "./Callout.svelte";

@@ -3,8 +3,8 @@
 
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import Link from "#lib/components/ui/Link.svelte";
-	import { IconError } from "#lib/icons.js";
-	import { log } from "#lib/log.js";
+	import { IconError } from "#lib/icons.ts";
+	import { log } from "#lib/log.ts";
 
 	if (page.error) {
 		log.error(`[${page.status}]: ${page.error.message}`);

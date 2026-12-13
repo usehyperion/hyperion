@@ -1,12 +1,5 @@
-import {
-	type ClassValue,
-	type CnOptions,
-	createTV,
-	cx,
-	extendTailwindMerge,
-	type TWMergeConfig,
-	type VariantProps,
-} from "tailwind-variants/config";
+import type { ClassValue, CnOptions, TWMergeConfig, VariantProps } from "tailwind-variants/config";
+import { createTV, cx, extendTailwindMerge } from "tailwind-variants/config";
 
 // Without these, the merger reads `text-body` as a color and can't see `size-control-sm` as a size.
 const twMergeConfig = {

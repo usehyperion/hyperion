@@ -1,19 +1,18 @@
 import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { settings } from "#lib/settings.js";
+import type { settings } from "#lib/settings.ts";
+import { ApiError } from "#lib/errors/api-error.ts";
+import { MutationError } from "#lib/errors/mutation-error.ts";
+import { cheermoteQuery, deleteMessageMutation, followsQuery } from "#lib/graphql/twitch.ts";
 
-import { ApiError } from "#lib/errors/api-error.js";
-import { MutationError } from "#lib/errors/mutation-error.js";
-import { cheermoteQuery, deleteMessageMutation, followsQuery } from "#lib/graphql/twitch.js";
-
-import { TwitchClient } from "./client.js";
+import { TwitchClient } from "./client.ts";
 
 vi.mock(import("@tauri-apps/api/core"));
 vi.mock(import("@tauri-apps/plugin-os"));
-vi.mock(import("#lib/log.js"));
+vi.mock(import("#lib/log.ts"));
 
-vi.mock(import("#lib/settings.js"), () => ({
+vi.mock(import("#lib/settings.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	settings: { state: {} } as unknown as typeof settings,
 }));
@@ -54,7 +53,10 @@ function page(ids: string[], hasNextPage: boolean) {
 
 function sentVariables(call: number) {
 	const body = fetch.mock.calls[call][1]?.body;
-	if (typeof body !== "string") throw new Error("Expected a JSON body");
+
+	if (typeof body !== "string") {
+		throw new Error("Expected a JSON body");
+	}
 
 	return JSON.parse(body).variables;
 }

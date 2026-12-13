@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
-
-	import { IconCancelReply } from "#lib/icons.js";
+	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import { IconCancelReply } from "#lib/icons.ts";
 
 	import Message from "../message/Message.svelte";
 

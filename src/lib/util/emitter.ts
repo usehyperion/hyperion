@@ -1,4 +1,4 @@
-import { log } from "#lib/log.js";
+import { log } from "#lib/log.ts";
 
 type Listener<A extends unknown[]> = (...args: A) => void;
 

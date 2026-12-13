@@ -3,11 +3,11 @@
 
 	import { resolve } from "$app/paths";
 
-	import { app } from "#lib/app.svelte.js";
+	import { app } from "#lib/app.svelte.ts";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
-	import { IconWhispers } from "#lib/icons.js";
-	import { everyMinute } from "#lib/util/clock.js";
+	import { IconWhispers } from "#lib/icons.ts";
+	import { everyMinute } from "#lib/util/clock.ts";
 
 	const { data } = $props();
 

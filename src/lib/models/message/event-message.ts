@@ -1,7 +1,6 @@
 import type { Component, ComponentProps } from "svelte";
 
 import type { Channel } from "../channel.svelte";
-
 import { Message } from "./message.svelte";
 
 export interface EventMeta {
@@ -11,8 +10,7 @@ export interface EventMeta {
 	bare: boolean;
 
 	/**
-	 * Identifies the kind of event for themes when the component isn't one of
-	 * the app's own.
+	 * Identifies the kind of event for themes when the component isn't one of the app's own.
 	 */
 	type?: string;
 

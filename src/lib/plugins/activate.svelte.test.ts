@@ -1,12 +1,13 @@
-import { Plugin, type PluginConstructor, type PluginContext } from "@usehyperion/plugin";
+import type { PluginConstructor, PluginContext } from "@usehyperion/plugin";
+import { Plugin } from "@usehyperion/plugin";
 import { flushSync } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
+import type { ContextFactory } from "./activate.svelte";
 import type { InstalledPlugin } from "./internal";
+import { activate } from "./activate.svelte";
 
-import { activate, type ContextFactory } from "./activate.svelte";
-
-vi.mock(import("#lib/log.js"));
+vi.mock(import("#lib/log.ts"));
 
 const source = $state({ count: 0 });
 

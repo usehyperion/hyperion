@@ -1,10 +1,11 @@
+import type { Update } from "@tauri-apps/plugin-updater";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { type Update, check } from "@tauri-apps/plugin-updater";
+import { check } from "@tauri-apps/plugin-updater";
 
-import { platform } from "#lib/util/index.js";
+import { platform } from "#lib/util/index.ts";
 
-import { log } from "../log.js";
+import { log } from "../log.ts";
 
 class Updater {
 	/**
@@ -28,14 +29,19 @@ class Updater {
 	#unlisten: (() => void) | null = null;
 
 	public async check() {
-		if (this.#pending || this.ready) return;
+		if (this.#pending || this.ready) {
+			return;
+		}
 		this.#pending = true;
 
 		let update: Update | null = null;
 
 		try {
 			update = await check();
-			if (!update) return;
+
+			if (!update) {
+				return;
+			}
 
 			await update.download();
 
@@ -88,7 +94,9 @@ class Updater {
 	 * Runs the installer when the main window is closed.
 	 */
 	async #installOnClose() {
-		if (this.#unlisten) return;
+		if (this.#unlisten) {
+			return;
+		}
 
 		this.#unlisten = await getCurrentWindow().onCloseRequested(async () => {
 			try {

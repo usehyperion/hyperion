@@ -2,7 +2,6 @@ import type { Token, TokenCodec, TokenInputValue } from "@ui-sdk/core/token-inpu
 
 import type { Emote } from "../emotes";
 import type { Chat } from "../models/chat.svelte";
-
 import { app } from "../app.svelte";
 import { settings } from "../settings";
 

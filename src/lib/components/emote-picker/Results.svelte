@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { Emote } from "#lib/emotes.js";
-
-	import { IconNoResults } from "#lib/icons.js";
+	import type { Emote } from "#lib/emotes.ts";
+	import { IconNoResults } from "#lib/icons.ts";
 
 	import EmoteGrid from "./EmoteGrid.svelte";
 

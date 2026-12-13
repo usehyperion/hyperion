@@ -2,7 +2,7 @@
 	import type { Component, Snippet } from "svelte";
 	import type { HTMLAttributes, SvelteHTMLElements } from "svelte/elements";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		icon?: Component<SvelteHTMLElements["svg"]>;

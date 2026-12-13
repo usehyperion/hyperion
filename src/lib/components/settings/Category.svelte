@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { SettingsCategory } from "#lib/components/settings/schema/types.js";
-
+	import type { SettingsCategory } from "#lib/components/settings/schema/types.ts";
 	import Empty from "#lib/components/ui/Empty.svelte";
-	import { IconSearch } from "#lib/icons.js";
+	import { IconSearch } from "#lib/icons.ts";
 
 	import FieldControl from "./FieldControl.svelte";
 

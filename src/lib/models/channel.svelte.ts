@@ -1,11 +1,10 @@
-import { invoke } from "@tauri-apps/api/core";
 import type * as Core from "@usehyperion/types";
+import { invoke } from "@tauri-apps/api/core";
 
-import type { PredictionOutcome } from "#lib/graphql/twitch.js";
-import type { TwitchClient } from "#lib/twitch/client.js";
-import type { IrcMessage } from "#lib/twitch/irc.js";
-
-import { app } from "#lib/app.svelte.js";
+import type { PredictionOutcome } from "#lib/graphql/twitch.ts";
+import type { TwitchClient } from "#lib/twitch/client.ts";
+import type { IrcMessage } from "#lib/twitch/irc.ts";
+import { app } from "#lib/app.svelte.ts";
 import {
 	streamQuery,
 	cancelRaidMutation,
@@ -15,19 +14,18 @@ import {
 	blockTermMutation,
 	shoutoutMutation,
 	createMarkerMutation,
-} from "#lib/graphql/twitch.js";
-import { dispatch } from "#lib/handlers/index.js";
-import { log } from "#lib/log.js";
-import { ChannelBadgeManager } from "#lib/managers/channel-badge-manager.js";
-import { CheermoteManager } from "#lib/managers/cheermote-manager.js";
-import { EmoteManager } from "#lib/managers/emote-manager.js";
-import { ViewerManager } from "#lib/managers/viewer-manager.js";
-import { channelEvents } from "#lib/plugins/registry.js";
-import { settings } from "#lib/settings.js";
-import { storage } from "#lib/shell/stores.js";
+} from "#lib/graphql/twitch.ts";
+import { dispatch } from "#lib/handlers/index.ts";
+import { log } from "#lib/log.ts";
+import { ChannelBadgeManager } from "#lib/managers/channel-badge-manager.ts";
+import { CheermoteManager } from "#lib/managers/cheermote-manager.ts";
+import { EmoteManager } from "#lib/managers/emote-manager.ts";
+import { ViewerManager } from "#lib/managers/viewer-manager.ts";
+import { channelEvents } from "#lib/plugins/registry.ts";
+import { settings } from "#lib/settings.ts";
+import { storage } from "#lib/shell/stores.ts";
 
 import type { User } from "./user.svelte";
-
 import { Chat } from "./chat.svelte";
 import { Poll } from "./poll.svelte";
 import { duelColor, Prediction } from "./prediction.svelte";
@@ -123,8 +121,8 @@ export class Channel implements Core.Channel {
 	}
 
 	/**
-	 * Whether live moderation actions arrive through PubSub, which depends on
-	 * whether the user moderated the channel when it was joined.
+	 * Whether live moderation actions arrive through PubSub, which depends on whether the user
+	 * moderated the channel when it was joined.
 	 */
 	public get receivesModActions() {
 		return this.joined && this.#modActions;
@@ -146,11 +144,13 @@ export class Channel implements Core.Channel {
 	}
 
 	/**
-	 * Follows the current user becoming or no longer being a moderator, which
-	 * changes what the backend subscribes to.
+	 * Follows the current user becoming or no longer being a moderator, which changes what the
+	 * backend subscribes to.
 	 */
 	public async setModerated(moderator: boolean) {
-		if (!app.user || app.user.moderates(this.id) === moderator) return;
+		if (!app.user || app.user.moderates(this.id) === moderator) {
+			return;
+		}
 
 		app.user.setModerating(this.id, moderator);
 		await this.rejoin();
@@ -163,7 +163,9 @@ export class Channel implements Core.Channel {
 
 		if (!this.#joining) {
 			const joining = this.#join().finally(() => {
-				if (this.#joining === joining) this.#joining = null;
+				if (this.#joining === joining) {
+					this.#joining = null;
+				}
 			});
 
 			this.#joining = joining;
@@ -190,7 +192,9 @@ export class Channel implements Core.Channel {
 	}
 
 	public async rejoin() {
-		if (!this.joined || !this.#login) return;
+		if (!this.joined || !this.#login) {
+			return;
+		}
 
 		await this.#syncBackend();
 		this.banned = false;
@@ -213,7 +217,9 @@ export class Channel implements Core.Channel {
 	 * Removes the poll if it is still the given one.
 	 */
 	public clearPoll(poll: Poll) {
-		if (this.poll === poll) this.setPoll(null);
+		if (this.poll === poll) {
+			this.setPoll(null);
+		}
 	}
 
 	/**
@@ -228,7 +234,9 @@ export class Channel implements Core.Channel {
 	 * Removes the prediction if it is still the given one.
 	 */
 	public clearPrediction(prediction: Prediction) {
-		if (this.prediction === prediction) this.setPrediction(null);
+		if (this.prediction === prediction) {
+			this.setPrediction(null);
+		}
 	}
 
 	/**
@@ -321,7 +329,9 @@ export class Channel implements Core.Channel {
 		// was already reported to whoever left.
 		await Promise.allSettled([this.#leaving]);
 
-		if (this.#attempt !== attempt) return;
+		if (this.#attempt !== attempt) {
+			return;
+		}
 
 		clearTimeout(this.#ttlTimeout);
 		this.#status = "joining";
@@ -388,7 +398,9 @@ export class Channel implements Core.Channel {
 		]);
 
 		// Left or logged out while waiting.
-		if (this.#status !== "joined") return;
+		if (this.#status !== "joined") {
+			return;
+		}
 
 		this.#login = this.user.username;
 		await this.#syncBackend();

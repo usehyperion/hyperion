@@ -7,38 +7,40 @@ import type {
 	Reply,
 	UserNoticeEvent,
 	UserNoticeMessage,
-} from "#lib/twitch/irc.js";
-import type { AutoModFragment } from "#lib/twitch/pubsub.js";
-import type { ChannelPointReward } from "#lib/twitch/pubsub.js";
-
-import { app } from "#lib/app.svelte.js";
+} from "#lib/twitch/irc.ts";
+import type { AutoModFragment, ChannelPointReward } from "#lib/twitch/pubsub.ts";
+import { app } from "#lib/app.svelte.ts";
 import {
 	allowHeldMessageMutation,
 	deleteMessageMutation,
 	denyHeldMessageMutation,
-} from "#lib/graphql/twitch.js";
-import { log } from "#lib/log.js";
-import { badgeProviders } from "#lib/plugins/registry.js";
+} from "#lib/graphql/twitch.ts";
+import { log } from "#lib/log.ts";
+import { badgeProviders } from "#lib/plugins/registry.ts";
 
 import type { Channel } from "../channel.svelte";
+import type { MessageFragment } from "./fragment";
+import type { MessageInit } from "./message.svelte";
 import type { Node } from "./parse";
-
 import { Badge } from "../badge";
 import { User } from "../user.svelte";
 import { Viewer } from "../viewer.svelte";
-import { extractEmotes, type MessageFragment } from "./fragment";
-import { Message, type MessageInit } from "./message.svelte";
+import { extractEmotes } from "./fragment";
+import { Message } from "./message.svelte";
 import { parse } from "./parse";
 
 const MOD_ACTION_WINDOW = 6 * 60 * 60 * 1000; // 6 hours
 
 /**
- * The viewer who sent the message, registering a partial one built from the
- * message if they haven't been seen yet.
+ * The viewer who sent the message, registering a partial one built from the message if they haven't
+ * been seen yet.
  */
 function senderOf(channel: Channel, sender: BasicUser, color: string | null) {
 	const known = channel.viewers.get(sender.id);
-	if (known) return known;
+
+	if (known) {
+		return known;
+	}
 
 	const user = User.partial(channel.client, sender, color);
 
@@ -81,13 +83,13 @@ export type AutoModMetadata = (
 ) & { fragments: AutoModFragment[] };
 
 /**
- * User messages are either messages received by `PRIVMSG` commands or
- * notifications received by `USERNOTICE` commands.
+ * User messages are either messages received by `PRIVMSG` commands or notifications received by
+ * `USERNOTICE` commands.
  */
 export class UserMessage extends Message {
 	/**
-	 * Creates a user message from a `PRIVMSG` or `USERNOTICE` command, updating
-	 * what the command says about its sender.
+	 * Creates a user message from a `PRIVMSG` or `USERNOTICE` command, updating what the command
+	 * says about its sender.
 	 */
 	public static async fromIrc(channel: Channel, data: PrivmsgMessage | UserNoticeMessage) {
 		const tags = data.source ?? data;
@@ -144,6 +146,7 @@ export class UserMessage extends Message {
 	}
 	public static from(channel: Channel, msg: FromMessage) {
 		// CTCP ACTION framing: "\x01ACTION <text>\x01"
+		// oxlint-disable-next-line no-control-regex
 		const match = /^\x01ACTION (.*?)\x01?$/s.exec(msg.text);
 		const action = match !== null;
 		const text = match ? match[1] : msg.text;
@@ -202,8 +205,7 @@ export class UserMessage extends Message {
 	public readonly emotes: Emote[];
 
 	/**
-	 * The GIF sent with the message, if any. The message text is the alt text
-	 * for the GIF.
+	 * The GIF sent with the message, if any. The message text is the alt text for the GIF.
 	 */
 	public readonly gif: Gif | null;
 
@@ -213,20 +215,18 @@ export class UserMessage extends Message {
 	public readonly event: UserNoticeEvent | null;
 
 	/**
-	 * Twitch's own description of the event for events without a dedicated
-	 * rendering.
+	 * Twitch's own description of the event for events without a dedicated rendering.
 	 */
 	public readonly systemMessage: string;
 
 	/**
-	 * The metadata for the parent and thread starter messages if the message
-	 * is a reply.
+	 * The metadata for the parent and thread starter messages if the message is a reply.
 	 */
 	public readonly reply: Reply | null;
 
 	/**
-	 * The source channel for the message if it was sent in a shared chat. By
-	 * default, this is the same value as {@linkcode channel}.
+	 * The source channel for the message if it was sent in a shared chat. By default, this is the
+	 * same value as {@linkcode channel}.
 	 */
 	public source: Channel;
 
@@ -271,15 +271,16 @@ export class UserMessage extends Message {
 	/**
 	 * Whether the current user can perform mod actions on the message.
 	 *
-	 * A message is considered actionable if they are a mod in the channel, the
-	 * message is less than six hours old, and one of the following is true:
+	 * A message is considered actionable if they are a mod in the channel, the message is less than
+	 * six hours old, and one of the following is true:
 	 *
 	 * 1. It is their own message
-	 * 2. It is a message that is not sent by the broadcaster or another
-	 * moderator
+	 * 2. It is a message that is not sent by the broadcaster or another moderator
 	 */
 	public get actionable() {
-		if (!app.user) return false;
+		if (!app.user) {
+			return false;
+		}
 
 		const now = Date.now();
 		const diff = Math.abs(now - this.timestamp.getTime());
@@ -312,16 +313,14 @@ export class UserMessage extends Message {
 	}
 
 	/**
-	 * Allows the message to post to chat if it was caught by AutoMod to be held
-	 * for review.
+	 * Allows the message to post to chat if it was caught by AutoMod to be held for review.
 	 */
 	public async allow() {
 		await this.#updateHeldMessage(true);
 	}
 
 	/**
-	 * Denies the message from posting to chat if it was caught by AutoMod to be
-	 * held for review.
+	 * Denies the message from posting to chat if it was caught by AutoMod to be held for review.
 	 */
 	public async deny() {
 		await this.#updateHeldMessage(false);

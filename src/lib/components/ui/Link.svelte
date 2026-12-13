@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { Button } from "@ui-sdk/svelte/button";
 	import type { HTMLAnchorAttributes } from "svelte/elements";
+	import { Button } from "@ui-sdk/svelte/button";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
-	import { type ButtonSize, type ButtonVariant, buttonVariants } from "./Button.svelte";
+	import type { ButtonSize, ButtonVariant } from "./Button.svelte";
+	import { buttonVariants } from "./Button.svelte";
 
 	interface Props extends HTMLAnchorAttributes {
 		variant?: ButtonVariant;

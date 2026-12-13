@@ -4,7 +4,6 @@ import { page } from "$app/state";
 
 import type { UserMessage } from "../models/message/user-message.svelte";
 import type { Whisper, WhisperMessage } from "../models/whisper.svelte";
-
 import { app } from "../app.svelte";
 import { log } from "../log";
 import { settings } from "../settings";
@@ -34,15 +33,15 @@ export interface NotificationOptions {
 	reply?: string;
 
 	/**
-	 * How long the notification stays up in milliseconds, `0` keeps it until
-	 * dismissed. Platforms may round it or ignore it.
+	 * How long the notification stays up in milliseconds, `0` keeps it until dismissed. Platforms
+	 * may round it or ignore it.
 	 */
 	timeout?: number;
 }
 
 /**
- * How the user responded to a notification. The app is brought to the front
- * for everything but `closed` and replies with text.
+ * How the user responded to a notification. The app is brought to the front for everything but
+ * `closed` and replies with text.
  */
 export type NotificationResponse =
 	| { type: "default" }
@@ -51,7 +50,9 @@ export type NotificationResponse =
 	| { type: "closed" };
 
 export async function notifyWhisper(whisper: Whisper, message: WhisperMessage) {
-	if (!settings.state["notifications.whispers"]) return;
+	if (!settings.state["notifications.whispers"]) {
+		return;
+	}
 
 	const { sender } = whisper;
 
@@ -60,7 +61,9 @@ export async function notifyWhisper(whisper: Whisper, message: WhisperMessage) {
 		page.route.id === "/(main)/whispers/[id]" &&
 		page.params.id === sender.id;
 
-	if (viewing) return;
+	if (viewing) {
+		return;
+	}
 
 	const response = await app.notify({
 		id: `whisper:${sender.id}`,
@@ -94,7 +97,9 @@ export async function notifyWhisper(whisper: Whisper, message: WhisperMessage) {
 }
 
 export async function notifyMention(message: UserMessage) {
-	if (!settings.state["notifications.mentions"]) return;
+	if (!settings.state["notifications.mentions"]) {
+		return;
+	}
 
 	const { channel, author } = message;
 
@@ -102,7 +107,9 @@ export async function notifyMention(message: UserMessage) {
 	// isn't visible.
 	const viewing = document.hasFocus() && page.route.id === "/(main)" && app.focused === channel;
 
-	if (viewing) return;
+	if (viewing) {
+		return;
+	}
 
 	const response = await app.notify({
 		id: `mention:${channel.id}`,
@@ -130,7 +137,9 @@ export async function notifyMention(message: UserMessage) {
 		return;
 	}
 
-	if (!response || response.type === "closed") return;
+	if (!response || response.type === "closed") {
+		return;
+	}
 
 	await app.open(channel);
 

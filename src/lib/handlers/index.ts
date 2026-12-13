@@ -1,4 +1,4 @@
-import { log } from "#lib/log.js";
+import { log } from "#lib/log.ts";
 
 import type { Handler, Source } from "./helper";
 
@@ -16,8 +16,7 @@ for (const handler of Object.values(imports)) {
 log.info(`Registered ${handlers.size} handlers`);
 
 /**
- * Hands a message from the backend to the handler registered for its source
- * and key.
+ * Hands a message from the backend to the handler registered for its source and key.
  */
 export async function dispatch(source: Source, key: string, payload: any) {
 	await handlers.get(`${source}:${key}`)?.handle(payload);

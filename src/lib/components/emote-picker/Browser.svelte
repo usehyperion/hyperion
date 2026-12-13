@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, tick } from "svelte";
 
-	import type { EmoteGroup } from "#lib/emotes.js";
+	import type { EmoteGroup } from "#lib/emotes.ts";
 
 	import * as Accordion from "../ui/accordion";
 	import Avatar from "../ui/Avatar.svelte";

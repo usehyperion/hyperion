@@ -1,12 +1,12 @@
 <script lang="ts" generics="T">
-	import { tick } from "svelte";
 	import type { Snippet } from "svelte";
+	import { tick } from "svelte";
 	import { prefersReducedMotion } from "svelte/motion";
 	import { fly } from "svelte/transition";
 	import { VList } from "virtua/svelte";
 
-	import { IconScrollToBottom } from "#lib/icons.js";
-	import { settings } from "#lib/settings.js";
+	import { IconScrollToBottom } from "#lib/icons.ts";
+	import { settings } from "#lib/settings.ts";
 
 	interface Props {
 		class?: string;
@@ -14,8 +14,8 @@
 		showJumpButton?: boolean;
 
 		/**
-		 * Whether older items should be loaded with {@linkcode onloadmore} when
-		 * scrolled near the top.
+		 * Whether older items should be loaded with {@linkcode onloadmore} when scrolled near the
+		 * top.
 		 */
 		lazy?: boolean;
 		getKey: (item: T, index: number) => string | number;
@@ -49,11 +49,15 @@
 	let loading = false;
 
 	const observer = new ResizeObserver(() => {
-		if (!scrollingPaused) scrollToEnd();
+		if (!scrollingPaused) {
+			scrollToEnd();
+		}
 	});
 
 	const newCount = $derived.by(() => {
-		if (!scrollingPaused) return 0;
+		if (!scrollingPaused) {
+			return 0;
+		}
 
 		// Counted from the last item seen when older items can be loaded so
 		// that they aren't counted as new. Otherwise, the length is compared
@@ -86,7 +90,9 @@
 	}
 
 	function handleScroll(offset: number) {
-		if (!list) return;
+		if (!list) {
+			return;
+		}
 
 		const atBottom = offset >= list.getScrollSize() - list.getViewportSize() - TOLERANCE;
 
@@ -103,7 +109,9 @@
 	}
 
 	async function loadMore() {
-		if (loading || !onloadmore) return;
+		if (loading || !onloadmore) {
+			return;
+		}
 
 		loading = true;
 		shifting = true;

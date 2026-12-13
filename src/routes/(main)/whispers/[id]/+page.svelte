@@ -7,13 +7,15 @@
 	import Avatar from "#lib/components/ui/Avatar.svelte";
 	import Input from "#lib/components/ui/Input.svelte";
 	import Username from "#lib/components/user/Username.svelte";
-	import { log } from "#lib/log.js";
+	import { log } from "#lib/log.ts";
 
 	const { data } = $props();
 
 	// Messages are read as they arrive while the thread is open.
 	$effect(() => {
-		if (!data.whisper.unread) return;
+		if (!data.whisper.unread) {
+			return;
+		}
 
 		data.whisper.markRead().catch(log.swallow("Failed to mark whisper as read"));
 	});
@@ -21,11 +23,16 @@
 	let sendError = $state<string | null>(null);
 
 	const send: KeyboardEventHandler<HTMLInputElement> = async (event) => {
-		if (event.key !== "Enter") return;
+		if (event.key !== "Enter") {
+			return;
+		}
 
 		const input = event.currentTarget;
 		const value = input.value.trim();
-		if (!value) return;
+
+		if (!value) {
+			return;
+		}
 
 		const whisper = data.whisper;
 		input.value = "";

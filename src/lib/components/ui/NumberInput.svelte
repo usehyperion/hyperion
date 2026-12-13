@@ -1,16 +1,16 @@
 <script lang="ts">
+	import type { NumberInputOptions } from "@ui-sdk/svelte/number-input";
+	import type { HTMLAttributes } from "svelte/elements";
 	import {
 		NumberInput,
 		NumberInputControl,
 		NumberInputDecrement,
 		NumberInputGroup,
 		NumberInputIncrement,
-		type NumberInputOptions,
 	} from "@ui-sdk/svelte/number-input";
-	import type { HTMLAttributes } from "svelte/elements";
 
-	import { IconAdd, IconIndeterminate } from "#lib/icons.js";
-	import { cn } from "#lib/util/styles.js";
+	import { IconAdd, IconIndeterminate } from "#lib/icons.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	type BaseProps = HTMLAttributes<HTMLDivElement> & NumberInputOptions;
 

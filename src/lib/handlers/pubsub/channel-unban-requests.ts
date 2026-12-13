@@ -1,4 +1,4 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import UnbanRequest from "#lib/components/message/events/UnbanRequest.svelte";
 
 import { defineHandler } from "../helper";
@@ -7,7 +7,10 @@ export default defineHandler("pubsub", {
 	name: "channel-unban-requests",
 	async handle(payload) {
 		const channel = app.channels.get(payload.target_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const viewer = await channel.viewers.fetch(payload.data.requester_id);
 

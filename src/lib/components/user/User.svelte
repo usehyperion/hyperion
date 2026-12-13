@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { createPopoverController, PopoverTrigger } from "@ui-sdk/svelte/popover";
 
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
-	import type { User } from "#lib/models/user.svelte.js";
+	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import type { User } from "#lib/models/user.svelte.ts";
 
 	import UserCard from "./UserCard.svelte";
 
@@ -31,7 +31,9 @@
 	});
 
 	function onclick(event: MouseEvent) {
-		if (!event.shiftKey || !card) return;
+		if (!event.shiftKey || !card) {
+			return;
+		}
 
 		event.preventDefault();
 		card.popOut(user, message.channel);

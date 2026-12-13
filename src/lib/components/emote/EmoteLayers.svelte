@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Emote } from "#lib/emotes.js";
+	import type { Emote } from "#lib/emotes.ts";
 
 	interface Props {
 		class?: string;

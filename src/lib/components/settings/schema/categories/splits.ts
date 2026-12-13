@@ -1,4 +1,4 @@
-import { IconSplits } from "#lib/icons.js";
+import { IconSplits } from "#lib/icons.ts";
 
 import type { SettingsCategory } from "../types";
 

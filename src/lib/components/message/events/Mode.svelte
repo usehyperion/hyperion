@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { Viewer } from "#lib/models/viewer.svelte.js";
-
+	import type { Viewer } from "#lib/models/viewer.svelte.ts";
 	import Username from "#lib/components/user/Username.svelte";
-	import { formatDuration } from "#lib/util/time.js";
+	import { formatDuration } from "#lib/util/time.ts";
 
 	interface Props {
 		mode: "emote-only" | "unique-mode" | "subscriber-only" | "follower-only" | "slow";

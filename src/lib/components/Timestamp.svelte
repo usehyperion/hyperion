@@ -13,7 +13,7 @@
 <script lang="ts">
 	import dayjs from "dayjs";
 
-	import { settings } from "#lib/settings.js";
+	import { settings } from "#lib/settings.ts";
 
 	interface Props {
 		date: Date;

@@ -1,4 +1,4 @@
-import type { ChannelPointReward } from "#lib/twitch/pubsub.js";
+import type { ChannelPointReward } from "#lib/twitch/pubsub.ts";
 
 import type { UserMessage } from "../models/message/user-message.svelte";
 
@@ -13,8 +13,8 @@ export class RedemptionManager {
 	readonly #timeouts = new Map<string, ReturnType<typeof setTimeout>>();
 
 	/**
-	 * Registers a redemption message. Attaches the reward immediately if it has
-	 * already arrived; otherwise waits for it.
+	 * Registers a redemption message. Attaches the reward immediately if it has already arrived;
+	 * otherwise waits for it.
 	 */
 	public attachMessage(rewardId: string, userId: string, message: UserMessage) {
 		const key = `${rewardId}:${userId}`;
@@ -31,8 +31,8 @@ export class RedemptionManager {
 	}
 
 	/**
-	 * Registers a redeemed reward. Attaches it to the message immediately if it
-	 * has already arrived; otherwise waits for it.
+	 * Registers a redeemed reward. Attaches it to the message immediately if it has already
+	 * arrived; otherwise waits for it.
 	 */
 	public attachReward(reward: ChannelPointReward, userId: string) {
 		const key = `${reward.id}:${userId}`;

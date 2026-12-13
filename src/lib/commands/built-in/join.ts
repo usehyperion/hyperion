@@ -1,5 +1,5 @@
-import { app } from "#lib/app.svelte.js";
-import { CommandError } from "#lib/errors/command-error.js";
+import { app } from "#lib/app.svelte.ts";
+import { CommandError } from "#lib/errors/command-error.ts";
 
 import { command } from "../define";
 

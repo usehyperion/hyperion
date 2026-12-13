@@ -1,10 +1,9 @@
 <script lang="ts">
-	import type { Poll } from "#lib/models/poll.svelte.js";
-
-	import { IconEndPoll, IconPoll } from "#lib/icons.js";
-	import { everySecond } from "#lib/util/clock.js";
-	import { percent } from "#lib/util/math.js";
-	import { formatDuration } from "#lib/util/time.js";
+	import type { Poll } from "#lib/models/poll.svelte.ts";
+	import { IconEndPoll, IconPoll } from "#lib/icons.ts";
+	import { everySecond } from "#lib/util/clock.ts";
+	import { percent } from "#lib/util/math.ts";
+	import { formatDuration } from "#lib/util/time.ts";
 
 	import Meter from "../ui/Meter.svelte";
 	import Username from "../user/Username.svelte";

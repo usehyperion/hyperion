@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { Emote } from "#lib/emotes.js";
-
-	import { emoteSources } from "#lib/emotes.js";
+	import type { Emote } from "#lib/emotes.ts";
+	import { emoteSources } from "#lib/emotes.ts";
 
 	interface Props {
 		emotes: Emote[];

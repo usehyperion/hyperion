@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { Avatar, AvatarFallback, AvatarImage } from "@ui-sdk/svelte/avatar";
 	import type { Snippet } from "svelte";
 	import type { HTMLImgAttributes } from "svelte/elements";
+	import { Avatar, AvatarFallback, AvatarImage } from "@ui-sdk/svelte/avatar";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends HTMLImgAttributes {
 		fallback?: Snippet;

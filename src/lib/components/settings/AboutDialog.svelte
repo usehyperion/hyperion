@@ -5,9 +5,9 @@
 
 	import Button from "#lib/components/ui/Button.svelte";
 	import Dialog from "#lib/components/ui/Dialog.svelte";
-	import { IconCopied, IconCopy } from "#lib/icons.js";
-	import { log } from "#lib/log.js";
-	import { dialogs } from "#lib/shell/dialog.js";
+	import { IconCopied, IconCopy } from "#lib/icons.ts";
+	import { log } from "#lib/log.ts";
+	import { dialogs } from "#lib/shell/dialog.ts";
 
 	interface AboutInfo {
 		name: string;
@@ -36,7 +36,9 @@
 	const rows = $derived(info ? [{ label: "Version", value: info.version }, ...details] : []);
 
 	async function onOpenChange(open: boolean) {
-		if (!open) return;
+		if (!open) {
+			return;
+		}
 
 		try {
 			info = await invoke<AboutInfo>("get_about_info");
@@ -48,7 +50,9 @@
 	}
 
 	async function copyInfo() {
-		if (!info) return;
+		if (!info) {
+			return;
+		}
 
 		const text = [
 			`${info.name} v${info.version}`,

@@ -2,7 +2,6 @@
 	import type { EmbedProps } from "@usehyperion/plugin";
 
 	import type { EmoteEmbedData } from "../types";
-
 	import HiddenIcon from "./HiddenIcon.svelte";
 
 	const { url, data, ui }: EmbedProps<EmoteEmbedData> = $props();

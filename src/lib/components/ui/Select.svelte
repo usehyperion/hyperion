@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string | number">
+	import type { HTMLButtonAttributes } from "svelte/elements";
 	import {
 		Select,
 		SelectContent,
@@ -7,10 +8,9 @@
 		SelectTrigger,
 		SelectValue,
 	} from "@ui-sdk/svelte/select";
-	import type { HTMLButtonAttributes } from "svelte/elements";
 
-	import { IconChecked, IconExpand } from "#lib/icons.js";
-	import { cn } from "#lib/util/styles.js";
+	import { IconChecked, IconExpand } from "#lib/icons.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Option {
 		label: string;
@@ -43,7 +43,10 @@
 
 	function select(next: string | null) {
 		const option = options.find((option) => String(option.value) === next);
-		if (option) value = option.value;
+
+		if (option) {
+			value = option.value;
+		}
 	}
 </script>
 

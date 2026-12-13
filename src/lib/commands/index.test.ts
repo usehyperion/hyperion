@@ -1,23 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { app } from "#lib/app.svelte.js";
-import type { Channel } from "#lib/models/channel.svelte.js";
-import type { settings } from "#lib/settings.js";
-
-import { MutationError } from "#lib/errors/mutation-error.js";
+import type { app } from "#lib/app.svelte.ts";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import type { settings } from "#lib/settings.ts";
+import { MutationError } from "#lib/errors/mutation-error.ts";
 
 import { execute } from "./index";
 
 vi.mock(import("@tauri-apps/plugin-os"));
-vi.mock(import("#lib/log.js"));
+vi.mock(import("#lib/log.ts"));
 
-vi.mock(import("#lib/app.svelte.js"), () => ({
+vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	app: { user: { id: "mod" } } as unknown as typeof app,
 }));
 
 // The real store syncs with the backend as soon as it's imported.
-vi.mock(import("#lib/settings.js"), () => ({
+vi.mock(import("#lib/settings.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	settings: { state: {} } as unknown as typeof settings,
 }));

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { TooltipTrigger } from "@ui-sdk/svelte/tooltip";
 
-	import type { Badge } from "#lib/models/badge.js";
+	import type { Badge } from "#lib/models/badge.ts";
 
 	import { getHintTooltip } from "../ui/HintTooltip.svelte";
 

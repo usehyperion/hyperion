@@ -1,15 +1,9 @@
-import {
-	CheckMenuItem,
-	Menu,
-	MenuItem,
-	PredefinedMenuItem,
-	type MenuOptions,
-} from "@tauri-apps/api/menu";
+import type { MenuOptions } from "@tauri-apps/api/menu";
+import { CheckMenuItem, Menu, MenuItem, PredefinedMenuItem } from "@tauri-apps/api/menu";
 
-import type { Channel } from "#lib/models/channel.svelte.js";
-import type { SplitDirection } from "#lib/splits/types.js";
-
-import { app } from "#lib/app.svelte.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import type { SplitDirection } from "#lib/splits/types.ts";
+import { app } from "#lib/app.svelte.ts";
 
 async function splitItem(channel: Channel, direction: SplitDirection) {
 	const enabled = app.splits.focused !== null && app.splits.paneOf(channel.id) === null;
@@ -22,7 +16,10 @@ async function splitItem(channel: Channel, direction: SplitDirection) {
 			await channel.join();
 
 			const focused = app.splits.focused;
-			if (!focused) return;
+
+			if (!focused) {
+				return;
+			}
 
 			app.splits.splitWithTab(focused.id, direction, channel);
 		},

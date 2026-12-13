@@ -18,7 +18,9 @@ const subscribeBackground = createSubscriber((update) => {
 });
 
 export function makeReadable(foreground: string) {
-	if (foreground === "inherit") return foreground;
+	if (foreground === "inherit") {
+		return foreground;
+	}
 
 	subscribeBackground();
 
@@ -26,7 +28,10 @@ export function makeReadable(foreground: string) {
 	const key = `${foreground}:${background}`;
 
 	const seen = colorCache.get(key);
-	if (seen) return seen;
+
+	if (seen) {
+		return seen;
+	}
 
 	const [l, c, h] = (background.match(/[\d.]+/g) ?? []).map(Number);
 

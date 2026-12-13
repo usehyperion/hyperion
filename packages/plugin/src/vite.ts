@@ -2,15 +2,14 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-import { svelte } from "@sveltejs/vite-plugin-svelte";
 import type { Plugin, PluginOption } from "vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 import type { BuiltManifest } from "./index";
 
 export interface HyperionOptions {
 	/**
-	 * The path of the module that default exports the plugin class,
-	 * relative to the Vite root.
+	 * The path of the module that default exports the plugin class, relative to the Vite root.
 	 *
 	 * @default "src/index.ts"
 	 */
@@ -107,9 +106,11 @@ function readManifest(root: string, fail: (message: string) => never): BuiltMani
 		fail(`${pkgPath} must depend on ${API_PACKAGE}`);
 
 	const require = createRequire(pkgPath);
-	const installed = (name: string) =>
+
+	function installed(name: string) {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		(require(`${name}/package.json`) as { version: string }).version;
+		return (require(`${name}/package.json`) as { version: string }).version;
+	}
 
 	return {
 		id,

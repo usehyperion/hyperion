@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { EmoteGroup } from "#lib/emotes.js";
+	import type { EmoteGroup } from "#lib/emotes.ts";
 
 	import Avatar from "../ui/Avatar.svelte";
 

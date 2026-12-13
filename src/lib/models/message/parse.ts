@@ -1,12 +1,11 @@
 import { parse as parseTld } from "tldts";
 
-import type { Emote } from "#lib/emotes.js";
-import type { CheermoteTier } from "#lib/graphql/twitch.js";
-import type { Emote as IrcEmote } from "#lib/twitch/irc.js";
-
-import { app } from "#lib/app.svelte.js";
-import { fromProvider, transformTwitchEmote } from "#lib/emotes.js";
-import { emoteProviders } from "#lib/plugins/registry.js";
+import type { Emote } from "#lib/emotes.ts";
+import type { CheermoteTier } from "#lib/graphql/twitch.ts";
+import type { Emote as IrcEmote } from "#lib/twitch/irc.ts";
+import { app } from "#lib/app.svelte.ts";
+import { fromProvider, transformTwitchEmote } from "#lib/emotes.ts";
+import { emoteProviders } from "#lib/plugins/registry.ts";
 
 import type { User } from "../user.svelte";
 import type { UserMessage } from "./user-message.svelte";
@@ -216,7 +215,10 @@ function fold(nodes: Node[]): Node[] {
 function precedingEmote(nodes: Node[]): EmoteNode | null {
 	for (let i = nodes.length - 1; i >= 0; i--) {
 		const node = nodes[i];
-		if (node.type === "text" && !node.data.trim()) continue;
+
+		if (node.type === "text" && !node.data.trim()) {
+			continue;
+		}
 
 		return node.type === "emote" ? node : null;
 	}
@@ -226,7 +228,9 @@ function precedingEmote(nodes: Node[]): EmoteNode | null {
 
 function personalEmote(userId: string, name: string): Emote | undefined {
 	for (const provider of emoteProviders.values()) {
-		if (!provider.personal || !provider.enabled()) continue;
+		if (!provider.personal || !provider.enabled()) {
+			continue;
+		}
 
 		const emote = provider.personal(userId, name);
 

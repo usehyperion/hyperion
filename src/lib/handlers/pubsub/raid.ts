@@ -1,4 +1,4 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import Raid from "#lib/components/message/events/Raid.svelte";
 import Unraid from "#lib/components/message/events/Unraid.svelte";
 
@@ -13,14 +13,19 @@ export default defineHandler("pubsub", {
 	name: "raid",
 	async handle(payload) {
 		const channel = app.channels.get(payload.target_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const { raid } = payload;
 
 		const state = payload.type === "raid_cancel_v2" ? "canceled" : "started";
 		const previous = announced.get(raid.id);
 
-		if (previous === state || previous === "canceled") return;
+		if (previous === state || previous === "canceled") {
+			return;
+		}
 		announced.set(raid.id, state);
 
 		const moderator = await channel.viewers.fetch(raid.creator_id);

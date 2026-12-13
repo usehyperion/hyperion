@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Separator } from "@ui-sdk/svelte/separator";
 	import type { HTMLAttributes } from "svelte/elements";
+	import { Separator } from "@ui-sdk/svelte/separator";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
 		orientation?: "horizontal" | "vertical";

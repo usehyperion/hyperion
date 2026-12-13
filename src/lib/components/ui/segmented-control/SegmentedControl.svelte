@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { SegmentedControl, SegmentedControlIndicator } from "@ui-sdk/svelte/segmented-control";
 	import type { ComponentProps } from "svelte";
+	import { SegmentedControl, SegmentedControlIndicator } from "@ui-sdk/svelte/segmented-control";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends ComponentProps<typeof SegmentedControl> {
 		size?: "sm" | "default";

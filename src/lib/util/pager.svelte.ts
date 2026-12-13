@@ -1,7 +1,6 @@
-import type { Connection } from "#lib/graphql/index.js";
-
-import { nodes } from "#lib/graphql/index.js";
-import { shared } from "#lib/util/resource.js";
+import type { Connection } from "#lib/graphql/index.ts";
+import { nodes } from "#lib/graphql/index.ts";
+import { shared } from "#lib/util/resource.ts";
 
 export interface Page<T> {
 	/**
@@ -13,8 +12,8 @@ export interface Page<T> {
 }
 
 /**
- * Creates a page from a connection whose edges are returned newest first.
- * Nodes are skipped if `transform` returns `null`.
+ * Creates a page from a connection whose edges are returned newest first. Nodes are skipped if
+ * `transform` returns `null`.
  */
 export function toPage<N, T>(
 	connection: Connection<N> | null | undefined,
@@ -40,8 +39,7 @@ export class Pager<T extends { id: string }> {
 	public items = $state.raw<T[]>([]);
 
 	/**
-	 * Whether there are older pages that can be fetched with
-	 * {@linkcode older}.
+	 * Whether there are older pages that can be fetched with {@linkcode older}.
 	 */
 	public hasOlder = $state(false);
 
@@ -73,11 +71,12 @@ export class Pager<T extends { id: string }> {
 	}
 
 	/**
-	 * Prepends the page before the oldest fetched page. Concurrent calls share
-	 * the same request.
+	 * Prepends the page before the oldest fetched page. Concurrent calls share the same request.
 	 */
 	public async older() {
-		if (this.hasOlder) await this.#older();
+		if (this.hasOlder) {
+			await this.#older();
+		}
 	}
 
 	#paginate(page: Page<T>) {

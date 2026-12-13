@@ -1,4 +1,4 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import BlockStatus from "#lib/components/message/events/BlockStatus.svelte";
 
 import { command } from "../define";

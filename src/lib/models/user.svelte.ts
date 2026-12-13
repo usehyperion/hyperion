@@ -1,17 +1,15 @@
 import type * as Core from "@usehyperion/types";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { User as ApiUser } from "#lib/graphql/twitch.js";
-import type { TwitchClient } from "#lib/twitch/client.js";
-import type { BasicUser } from "#lib/twitch/irc.js";
-
-import { relationshipQuery, userQuery } from "#lib/graphql/twitch.js";
-import { userDecorators } from "#lib/plugins/registry.js";
-import { settings } from "#lib/settings.js";
-import { makeReadable } from "#lib/util/color.js";
+import type { User as ApiUser } from "#lib/graphql/twitch.ts";
+import type { TwitchClient } from "#lib/twitch/client.ts";
+import type { BasicUser } from "#lib/twitch/irc.ts";
+import { relationshipQuery, userQuery } from "#lib/graphql/twitch.ts";
+import { userDecorators } from "#lib/plugins/registry.ts";
+import { settings } from "#lib/settings.ts";
+import { makeReadable } from "#lib/util/color.ts";
 
 import type { Channel } from "./channel.svelte";
-
 import { Badge } from "./badge";
 
 // Default Twitch colors.
@@ -57,8 +55,7 @@ export interface Relationship {
 
 export class User implements Core.User {
 	/**
-	 * Creates a user from what chat says about them; {@linkcode fetch} loads
-	 * the rest.
+	 * Creates a user from what chat says about them; {@linkcode fetch} loads the rest.
 	 */
 	public static partial(client: TwitchClient, sender: BasicUser, color: string | null) {
 		return new User(client, {
@@ -86,8 +83,7 @@ export class User implements Core.User {
 	public staff: boolean;
 
 	/**
-	 * When the account was created; `null` until the profile is loaded for
-	 * users only seen in chat.
+	 * When the account was created; `null` until the profile is loaded for users only seen in chat.
 	 */
 	public createdAt = $state<Date | null>(null);
 	public bio: string;
@@ -127,8 +123,8 @@ export class User implements Core.User {
 	}
 
 	/**
-	 * The color of the user's name. Defaults to the current foreground color
-	 * if the user doesn't have a color set.
+	 * The color of the user's name. Defaults to the current foreground color if the user doesn't
+	 * have a color set.
 	 */
 	public get color(): string {
 		const color = this.#color ?? this.#fallbackColor();
@@ -173,12 +169,10 @@ export class User implements Core.User {
 	}
 
 	/**
-	 * The display name of the user. The capitalization may differ from the
-	 * username.
+	 * The display name of the user. The capitalization may differ from the username.
 	 *
-	 * If the user has a localized name and localized names are enabled in
-	 * settings, this will be the localized name followed by the username in
-	 * parentheses.
+	 * If the user has a localized name and localized names are enabled in settings, this will be
+	 * the localized name followed by the username in parentheses.
 	 */
 	public get displayName() {
 		if (settings.state["chat.usernames.localized"] && this.localizedName) {
@@ -193,8 +187,8 @@ export class User implements Core.User {
 	}
 
 	/**
-	 * The localized display name of the user if they have their Twitch
-	 * language set to Chinese, Japanese, or Korean.
+	 * The localized display name of the user if they have their Twitch language set to Chinese,
+	 * Japanese, or Korean.
 	 */
 	public get localizedName() {
 		return this.username !== this.#displayName.toLowerCase() ? this.#displayName : null;
@@ -212,14 +206,20 @@ export class User implements Core.User {
 	 */
 	public async fetch() {
 		const { user } = await this.client.gql(userQuery, { id: this.id, login: null });
-		if (user) this.update(user);
+
+		if (user) {
+			this.update(user);
+		}
 
 		return this;
 	}
 
 	public async fetchRelationship(channel: Channel) {
 		const existing = this.relationships.get(channel.id);
-		if (existing) return existing;
+
+		if (existing) {
+			return existing;
+		}
 
 		const { channelViewer, user } = await this.client.gql(relationshipQuery, {
 			user: this.username,
@@ -228,15 +228,20 @@ export class User implements Core.User {
 		});
 
 		const rel = user?.relationship;
-		if (!channelViewer || !rel) return null;
 
-		const type = rel.sub?.gift?.isGift
-			? "gift"
-			: rel.sub?.purchasedWithPrime
-				? "prime"
-				: rel.sub?.tier
-					? "paid"
-					: null;
+		if (!channelViewer || !rel) {
+			return null;
+		}
+
+		let type: RelationshipSubscription["type"] = null;
+
+		if (rel.sub?.gift?.isGift) {
+			type = "gift";
+		} else if (rel.sub?.purchasedWithPrime) {
+			type = "prime";
+		} else if (rel.sub?.tier) {
+			type = "paid";
+		}
 
 		this.relationships.set(channel.id, {
 			badges: channelViewer.earnedBadges?.map(Badge.fromGql) ?? [],

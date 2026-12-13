@@ -11,8 +11,8 @@ export function enabledKey(pluginId: string) {
 }
 
 /**
- * The default value of every setting of the given plugins, including whether
- * each plugin is enabled.
+ * The default value of every setting of the given plugins, including whether each plugin is
+ * enabled.
  */
 export function pluginDefaults(plugins: readonly InstalledPlugin[]) {
 	const defaults: Record<PluginSettingKey, unknown> = {};

@@ -1,27 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { app } from "#lib/app.svelte.js";
-import type { settings } from "#lib/settings.js";
-import type { IrcMessage } from "#lib/twitch/irc.js";
+import type { app } from "#lib/app.svelte.ts";
+import type { settings } from "#lib/settings.ts";
+import type { IrcMessage } from "#lib/twitch/irc.ts";
 
-import type { Handler } from "./helper.js";
-
-import { dispatch } from "./index.js";
+import type { Handler } from "./helper.ts";
+import { dispatch } from "./index.ts";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("@tauri-apps/api/core"));
-vi.mock(import("#lib/log.js"));
+vi.mock(import("#lib/log.ts"));
 
-vi.mock(import("#lib/shell/popout.js"), () => ({
+vi.mock(import("#lib/shell/popout.ts"), () => ({
 	openPopout: vi.fn(),
 }));
 
-vi.mock(import("#lib/settings.js"), () => ({
+vi.mock(import("#lib/settings.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	settings: { state: {} } as unknown as typeof settings,
 }));
 
-vi.mock(import("#lib/app.svelte.js"), () => ({
+vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	app: {
 		user: {

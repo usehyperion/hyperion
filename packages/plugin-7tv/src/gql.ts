@@ -1,13 +1,15 @@
 import type { PluginHttp } from "@usehyperion/plugin";
-import { initGraphQLTada } from "gql.tada";
 import type { FragmentOf, TadaDocumentNode } from "gql.tada";
+import { initGraphQLTada } from "gql.tada";
 import { print } from "graphql-web-lite";
+
+import type { introspection } from "./gql-env";
 
 const ENDPOINT = "https://7tv.io/v4/gql";
 
 const gql = initGraphQLTada<{
 	disableMasking: true;
-	introspection: import("./gql-env").introspection;
+	introspection: introspection;
 	scalars: {
 		Id: string;
 		DateTime: string;
@@ -37,6 +39,7 @@ export function createQuery(http: PluginHttp): Query {
 		signal?: AbortSignal,
 	) {
 		// @ts-expect-error - outdated types
+		// oxlint-disable-next-line typescript/no-unsafe-enum-assignment
 		const source: string = print(document);
 
 		const response = await http.json<GqlResponse<T>>(ENDPOINT, {

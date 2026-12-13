@@ -1,15 +1,14 @@
 <script lang="ts">
-	import type { SettingsField } from "#lib/components/settings/schema/types.js";
-
+	import type { SettingsField } from "#lib/components/settings/schema/types.ts";
 	import Field from "#lib/components/ui/Field.svelte";
 	import FieldSet from "#lib/components/ui/FieldSet.svelte";
 	import Input from "#lib/components/ui/Input.svelte";
-	import * as RadioGroup from "#lib/components/ui/radio-group/index.js";
+	import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
 	import Select from "#lib/components/ui/Select.svelte";
 	import Slider from "#lib/components/ui/Slider.svelte";
 	import Switch from "#lib/components/ui/Switch.svelte";
-	import { settings } from "#lib/settings.js";
-	import { parseMarkdown } from "#lib/util/index.js";
+	import { settings } from "#lib/settings.ts";
+	import { parseMarkdown } from "#lib/util/index.ts";
 
 	import PluginCard from "./custom/plugins/PluginCard.svelte";
 	import FieldControl from "./FieldControl.svelte";

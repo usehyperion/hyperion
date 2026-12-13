@@ -1,8 +1,8 @@
 import type { DragEndEvent, DragMoveEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/abstract";
 import { move } from "@dnd-kit/helpers";
 
-import { app } from "#lib/app.svelte.js";
-import { storage } from "#lib/shell/stores.js";
+import { app } from "#lib/app.svelte.ts";
+import { storage } from "#lib/shell/stores.ts";
 
 import type { DragData, DropData } from "./types";
 
@@ -41,7 +41,9 @@ export function onDragOver(event: DragOverEvent) {
 export function onDragMove(event: DragMoveEvent) {
 	// A pane is a single droppable, so moving between its edge zones does not
 	// fire `dragover`
-	if (event.operation.source?.type === "pinned") return;
+	if (event.operation.source?.type === "pinned") {
+		return;
+	}
 
 	app.splits.updateDropTarget(dropData(event.operation.target), point(event));
 }

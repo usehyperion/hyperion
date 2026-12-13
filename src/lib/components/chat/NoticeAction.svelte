@@ -3,12 +3,13 @@
 </script>
 
 <script lang="ts">
-	import { type DialogController, DialogTrigger } from "@ui-sdk/svelte/dialog";
+	import type { DialogController } from "@ui-sdk/svelte/dialog";
 	import type { Component } from "svelte";
 	import type { HTMLButtonAttributes } from "svelte/elements";
+	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
 
-	import { IconCollapse, IconExpand, IconHide } from "#lib/icons.js";
-	import { cn } from "#lib/util/styles.js";
+	import { IconCollapse, IconExpand, IconHide } from "#lib/icons.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	import { buttonVariants } from "../ui/Button.svelte";
 	import Tooltip from "../ui/Tooltip.svelte";

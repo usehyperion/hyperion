@@ -1,3 +1,5 @@
+import { oxfmt } from "@olivermrose/config/oxfmt";
+import { oxlint } from "@olivermrose/config/oxlint";
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -5,8 +7,6 @@ import { FileSystemIconLoader } from "unplugin-icons/loaders";
 import icons from "unplugin-icons/vite";
 import devtoolsJson from "vite-plugin-devtools-json";
 import { defineConfig } from "vite-plus";
-
-import { sortClasses } from "./config/sort-classes";
 
 const host = process.env.TAURI_DEV_HOST;
 
@@ -62,82 +62,54 @@ export default defineConfig({
 		include: ["src/**/*.test.ts"],
 		restoreMocks: true,
 	},
-	fmt: {
-		endOfLine: process.platform === "win32" ? "crlf" : "lf",
-		tabWidth: 4,
-		useTabs: true,
-		svelte: true,
-		sortTailwindcss: {
-			stylesheet: "./src/styles/app.css",
-		},
-		sortImports: {
-			groups: [
-				["value-builtin", "type-builtin"],
-				["value-external", "type-external"],
-				"sveltekit",
-				"icons",
-				"type-internal",
-				"value-internal",
-				["type-parent", "type-sibling", "type-index"],
-				["value-parent", "value-sibling", "value-index"],
-				"unknown",
-			],
-			customGroups: [
-				{
-					groupName: "icons",
-					elementNamePattern: ["~icons/**"],
-				},
-				{
-					groupName: "sveltekit",
-					elementNamePattern: ["$*/**"],
-				},
-			],
-		},
-		ignorePatterns: [".claude/**", "src/assets/**", "src-tauri/icons/*.icon/**"],
-		overrides: [
-			{
-				files: ["*.md", "*.yml", "*.yaml"],
-				options: {
-					tabWidth: 2,
-					useTabs: false,
-				},
+	fmt: oxfmt(
+		{ svelte: true },
+		{
+			sortTailwindcss: {
+				stylesheet: "./src/styles/app.css",
 			},
-		],
-	},
-	lint: {
-		categories: {
-			correctness: "error",
-			nursery: "allow",
-			pedantic: "allow",
-			perf: "warn",
-			restriction: "allow",
-			style: "allow",
-			suspicious: "warn",
+			ignorePatterns: [".claude/**", "src/assets/**", "src-tauri/icons/*.icon/**"],
 		},
-		options: {
-			typeAware: true,
-		},
-		jsPlugins: ["eslint-plugin-perfectionist"],
-		rules: {
-			"grouped-accessor-pairs": ["error", "getBeforeSet", { enforceForTSTypes: true }],
-			"no-control-regex": "allow",
-			"no-shadow": "off",
-			"no-underscore-dangle": ["error", { allow: ["__typename"] }],
-			"typescript/adjacent-overload-signatures": "error",
-			"typescript/explicit-member-accessibility": "error",
-			"typescript/no-floating-promises": "allow",
-			"perfectionist/sort-classes": ["error", sortClasses],
-			"unicorn/filename-case": [
-				"error",
+	),
+	lint: oxlint(
+		{ perfectionist: true },
+		{
+			options: {
+				typeAware: true,
+			},
+			rules: {
+				"@stylistic/no-mixed-spaces-and-tabs": ["error", "smart-tabs"],
+				"no-shadow": "allow",
+				"no-underscore-dangle": ["error", { allow: ["__typename"] }],
+				"import/no-unassigned-import": "allow",
+				"typescript/no-floating-promises": "allow",
+				"unicorn/filename-case": [
+					"error",
+					{
+						cases: {
+							kebabCase: true,
+						},
+					},
+				],
+				"unicorn/no-null": "allow",
+				"unicorn/number-literal-case": "error",
+			},
+			overrides: [
 				{
-					cases: {
-						kebabCase: true,
-						pascalCase: true,
+					files: ["*.svelte"],
+					rules: {
+						"import/no-self-import": "allow",
+						"unicorn/filename-case": [
+							"error",
+							{
+								cases: {
+									pascalCase: true,
+								},
+							},
+						],
 					},
 				},
 			],
-			"unicorn/no-null": "allow",
-			"unicorn/number-literal-case": "error",
 		},
-	},
+	),
 });

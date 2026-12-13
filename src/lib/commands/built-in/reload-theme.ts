@@ -1,4 +1,4 @@
-import { loadThemes } from "#lib/shell/themes.js";
+import { loadThemes } from "#lib/shell/themes.ts";
 
 import { command } from "../define";
 

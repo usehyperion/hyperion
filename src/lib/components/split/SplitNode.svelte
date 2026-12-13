@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { Resizable, ResizableHandle, ResizablePanel } from "@ui-sdk/svelte/resizable";
 
-	import type { SplitNode } from "#lib/splits/types.js";
-
-	import { app } from "#lib/app.svelte.js";
-	import { isLeaf } from "#lib/splits/tree.js";
+	import type { SplitNode } from "#lib/splits/types.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import { isLeaf } from "#lib/splits/tree.ts";
 
 	import Self from "./SplitNode.svelte";
 	import SplitView from "./SplitView.svelte";

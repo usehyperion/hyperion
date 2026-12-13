@@ -5,9 +5,8 @@ export type { Channel, Emote, User } from "@usehyperion/types";
 
 export interface PluginManifest {
 	/**
-	 * Uses only lowercase letters, digits, and dashes. The app stores the
-	 * plugin's settings under this id, so changing it will reset the user's
-	 * settings.
+	 * Uses only lowercase letters, digits, and dashes. The app stores the plugin's settings under
+	 * this id, so changing it will reset the user's settings.
 	 */
 	readonly id: string;
 
@@ -17,8 +16,8 @@ export interface PluginManifest {
 	readonly name: string;
 
 	/**
-	 * The description shown in the plugin settings. Supports the same markdown
-	 * as {@linkcode PluginSetting} descriptions.
+	 * The description shown in the plugin settings. Supports the same markdown as
+	 * {@linkcode PluginSetting} descriptions.
 	 */
 	readonly description: string;
 	readonly version: string;
@@ -29,14 +28,14 @@ export interface PluginManifest {
  */
 export interface BuiltManifest extends PluginManifest {
 	/**
-	 * The semver range of `@usehyperion/plugin` that the plugin was written
-	 * against, taken from the plugin's dependencies.
+	 * The semver range of `@usehyperion/plugin` that the plugin was written against, taken from the
+	 * plugin's dependencies.
 	 */
 	readonly api: string;
 
 	/**
-	 * The exact Svelte version that compiled the plugin's components. Compiled
-	 * components only work with a matching Svelte runtime.
+	 * The exact Svelte version that compiled the plugin's components. Compiled components only work
+	 * with a matching Svelte runtime.
 	 */
 	readonly svelte: string;
 
@@ -49,8 +48,8 @@ export interface BuiltManifest extends PluginManifest {
 export type EmoteData = Omit<Emote, "provider">;
 
 /**
- * Emotes that the current user can use in every channel, for example from a
- * subscription to the provider. Shown as one group in the emote picker.
+ * Emotes that the current user can use in every channel, for example from a subscription to the
+ * provider. Shown as one group in the emote picker.
  */
 export interface EmoteSetData {
 	/**
@@ -63,34 +62,32 @@ export interface EmoteSetData {
 
 export interface ChannelEventOptions {
 	/**
-	 * Set as the event's `data-type` attribute. The plugin id is set as
-	 * `data-plugin`, so types only need to be unique within the plugin.
+	 * Set as the event's `data-type` attribute. The plugin id is set as `data-plugin`, so types
+	 * only need to be unique within the plugin.
 	 */
 	readonly type?: string;
 }
 
 export interface LoadContext {
 	/**
-	 * The app aborts this signal when it no longer needs the result. This
-	 * happens when the user disables the provider or when a reload replaces the
-	 * load. Pass it to {@linkcode PluginHttp.json} to also stop the request.
+	 * The app aborts this signal when it no longer needs the result. This happens when the user
+	 * disables the provider or when a reload replaces the load. Pass it to
+	 * {@linkcode PluginHttp.json} to also stop the request.
 	 */
 	readonly signal: AbortSignal;
 }
 
 export interface EmoteLoadContext extends LoadContext {
 	/**
-	 * Whether the user asked for a reload, so cached emotes shouldn't be used.
-	 * Only relevant when the provider caches emotes itself, see
-	 * {@linkcode EmoteProviderOptions.fresh}.
+	 * Whether the user asked for a reload, so cached emotes shouldn't be used. Only relevant when
+	 * the provider caches emotes itself, see {@linkcode EmoteProviderOptions.fresh}.
 	 */
 	readonly force: boolean;
 
 	/**
-	 * Replaces the emotes that the load resolved with, for example after a
-	 * provider that caches emotes itself finds that they changed. Returns
-	 * whether the emotes were applied. If the {@linkcode signal} was aborted,
-	 * then this is `false`.
+	 * Replaces the emotes that the load resolved with, for example after a provider that caches
+	 * emotes itself finds that they changed. Returns whether the emotes were applied. If the
+	 * {@linkcode signal} was aborted, then this is `false`.
 	 */
 	update(emotes: EmoteData[]): boolean;
 }
@@ -100,9 +97,8 @@ export interface EmoteLoadContext extends LoadContext {
  */
 export interface EmoteProviderOptions {
 	/**
-	 * Shown in the emote picker and in emote tooltips. The app uses the name to
-	 * identify the provider, so registration throws if another provider already
-	 * uses the same name.
+	 * Shown in the emote picker and in emote tooltips. The app uses the name to identify the
+	 * provider, so registration throws if another provider already uses the same name.
 	 */
 	readonly name: string;
 
@@ -112,16 +108,15 @@ export interface EmoteProviderOptions {
 	readonly icon: Component;
 
 	/**
-	 * The image URL that the emote picker shows as the avatar of the
-	 * provider's global emotes.
+	 * The image URL that the emote picker shows as the avatar of the provider's global emotes.
 	 */
 	readonly logo: string;
 
 	/**
-	 * Returns whether the app loads and shows the provider's emotes. The app
-	 * reads it in a reactive context, so the emotes load or disappear when a
-	 * value read inside it changes. The provider is always enabled by default.
-	 * If it throws, the app logs the error and treats the provider as disabled.
+	 * Returns whether the app loads and shows the provider's emotes. The app reads it in a reactive
+	 * context, so the emotes load or disappear when a value read inside it changes. The provider is
+	 * always enabled by default. If it throws, the app logs the error and treats the provider as
+	 * disabled.
 	 */
 	readonly enabled?: () => boolean;
 
@@ -131,30 +126,28 @@ export interface EmoteProviderOptions {
 	readonly global?: (ctx: EmoteLoadContext) => Promise<EmoteData[]>;
 
 	/**
-	 * Loads the emotes of a channel. Resolve to an empty array when the channel
-	 * has no emotes from this provider. If the provider's API responds with 404
-	 * for such a channel, pass {@linkcode RequestOptions.notFound} to
-	 * {@linkcode PluginHttp.json}.
+	 * Loads the emotes of a channel. Resolve to an empty array when the channel has no emotes from
+	 * this provider. If the provider's API responds with 404 for such a channel, pass
+	 * {@linkcode RequestOptions.notFound} to {@linkcode PluginHttp.json}.
 	 */
 	readonly channel?: (channel: Channel, ctx: EmoteLoadContext) => Promise<EmoteData[]>;
 
 	/**
-	 * Finds an emote that only the given user can use, in any channel, by its
-	 * name. Personal emotes are prioritized over global and channel emotes.
+	 * Finds an emote that only the given user can use, in any channel, by its name. Personal emotes
+	 * are prioritized over global and channel emotes.
 	 */
 	readonly personal?: (userId: string, name: string) => EmoteData | undefined;
 
 	/**
-	 * Loads the sets of emotes that the current user can use in every
-	 * channel, for the emote picker and autocompletion.
+	 * Loads the sets of emotes that the current user can use in every channel, for the emote picker
+	 * and autocompletion.
 	 */
 	readonly userSets?: (user: User, ctx: LoadContext) => Promise<EmoteSetData[]>;
 
 	/**
-	 * How many seconds the app uses cached emotes before it fetches them again.
-	 * Pass `false` to cache emotes yourself with {@linkcode Plugin.cache}, for
-	 * example to check whether they changed rather than refetching them after
-	 * a fixed time.
+	 * How many seconds the app uses cached emotes before it fetches them again. Pass `false` to
+	 * cache emotes yourself with {@linkcode Plugin.cache}, for example to check if they changed
+	 * rather than refetching them after a fixed time.
 	 *
 	 * @default 300 // 5 minutes
 	 */
@@ -162,8 +155,7 @@ export interface EmoteProviderOptions {
 }
 
 /**
- * The scope of which a provider's emotes are available, either globally or in
- * a channel.
+ * The scope of which a provider's emotes are available, either globally or in a channel.
  */
 export interface EmoteScope {
 	/**
@@ -177,8 +169,8 @@ export interface EmoteScope {
 	get(name: string): Emote | undefined;
 
 	/**
-	 * Adds an emote or replaces the one with the same
-	 * {@linkcode Emote.displayName}, for example after a live update.
+	 * Adds an emote or replaces the one with the same {@linkcode Emote.displayName}, for example
+	 * after a live update.
 	 */
 	set(emote: EmoteData): void;
 
@@ -188,8 +180,7 @@ export interface EmoteScope {
 	delete(name: string): void;
 
 	/**
-	 * Loads the provider's emotes again if it's enabled. With `force`, the
-	 * load skips the cache.
+	 * Loads the provider's emotes again if it's enabled. With `force`, the load skips the cache.
 	 */
 	reload(force?: boolean): Promise<void>;
 
@@ -204,16 +195,15 @@ export interface EmoteProviderHandle {
 	readonly dispose: Dispose;
 
 	/**
-	 * The provider's emotes in a channel, or `undefined` if the app doesn't
-	 * know the channel.
+	 * The provider's emotes in a channel, or `undefined` if the app doesn't know the channel.
 	 */
 	channel(id: string): EmoteScope | undefined;
 }
 
 export interface BadgeData {
 	/**
-	 * Identifies the badge among this provider's badges. The keys of
-	 * {@linkcode BadgeSet.users} refer to this value.
+	 * Identifies the badge among this provider's badges. The keys of {@linkcode BadgeSet.users}
+	 * refer to this value.
 	 */
 	readonly version: string;
 	readonly title: string;
@@ -234,9 +224,8 @@ export interface BadgeSet {
 	readonly badges: BadgeData[];
 
 	/**
-	 * The Twitch user ids that have each badge, keyed by
-	 * {@linkcode BadgeData.version}. The app ignores versions that are not in
-	 * {@linkcode badges}.
+	 * The Twitch user ids that have each badge, keyed by {@linkcode BadgeData.version}. The app
+	 * ignores versions that are not in {@linkcode badges}.
 	 */
 	readonly users: Record<string, string[]>;
 }
@@ -251,16 +240,16 @@ export interface BadgeProviderOptions {
 	readonly name: string;
 
 	/**
-	 * Returns whether the app loads and shows the provider's badges. The app
-	 * reads it in a reactive context, so the badges load or disappear when a
-	 * value read inside it changes. The provider is always enabled by default.
-	 * If it throws, the app logs the error and treats the provider as disabled.
+	 * Returns whether the app loads and shows the provider's badges. The app reads it in a reactive
+	 * context, so the badges load or disappear when a value read inside it changes. The provider is
+	 * always enabled by default. If it throws, the app logs the error and treats the provider as
+	 * disabled.
 	 */
 	readonly enabled?: () => boolean;
 
 	/**
-	 * Loads all of the provider's badges and their users. Omit it if the badges
-	 * arrive some other way, and add them with {@linkcode BadgeProviderHandle}.
+	 * Loads all of the provider's badges and their users. Omit it if the badges arrive some other
+	 * way, and add them with {@linkcode BadgeProviderHandle}.
 	 */
 	readonly load?: (ctx: LoadContext) => Promise<BadgeSet>;
 }
@@ -272,15 +261,13 @@ export interface BadgeProviderHandle {
 	set(badge: BadgeData): void;
 
 	/**
-	 * Gives a user a badge that {@linkcode BadgeProviderOptions.load} returned
-	 * or that was added with {@linkcode set}. Does nothing if the provider has
-	 * no badge with that version.
+	 * Gives a user a badge that {@linkcode BadgeProviderOptions.load} returned or that was added
+	 * with {@linkcode set}. Does nothing if the provider has no badge with that version.
 	 */
 	give(userId: string, version: string): void;
 
 	/**
-	 * Takes a badge away from a user, or all of the provider's badges if no
-	 * version is given.
+	 * Takes a badge away from a user, or all of the provider's badges if no version is given.
 	 */
 	revoke(userId: string, version?: string): void;
 	readonly dispose: Dispose;
@@ -348,9 +335,9 @@ export interface EmbedProps<T> {
  */
 export interface EmbedProviderOptions<T> {
 	/**
-	 * Returns the data the component needs to embed the URL, or `null` if the
-	 * provider doesn't embed anything. This is called for every link in chat.
-	 * If it throws, the app logs the error and treats it as `null`.
+	 * Returns the data the component needs to embed the URL, or `null` if the provider doesn't
+	 * embed anything. This is called for every link in chat. If it throws, the app logs the error
+	 * and treats it as `null`.
 	 */
 	match(url: URL): T | null;
 
@@ -421,17 +408,16 @@ export type PluginSetting = SettingBase &
 				readonly showSteps?: boolean;
 
 				/**
-				 * Formats the value that the slider displays, for example to add a
-				 * unit.
+				 * Formats the value that the slider displays, for example to add a unit.
 				 */
 				readonly formatValue?: (value: number) => string;
 		  }
 	);
 
 /**
- * A plugin's settings, keyed by a name that is unique in the plugin. Each value
- * is stored as `plugins.<plugin id>.<key>`, so renaming a key will reset the
- * value. The key `enabled` is reserved for the plugin itself.
+ * A plugin's settings, keyed by a name that is unique in the plugin. Each value is stored as
+ * `plugins.<plugin id>.<key>`, so renaming a key will reset the value. The key `enabled` is
+ * reserved for the plugin itself.
  */
 export type PluginSettings = Record<string, PluginSetting>;
 
@@ -446,9 +432,9 @@ type SettingValue<T extends PluginSetting> = T extends { readonly default: infer
 	: never;
 
 /**
- * The current value of each of the plugin's settings, or its default if the
- * user has not changed it. When you read a value in a reactive context, the
- * context runs again after the user changes that setting.
+ * The current value of each of the plugin's settings, or its default if the user has not changed
+ * it. When you read a value in a reactive context, the context runs again after the user changes
+ * that setting.
  */
 export type SettingValues<S extends PluginSettings> = {
 	readonly [K in keyof S]: SettingValue<S[K]>;
@@ -467,30 +453,29 @@ export interface RequestOptions<T> {
 	readonly body?: Record<string, unknown>;
 
 	/**
-	 * Cancels the request. When this signal aborts, the promise rejects with
-	 * the signal's reason.
+	 * Cancels the request. When this signal aborts, the promise rejects with the signal's reason.
 	 */
 	readonly signal?: AbortSignal;
 
 	/**
-	 * The value to resolve with when the server responds with 404. Without it,
-	 * a 404 rejects like any other error status.
+	 * The value to resolve with when the server responds with 404. Without it, a 404 rejects like
+	 * any other error status.
 	 */
 	readonly notFound?: T;
 }
 
 export interface PluginHttp {
 	/**
-	 * Fetches a URL and parses the response as JSON. The request uses the
-	 * app's timeout, and an error status or timeout rejects with the app's API
-	 * error, so failures look the same as the app's own requests.
+	 * Fetches a URL and parses the response as JSON. The request uses the app's timeout, and an
+	 * error status or timeout rejects with the app's API error, so failures look the same as the
+	 * app's own requests.
 	 */
 	json<T>(url: string, options?: RequestOptions<T>): Promise<T>;
 }
 
 /**
- * Stores data across launches in the app's cache. Keys are scoped to the
- * plugin, and the user can clear the cache at any time.
+ * Stores data across launches in the app's cache. Keys are scoped to the plugin, and the user can
+ * clear the cache at any time.
  */
 export interface PluginCache {
 	get<T>(key: string): Promise<T | null>;
@@ -503,9 +488,8 @@ export interface PluginCache {
 
 export interface ChannelEvents {
 	/**
-	 * The current user joined a channel's chat, including after a reconnect.
-	 * A listener added while channels are already joined runs for each of
-	 * them right away.
+	 * The current user joined a channel's chat, including after a reconnect. A listener added while
+	 * channels are already joined runs for each of them right away.
 	 */
 	join: [channel: Channel];
 
@@ -522,8 +506,8 @@ export interface ChannelEvents {
 
 export interface PluginChannels {
 	/**
-	 * Adds a listener for the event. If it throws, the app logs the error and
-	 * continues with the next listener.
+	 * Adds a listener for the event. If it throws, the app logs the error and continues with the
+	 * next listener.
 	 */
 	on<K extends keyof ChannelEvents>(
 		event: K,
@@ -536,9 +520,8 @@ export interface PluginChannels {
 	get(id: string): Channel | undefined;
 
 	/**
-	 * Adds an event to the channel's chat, rendered by the given component
-	 * with the event chrome around it. Does nothing if the app no longer has
-	 * the channel.
+	 * Adds an event to the channel's chat, rendered by the given component with the event chrome
+	 * around it. Does nothing if the app no longer has the channel.
 	 */
 	event<C extends Component<any>>(
 		channel: Channel,
@@ -548,9 +531,8 @@ export interface PluginChannels {
 	): void;
 
 	/**
-	 * Resolves a user as a viewer of the channel, fetching them if the app
-	 * hasn't seen them yet. Resolves to `null` if the user doesn't exist or
-	 * the app no longer has the channel.
+	 * Resolves a user as a viewer of the channel, fetching them if the app hasn't seen them yet.
+	 * Resolves to `null` if the user doesn't exist or the app no longer has the channel.
 	 */
 	fetchUser(channel: Channel, userId: string): Promise<User | null>;
 }
@@ -562,17 +544,15 @@ export interface PluginUsers {
 	readonly current: User | null;
 
 	/**
-	 * Adds CSS that styles a user's name, for example a gradient. The app
-	 * reads it in a reactive context and uses the first decoration that
-	 * returns a value, after the user's color. If it throws, the app logs the
-	 * error and moves on to the next decoration.
+	 * Adds CSS that styles a user's name, for example a gradient. The app reads it in a reactive
+	 * context and uses the first decoration that returns a value, after the user's color. If it
+	 * throws, the app logs the error and moves on to the next decoration.
 	 */
 	decorate(style: (userId: string) => string | undefined): Dispose;
 }
 
 /**
- * Writes to the app's log. Each message from a plugin is prefixed with
- * `[plugin:<id>]`.
+ * Writes to the app's log. Each message from a plugin is prefixed with `[plugin:<id>]`.
  */
 export interface PluginLogger {
 	debug(message: string): void;
@@ -582,8 +562,7 @@ export interface PluginLogger {
 }
 
 /**
- * Registers providers of one kind. Each call registers one provider and
- * returns a way to remove it.
+ * Registers providers of one kind. Each call registers one provider and returns a way to remove it.
  */
 interface Provider<T, R = Dispose> {
 	provide(options: T): R;
@@ -596,8 +575,8 @@ interface EmbedProvider {
 /**
  * Removes what a call registered.
  *
- * This only has an effect during the plugin's lifetime since the app removes
- * everything that the plugin registered when it's disabled.
+ * This only has an effect during the plugin's lifetime since the app removes everything that the
+ * plugin registered when it's disabled.
  */
 export type Dispose = () => void;
 
@@ -619,12 +598,10 @@ export interface PluginContext<S extends PluginSettings = PluginSettings> {
 /**
  * The base class of every plugin.
  *
- * The app's services are available as fields from the constructor on, so
- * field initializers can use them. Everything the plugin registers through
- * them is removed when the plugin is disabled.
+ * The app's services are available as fields from the constructor on, so field initializers can use
+ * them. Everything the plugin registers through them is removed when the plugin is disabled.
  *
- * If you need to provide settings for your plugin, extend
- * {@linkcode Plugin.withSettings} instead.
+ * If you need to provide settings for your plugin, extend {@linkcode Plugin.withSettings} instead.
  */
 export abstract class Plugin<
 	S extends PluginSettings = PluginSettings,
@@ -636,8 +613,8 @@ export abstract class Plugin<
 	public static readonly settings?: PluginSettings;
 
 	/**
-	 * Returns a base class for a plugin with the given settings, providing
-	 * strong typing for {@linkcode Plugin.settings | this.settings}.
+	 * Returns a base class for a plugin with the given settings, providing strong typing for
+	 * {@linkcode Plugin.settings | this.settings}.
 	 */
 	public static withSettings<const T extends PluginSettings>(settings: T): PluginBase<T> {
 		abstract class WithSettings extends Plugin<T> {
@@ -660,15 +637,14 @@ export abstract class Plugin<
 	public readonly ui: PluginUi;
 
 	/**
-	 * Registers emote providers. A plugin can register more than one, but each
-	 * one needs a unique name.
+	 * Registers emote providers. A plugin can register more than one, but each one needs a unique
+	 * name.
 	 */
 	public readonly emotes: PluginContext["emotes"];
 
 	/**
-	 * Registers the plugin's badge provider. A plugin can register only one
-	 * badge provider at a time; attempting to register more than one will throw
-	 * an error.
+	 * Registers the plugin's badge provider. A plugin can register only one badge provider at a
+	 * time; attempting to register more than one will throw an error.
 	 */
 	public readonly badges: PluginContext["badges"];
 
@@ -678,9 +654,8 @@ export abstract class Plugin<
 	public readonly embeds: PluginContext["embeds"];
 
 	/**
-	 * Adds a function that runs when the plugin is disabled. Cleanup functions
-	 * run in the reverse order of registration. If one throws, the app logs
-	 * the error and continues with the next.
+	 * Adds a function that runs when the plugin is disabled. Cleanup functions run in the reverse
+	 * order of registration. If one throws, the app logs the error and continues with the next.
 	 */
 	public readonly register: (cleanup: Dispose) => void;
 
@@ -701,19 +676,17 @@ export abstract class Plugin<
 
 	/**
 	 * Runs when the plugin is enabled, inside an
-	 * [`$effect.root`](https://svelte.dev/docs/svelte/$effect#$effect.root)
-	 * that also tracks the constructor. Nested effects are stopped when the
-	 * plugin is disabled. If the root effect throws, the app logs the error,
-	 * removes everything the plugin registered, and calls
+	 * [`$effect.root`](https://svelte.dev/docs/svelte/$effect#$effect.root) that also tracks the
+	 * constructor. Nested effects are stopped when the plugin is disabled. If the root effect
+	 * throws, the app logs the error, removes everything the plugin registered, and calls
 	 * {@linkcode onunload}.
 	 */
 	public abstract onload(): void;
 
 	/**
-	 * Runs when the plugin is disabled, after its effects stop and after the
-	 * cleanup functions given to {@linkcode register} run. It also runs when
-	 * {@linkcode onload} throws, so it must handle a plugin that only loaded
-	 * partway.
+	 * Runs when the plugin is disabled, after its effects stop and after the cleanup functions
+	 * given to {@linkcode register} run. It also runs when {@linkcode onload} throws, so it must
+	 * handle a plugin that only loaded partway.
 	 */
 	public onunload(): void {}
 }

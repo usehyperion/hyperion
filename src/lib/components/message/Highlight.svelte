@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-
 	import CaseSensitive from "~icons/local/case-sensitive";
 	import Regex from "~icons/local/regex";
 	import WholeWord from "~icons/local/whole-word";
@@ -9,10 +8,9 @@
 		HighlightConfig,
 		HighlightType,
 		KeywordHighlightConfig,
-	} from "#lib/chat/highlights.js";
-
-	import { HIGHLIGHTS, KEYWORD_HIGHLIGHT } from "#lib/chat/highlights.js";
-	import { cn } from "#lib/util/styles.js";
+	} from "#lib/chat/highlights.ts";
+	import { HIGHLIGHTS, KEYWORD_HIGHLIGHT } from "#lib/chat/highlights.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	type Props = {
 		children: Snippet;

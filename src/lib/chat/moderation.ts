@@ -1,7 +1,7 @@
 import { DEFAULT_TIMEOUT, MAX_TIMEOUT, MIN_TIMEOUT, parseDuration } from "../commands/parse";
 import { settings } from "../settings";
-import { clamp } from "../util/math.js";
-import { formatDuration } from "../util/time.js";
+import { clamp } from "../util/math.ts";
+import { formatDuration } from "../util/time.ts";
 
 export const timeoutPresets = [
 	{ label: "1 second", value: "1s" },
@@ -20,7 +20,10 @@ export const timeoutPresets = [
 
 export function timeoutDuration() {
 	const parsed = parseDuration(settings.state["moderation.timeout.duration"]);
-	if (parsed === null || parsed <= 0) return DEFAULT_TIMEOUT;
+
+	if (parsed === null || parsed <= 0) {
+		return DEFAULT_TIMEOUT;
+	}
 
 	return clamp(MIN_TIMEOUT, Math.round(parsed), MAX_TIMEOUT);
 }

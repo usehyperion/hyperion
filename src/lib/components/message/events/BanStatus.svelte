@@ -1,6 +1,5 @@
 <script lang="ts">
-	import type { Viewer } from "#lib/models/viewer.svelte.js";
-
+	import type { Viewer } from "#lib/models/viewer.svelte.ts";
 	import Username from "#lib/components/user/Username.svelte";
 
 	interface Props {

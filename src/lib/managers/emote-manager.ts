@@ -1,37 +1,37 @@
 import type { EmoteData, EmoteLoadContext } from "@usehyperion/plugin";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { Emote } from "#lib/emotes.js";
-import type { EmoteProvider } from "#lib/plugins/registry.js";
-
-import * as cache from "#lib/cache.js";
-import { fromProvider } from "#lib/emotes.js";
-import { log } from "#lib/log.js";
-import { emoteProviders } from "#lib/plugins/registry.js";
-import { latest, type Latest } from "#lib/util/resource.js";
+import type { Emote } from "#lib/emotes.ts";
+import type { EmoteProvider } from "#lib/plugins/registry.ts";
+import type { Latest } from "#lib/util/resource.ts";
+import * as cache from "#lib/cache.ts";
+import { fromProvider } from "#lib/emotes.ts";
+import { log } from "#lib/log.ts";
+import { emoteProviders } from "#lib/plugins/registry.ts";
+import { latest } from "#lib/util/resource.ts";
 
 type EmoteSource = (
 	provider: EmoteProvider,
 ) => ((ctx: EmoteLoadContext) => Promise<EmoteData[]>) | undefined;
 
 /**
- * Emotes from the registered providers keyed by their name, either the global
- * ones or those of a channel.
+ * Emotes from the registered providers keyed by their name, either the global ones or those of a
+ * channel.
  */
 export class EmoteManager extends SvelteMap<string, Emote> {
 	readonly #loaded = new Set<string>();
 	readonly #requests = new Map<string, Latest>();
+	readonly #cacheId: string;
+	readonly #source: EmoteSource;
 
-	public constructor(
-		private readonly cacheId: string,
-		private readonly source: EmoteSource,
-	) {
+	public constructor(cacheId: string, source: EmoteSource) {
 		super();
+		this.#cacheId = cacheId;
+		this.#source = source;
 	}
 
 	/**
-	 * Removes all emotes from the specified provider or all emotes if no
-	 * provider is given.
+	 * Removes all emotes from the specified provider or all emotes if no provider is given.
 	 */
 	public override clear(provider?: string) {
 		if (provider) {
@@ -73,8 +73,8 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 	}
 
 	/**
-	 * Removes the provider's emote with the given name, leaving other
-	 * providers' emotes with that name alone.
+	 * Removes the provider's emote with the given name, leaving other providers' emotes with that
+	 * name alone.
 	 */
 	public deleteFrom(provider: string, name: string) {
 		if (this.getFrom(provider, name)) {
@@ -83,14 +83,15 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 	}
 
 	/**
-	 * Replaces the emotes from the specified provider, reusing cached ones
-	 * unless `force` is set.
+	 * Replaces the emotes from the specified provider, reusing cached ones unless `force` is set.
 	 */
 	public async load(name: string, force = false) {
 		const provider = emoteProviders.get(name);
-		const source = provider && this.source(provider);
+		const source = provider && this.#source(provider);
 
-		if (!source) return;
+		if (!source) {
+			return;
+		}
 
 		const signal = this.#requests.getOrInsertComputed(name, latest).next();
 
@@ -114,7 +115,7 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 				emotes = await source(ctx);
 			} else {
 				emotes = await cache.revalidate(
-					`emotes:${name.toLowerCase()}:${this.cacheId}`,
+					`emotes:${name.toLowerCase()}:${this.#cacheId}`,
 					() => source(ctx),
 					{
 						fresh: provider.fresh,
@@ -125,7 +126,9 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 				);
 			}
 		} catch (error) {
-			if (signal.aborted) return;
+			if (signal.aborted) {
+				return;
+			}
 			throw error;
 		}
 
@@ -135,11 +138,13 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 	}
 
 	/**
-	 * Loads the emotes from the enabled providers that haven't been loaded yet
-	 * and removes the emotes from disabled and unregistered ones.
+	 * Loads the emotes from the enabled providers that haven't been loaded yet and removes the
+	 * emotes from disabled and unregistered ones.
 	 */
 	public async fetch(force = false) {
-		if (force) this.clear();
+		if (force) {
+			this.clear();
+		}
 
 		for (const name of this.#requests.keys()) {
 			if (!emoteProviders.has(name)) {
@@ -150,12 +155,14 @@ export class EmoteManager extends SvelteMap<string, Emote> {
 
 		await Promise.all(
 			emoteProviders.values().map(async (provider) => {
-				if (!provider.enabled() || !this.source(provider)) {
+				if (!provider.enabled() || !this.#source(provider)) {
 					this.clear(provider.name);
 					return;
 				}
 
-				if (this.#loaded.has(provider.name)) return;
+				if (this.#loaded.has(provider.name)) {
+					return;
+				}
 
 				try {
 					await this.load(provider.name, force);

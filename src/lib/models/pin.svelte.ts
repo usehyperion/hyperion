@@ -2,11 +2,10 @@ import {
 	pinnedMessageQuery,
 	unpinMessageMutation,
 	updatePinnedMessageMutation,
-} from "#lib/graphql/twitch.js";
+} from "#lib/graphql/twitch.ts";
 
 import type { Chat } from "./chat.svelte";
 import type { User } from "./user.svelte";
-
 import { fromGqlContent } from "./message/fragment";
 import { UserMessage } from "./message/user-message.svelte";
 import { Notice } from "./notice.svelte";
@@ -27,7 +26,9 @@ export class Pin extends Notice {
 		const node = channel?.pinnedChatMessages?.edges?.[0]?.node;
 		const sender = node?.pinnedMessage.sender;
 
-		if (!node || !sender) return null;
+		if (!node || !sender) {
+			return null;
+		}
 
 		const existing = chat.messages.find((m) => m.id === node.pinnedMessage.id);
 		let message: UserMessage;
@@ -66,14 +67,13 @@ export class Pin extends Notice {
 	public readonly message: UserMessage;
 
 	/**
-	 * The duration in seconds for which the message is pinned for; `null` if
-	 * the pin has no expiration.
+	 * The duration in seconds for which the message is pinned for; `null` if the pin has no
+	 * expiration.
 	 */
 	public readonly duration: number | null;
 
 	/**
-	 * The timestamp at which the pin expires; `null` if the pin has no
-	 * expiration.
+	 * The timestamp at which the pin expires; `null` if the pin has no expiration.
 	 */
 	public readonly expirationTimestamp: number | null;
 

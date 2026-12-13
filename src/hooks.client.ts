@@ -3,10 +3,10 @@ import duration from "dayjs/plugin/duration";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 import relativeTime from "dayjs/plugin/relativeTime";
 
-import { log } from "#lib/log.js";
-import { startPlugins } from "#lib/plugins/host.svelte.js";
-import { settings } from "#lib/settings.js";
-import { loadThemes } from "#lib/shell/themes.js";
+import { log } from "#lib/log.ts";
+import { startPlugins } from "#lib/plugins/host.svelte.ts";
+import { settings } from "#lib/settings.ts";
+import { loadThemes } from "#lib/shell/themes.ts";
 
 dayjs.extend(duration);
 dayjs.extend(localizedFormat);

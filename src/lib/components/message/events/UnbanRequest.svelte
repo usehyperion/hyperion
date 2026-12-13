@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { Viewer } from "#lib/models/viewer.svelte.js";
-	import type { UnbanRequestCreate, UnbanRequestUpdate } from "#lib/twitch/pubsub.js";
-
+	import type { Viewer } from "#lib/models/viewer.svelte.ts";
+	import type { UnbanRequestCreate, UnbanRequestUpdate } from "#lib/twitch/pubsub.ts";
 	import Username from "#lib/components/user/Username.svelte";
 
 	interface Props {

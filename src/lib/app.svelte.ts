@@ -9,7 +9,6 @@ import type { Channel } from "./models/channel.svelte";
 import type { Followed } from "./models/current-user.svelte";
 import type { IrcMessage } from "./twitch/irc";
 import type { PubSubMessage } from "./twitch/pubsub";
-
 import { dispatch } from "./handlers";
 import { log } from "./log";
 import { BadgeManager } from "./managers/badge-manager";
@@ -89,11 +88,11 @@ class App {
 	}
 
 	/**
-	 * Shows a system notification. Resolves with the user's response, or
-	 * `null` if the notification couldn't be shown.
+	 * Shows a system notification. Resolves with the user's response, or `null` if the notification
+	 * couldn't be shown.
 	 *
-	 * It only resolves once the user responds, which may be never, so don't
-	 * await it where that would hold up other work.
+	 * It only resolves once the user responds, which may be never, so don't await it where that
+	 * would hold up other work.
 	 */
 	public async notify(options: NotificationOptions) {
 		try {
@@ -105,11 +104,13 @@ class App {
 	}
 
 	/**
-	 * Restores the session stored by the backend. Resolves to the signed in
-	 * user or `null` if they have to sign in again.
+	 * Restores the session stored by the backend. Resolves to the signed in user or `null` if they
+	 * have to sign in again.
 	 */
 	public async restoreSession() {
-		if (this.user) return this.user;
+		if (this.user) {
+			return this.user;
+		}
 
 		const credentials = await invoke<{ accessToken: string } | null>("get_auth");
 
@@ -118,7 +119,9 @@ class App {
 			return null;
 		}
 
-		if (!storage.state.user) return null;
+		if (!storage.state.user) {
+			return null;
+		}
 
 		this.twitch.token = credentials.accessToken;
 		this.user = new CurrentUser(this.twitch.users.from(storage.state.user));
@@ -150,8 +153,8 @@ class App {
 	}
 
 	/**
-	 * Loads what the signed in user needs. Each load runs once and is retried
-	 * on the next call if it failed.
+	 * Loads what the signed in user needs. Each load runs once and is retried on the next call if
+	 * it failed.
 	 */
 	public async load(user: CurrentUser) {
 		// Not awaited so it doesn't stall startup. Waited before a join since
@@ -168,7 +171,9 @@ class App {
 		// Follows can arrive after logging out or switching accounts, e.g. from
 		// a background revalidation, and must not leak into the next session.
 		const syncFollowing = (follows: Followed[]) => {
-			if (this.user === user) this.#syncFollowing(follows);
+			if (this.user === user) {
+				this.#syncFollowing(follows);
+			}
 		};
 
 		user.onFollowingRevalidated = syncFollowing;
@@ -184,8 +189,7 @@ class App {
 	}
 
 	/**
-	 * Joins the channel and shows it in the focused pane unless it's already
-	 * part of the layout.
+	 * Joins the channel and shows it in the focused pane unless it's already part of the layout.
 	 */
 	public async open(channel: Channel) {
 		// Start joining before updating the layout so the tab shows the
@@ -230,12 +234,16 @@ class App {
 	 */
 	public async restoreLayout() {
 		// Only on launch; afterwards the layout is already live.
-		if (!this.splits.root || this.splits.focusedPaneId) return;
+		if (!this.splits.root || this.splits.focusedPaneId) {
+			return;
+		}
 
 		const pane = firstLeaf(this.splits.root);
 		this.splits.focusedPaneId = pane.id;
 
-		if (pane.active) await this.activate(pane.active);
+		if (pane.active) {
+			await this.activate(pane.active);
+		}
 	}
 
 	public async closeTab(id: string) {
@@ -273,9 +281,8 @@ class App {
 	}
 
 	/**
-	 * Adds the followed channels that aren't known yet and updates whether the
-	 * known ones are live. Channels that are no longer followed are removed
-	 * unless they're in use.
+	 * Adds the followed channels that aren't known yet and updates whether the known ones are live.
+	 * Channels that are no longer followed are removed unless they're in use.
 	 */
 	#syncFollowing(follows: Followed[]) {
 		const ids = new Set<string>();
@@ -293,10 +300,15 @@ class App {
 		}
 
 		for (const id of this.#followed) {
-			if (ids.has(id) || id === this.user?.id || this.splits.paneOf(id)) continue;
+			if (ids.has(id) || id === this.user?.id || this.splits.paneOf(id)) {
+				continue;
+			}
 
 			const channel = this.channels.get(id);
-			if (channel && channel.status === "idle") this.channels.delete(id);
+
+			if (channel && channel.status === "idle") {
+				this.channels.delete(id);
+			}
 		}
 
 		this.#followed = ids;
@@ -387,14 +399,18 @@ class App {
 		await user.loadProfile();
 
 		// Logged out or switched accounts meanwhile.
-		if (this.user !== user) return;
+		if (this.user !== user) {
+			return;
+		}
 
 		storage.state.user = user.data;
 		await saveStorage();
 	}
 
 	async #leaveClosed(ids: string[]) {
-		if (!settings.state["splits.leaveOnClose"]) return;
+		if (!settings.state["splits.leaveOnClose"]) {
+			return;
+		}
 
 		await Promise.all(
 			ids.flatMap((id) => {

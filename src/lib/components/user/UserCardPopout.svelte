@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { User } from "#lib/models/user.svelte.js";
-
-	import { MessageHistory } from "#lib/models/message-history.svelte.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import type { User } from "#lib/models/user.svelte.ts";
+	import { MessageHistory } from "#lib/models/message-history.svelte.ts";
 
 	import UserCardBody from "./UserCardBody.svelte";
 

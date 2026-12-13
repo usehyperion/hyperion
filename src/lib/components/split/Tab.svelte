@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { createDraggable, createDroppable } from "@dnd-kit/svelte";
 
-	import { app } from "#lib/app.svelte.js";
-	import { IconClose } from "#lib/icons.js";
+	import { app } from "#lib/app.svelte.ts";
+	import { IconClose } from "#lib/icons.ts";
 
 	interface Props {
 		id: string;

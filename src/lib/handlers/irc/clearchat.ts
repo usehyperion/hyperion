@@ -1,4 +1,4 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import Banned from "#lib/components/message/events/Banned.svelte";
 import BanStatus from "#lib/components/message/events/BanStatus.svelte";
 import Clear from "#lib/components/message/events/Clear.svelte";
@@ -10,7 +10,10 @@ export default defineHandler("irc", {
 	name: "clearchat",
 	async handle(data) {
 		const channel = app.channels.get(data.channel_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const meta = {
 			recent: data.is_recent,
@@ -26,7 +29,9 @@ export default defineHandler("irc", {
 			return;
 		}
 
-		if (reportedByPubSub(channel, data.is_recent)) return;
+		if (reportedByPubSub(channel, data.is_recent)) {
+			return;
+		}
 
 		if (data.action.type === "clear") {
 			channel.chat.deleteMessages();

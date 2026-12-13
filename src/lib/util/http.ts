@@ -11,8 +11,7 @@ interface RequestOptions<T> {
 	signal?: AbortSignal;
 
 	/**
-	 * The value to resolve with when the resource doesn't exist instead of
-	 * throwing.
+	 * The value to resolve with when the resource doesn't exist instead of throwing.
 	 */
 	notFound?: T;
 }

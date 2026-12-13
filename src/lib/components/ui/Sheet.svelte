@@ -1,16 +1,11 @@
 <script lang="ts">
 	import type { DialogInitialFocus } from "@ui-sdk/svelte/dialog";
-	import {
-		Drawer,
-		DrawerBackdrop,
-		DrawerContent,
-		type DrawerController,
-		type DrawerSide,
-	} from "@ui-sdk/svelte/drawer";
+	import type { DrawerController, DrawerSide } from "@ui-sdk/svelte/drawer";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
+	import { Drawer, DrawerBackdrop, DrawerContent } from "@ui-sdk/svelte/drawer";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		controller?: DrawerController;

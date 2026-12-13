@@ -10,17 +10,15 @@ import type {
 } from "@usehyperion/plugin";
 import { flushSync, untrack } from "svelte";
 
-import type { EmoteManager } from "#lib/managers/emote-manager.js";
-
-import { app } from "#lib/app.svelte.js";
-import * as cache from "#lib/cache.js";
-import { log } from "#lib/log.js";
-import { settings } from "#lib/settings.js";
-import { fetchJson } from "#lib/util/http.js";
-import { MINUTE } from "#lib/util/time.js";
+import type { EmoteManager } from "#lib/managers/emote-manager.ts";
+import { app } from "#lib/app.svelte.ts";
+import * as cache from "#lib/cache.ts";
+import { log } from "#lib/log.ts";
+import { settings } from "#lib/settings.ts";
+import { fetchJson } from "#lib/util/http.ts";
+import { MINUTE } from "#lib/util/time.ts";
 
 import type { InstalledPlugin } from "./internal";
-
 import { activate } from "./activate.svelte";
 import { plugins } from "./internal";
 import {
@@ -49,11 +47,12 @@ export function isPluginEnabled(plugin: InstalledPlugin) {
 let started = false;
 
 /**
- * Enables the plugins that are turned on, enabling and disabling them as their
- * setting changes.
+ * Enables the plugins that are turned on, enabling and disabling them as their setting changes.
  */
 export function startPlugins() {
-	if (started) return;
+	if (started) {
+		return;
+	}
 	started = true;
 
 	$effect.root(() => {
@@ -117,8 +116,9 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		decorate: (style) => track(add(userDecorators, guard(id, "decorate", style, undefined))),
 	};
 
-	const enabled = (name: string, callback = () => true) =>
-		guard(id, `${name} enabled`, callback, false);
+	function enabled(name: string, callback = () => true) {
+		return guard(id, `${name} enabled`, callback, false);
+	}
 
 	return {
 		id,
@@ -193,9 +193,9 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 }
 
 /**
- * Wraps a plugin callback that the app calls synchronously, often while
- * rendering, so that a throw returns the fallback instead of breaking the
- * caller. Only the first error is logged since these can run on every render.
+ * Wraps a plugin callback that the app calls synchronously, often while rendering, so that a throw
+ * returns the fallback instead of breaking the caller. Only the first error is logged since these
+ * can run on every render.
  */
 function guard<A extends unknown[], R, F>(
 	id: string,

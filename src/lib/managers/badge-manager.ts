@@ -1,14 +1,14 @@
 import type { BadgeData, BadgeSet } from "@usehyperion/plugin";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { TwitchClient } from "#lib/twitch/client.js";
-
-import * as cache from "#lib/cache.js";
-import { globalBadgesQuery } from "#lib/graphql/twitch.js";
-import { log } from "#lib/log.js";
-import { Badge } from "#lib/models/badge.js";
-import { badgeProviders } from "#lib/plugins/registry.js";
-import { latest, once, type Latest, type Once } from "#lib/util/resource.js";
+import type { TwitchClient } from "#lib/twitch/client.ts";
+import type { Latest, Once } from "#lib/util/resource.ts";
+import * as cache from "#lib/cache.ts";
+import { globalBadgesQuery } from "#lib/graphql/twitch.ts";
+import { log } from "#lib/log.ts";
+import { Badge } from "#lib/models/badge.ts";
+import { badgeProviders } from "#lib/plugins/registry.ts";
+import { latest, once } from "#lib/util/resource.ts";
 
 const TWITCH = "twitch";
 
@@ -59,10 +59,9 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	}
 
 	/**
-	 * Retrieves the global badges of the given providers, or every enabled one,
-	 * once until cleared or a reload is forced. Cached badges are used
-	 * immediately and refreshed in the background if stale. Badges from
-	 * providers that are no longer registered are removed.
+	 * Retrieves the global badges of the given providers, or every enabled one, once until cleared
+	 * or a reload is forced. Cached badges are used immediately and refreshed in the background if
+	 * stale. Badges from providers that are no longer registered are removed.
 	 */
 	public async fetch(providers?: readonly string[], force = false) {
 		this.#prune();
@@ -130,12 +129,15 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	}
 
 	/**
-	 * Takes a provider's badge away from a user, or all of the provider's
-	 * badges if no version is given.
+	 * Takes a provider's badge away from a user, or all of the provider's badges if no version is
+	 * given.
 	 */
 	public revoke(setId: string, userId: string, version?: string) {
 		const badges = this.users.get(userId);
-		if (!badges) return;
+
+		if (!badges) {
+			return;
+		}
 
 		const kept = badges.filter(
 			(badge) =>
@@ -155,7 +157,10 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 
 	#load(name: string) {
 		const existing = this.#loads.get(name);
-		if (existing) return existing;
+
+		if (existing) {
+			return existing;
+		}
 
 		let load: Once<void>;
 
@@ -179,7 +184,10 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 			);
 		} else {
 			const fetcher = badgeProviders.get(name)?.load;
-			if (!fetcher) return undefined;
+
+			if (!fetcher) {
+				return undefined;
+			}
 
 			load = this.#cached(
 				name,
@@ -204,7 +212,10 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 
 		for (const [version, users] of Object.entries(set.users)) {
 			const badge = badges.get(version);
-			if (!badge) continue;
+
+			if (!badge) {
+				continue;
+			}
 
 			for (const id of users) {
 				this.give(id, badge);
@@ -213,19 +224,23 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	}
 
 	/**
-	 * Removes the badges of providers that have been unregistered, e.g. because
-	 * their plugin was disabled.
+	 * Removes the badges of providers that have been unregistered, e.g. because their plugin was
+	 * disabled.
 	 */
 	#prune() {
 		for (const name of new Set([...this.#loads.keys(), ...this.#providerSets])) {
-			if (name === TWITCH || badgeProviders.has(name)) continue;
+			if (name === TWITCH || badgeProviders.has(name)) {
+				continue;
+			}
 
 			this.#reset(name);
 			this.#loads.delete(name);
 			this.#providerSets.delete(name);
 
 			for (const [id, badge] of this) {
-				if (badge.setId === name) this.delete(id);
+				if (badge.setId === name) {
+					this.delete(id);
+				}
 			}
 
 			for (const userId of this.users.keys()) {
@@ -240,8 +255,8 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 	}
 
 	/**
-	 * Loads a provider's badges from the cache if possible and applies them,
-	 * reapplying newer ones once they've been revalidated.
+	 * Loads a provider's badges from the cache if possible and applies them, reapplying newer ones
+	 * once they've been revalidated.
 	 */
 	#cached<T>(
 		name: string,
@@ -261,11 +276,15 @@ export class BadgeManager extends SvelteMap<string, Badge> {
 					onRevalidate: apply,
 				});
 			} catch (error) {
-				if (signal.aborted) return;
+				if (signal.aborted) {
+					return;
+				}
 				throw error;
 			}
 
-			if (!signal.aborted) apply(data);
+			if (!signal.aborted) {
+				apply(data);
+			}
 		});
 	}
 }

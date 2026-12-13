@@ -11,12 +11,14 @@
 </script>
 
 <script lang="ts">
-	import { Toolbar, ToolbarButton, type ToolbarOrientation } from "@ui-sdk/svelte/toolbar";
+	import type { ToolbarOrientation } from "@ui-sdk/svelte/toolbar";
 	import type { HTMLAttributes } from "svelte/elements";
+	import { Toolbar, ToolbarButton } from "@ui-sdk/svelte/toolbar";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
-	import { type ButtonVariant, buttonVariants } from "./Button.svelte";
+	import type { ButtonVariant } from "./Button.svelte";
+	import { buttonVariants } from "./Button.svelte";
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		"aria-label": string;

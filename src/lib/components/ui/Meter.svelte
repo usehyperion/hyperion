@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { Meter, MeterIndicator, MeterTrack, type NumberFormat } from "@ui-sdk/svelte/meter";
+	import type { NumberFormat } from "@ui-sdk/svelte/meter";
 	import type { ClassValue, HTMLAttributes } from "svelte/elements";
+	import { Meter, MeterIndicator, MeterTrack } from "@ui-sdk/svelte/meter";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
 		value: number;

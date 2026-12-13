@@ -10,14 +10,13 @@ export interface User {
 	readonly username: string;
 
 	/**
-	 * The name shown in chat. The capitalization may differ from the username,
-	 * and it may include a localized name if the user enabled those.
+	 * The name shown in chat. The capitalization may differ from the username, and it may include a
+	 * localized name if the user enabled those.
 	 */
 	readonly displayName: string;
 
 	/**
-	 * The CSS color of the user's name, after the app's readability
-	 * adjustments.
+	 * The CSS color of the user's name, after the app's readability adjustments.
 	 */
 	readonly color: string;
 }
@@ -56,8 +55,8 @@ export interface Emote {
 	alias?: string;
 
 	/**
-	 * The name that users see and type. Set it to the alias if there is one,
-	 * and to the name if there is not.
+	 * The name that users see and type. Set it to the alias if there is one, and to the name if
+	 * there is not.
 	 */
 	displayName: string;
 
@@ -72,8 +71,8 @@ export interface Emote {
 	readonly height: number;
 
 	/**
-	 * The width in pixels that the emote takes up in a chat message. It can be
-	 * different from the image width.
+	 * The width in pixels that the emote takes up in a chat message. It can be different from the
+	 * image width.
 	 */
 	readonly displayWidth: number;
 
@@ -83,14 +82,14 @@ export interface Emote {
 	readonly displayHeight: number;
 
 	/**
-	 * The image candidates for the `srcset` attribute. Each entry has the
-	 * format `<url> <density>x`, for example `https://cdn.example/1x 1x`.
+	 * The image candidates for the `srcset` attribute. Each entry has the format `<url>
+	 * <density>x`, for example `https://cdn.example/1x 1x`.
 	 */
 	readonly srcset: string[];
 
 	/**
-	 * When true, the emote has no width of its own and the app draws it on top
-	 * of the emote before it.
+	 * When true, the emote has no width of its own and the app draws it on top of the emote before
+	 * it.
 	 */
 	readonly zeroWidth?: boolean;
 }

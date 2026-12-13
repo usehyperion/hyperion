@@ -1,4 +1,4 @@
-import type { Channel } from "#lib/models/channel.svelte.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
 
 import { command } from "../define";
 

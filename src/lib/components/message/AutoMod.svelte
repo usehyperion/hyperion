@@ -1,8 +1,6 @@
 <script lang="ts">
-	import type { AutoModMetadata } from "#lib/models/message/user-message.svelte.js";
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
-
-	import { deletedAppearance } from "#lib/settings.js";
+	import type { AutoModMetadata, UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import { deletedAppearance } from "#lib/settings.ts";
 
 	import Button from "../ui/Button.svelte";
 	import Callout from "./Callout.svelte";

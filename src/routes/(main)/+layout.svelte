@@ -4,15 +4,15 @@
 	import { createHotkey } from "@tanstack/svelte-hotkeys";
 	import { onMount, untrack } from "svelte";
 
-	import { app } from "#lib/app.svelte.js";
+	import { app } from "#lib/app.svelte.ts";
 	import ChannelIcon from "#lib/components/channel/ChannelIcon.svelte";
 	import Sidebar from "#lib/components/Sidebar.svelte";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
-	import { log } from "#lib/log.js";
-	import { badgeProviders, emoteProviders } from "#lib/plugins/registry.js";
-	import { dialogs, openDialog } from "#lib/shell/dialog.js";
-	import { updater } from "#lib/shell/updater.svelte.js";
-	import { onDragStart, onDragOver, onDragMove, onDragEnd } from "#lib/splits/events.js";
+	import { log } from "#lib/log.ts";
+	import { badgeProviders, emoteProviders } from "#lib/plugins/registry.ts";
+	import { dialogs, openDialog } from "#lib/shell/dialog.ts";
+	import { updater } from "#lib/shell/updater.svelte.ts";
+	import { onDragStart, onDragOver, onDragMove, onDragEnd } from "#lib/splits/events.ts";
 
 	const { children } = $props();
 
@@ -46,7 +46,9 @@
 			void app.user?.loadEmoteSets();
 
 			for (const channel of app.channels.values()) {
-				if (channel.joined) void channel.emotes.fetch();
+				if (channel.joined) {
+					void channel.emotes.fetch();
+				}
 			}
 		});
 	});

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Gif } from "#lib/twitch/irc.js";
+	import type { Gif } from "#lib/twitch/irc.ts";
 
 	interface Props {
 		gif: Gif;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import {
 		ColorPicker,
 		ColorPickerArea,
@@ -8,9 +9,8 @@
 		ColorPickerSliderThumb,
 		ColorPickerSwatch,
 	} from "@ui-sdk/svelte/color-picker";
-	import type { HTMLAttributes } from "svelte/elements";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
 		value?: string;
@@ -29,7 +29,9 @@
 	// The input reads CSS colors only, so typed hex like `ff8800` needs its `#`; it
 	// tracks the text from input events, so writing `value` alone isn't seen.
 	function prefixHex(event: Event & { currentTarget: HTMLInputElement }) {
-		if (event instanceof KeyboardEvent && event.key !== "Enter") return;
+		if (event instanceof KeyboardEvent && event.key !== "Enter") {
+			return;
+		}
 
 		const input = event.currentTarget;
 		const text = input.value.trim();

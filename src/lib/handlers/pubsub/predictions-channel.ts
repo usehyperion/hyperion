@@ -1,5 +1,5 @@
-import { app } from "#lib/app.svelte.js";
-import { Prediction } from "#lib/models/prediction.svelte.js";
+import { app } from "#lib/app.svelte.ts";
+import { Prediction } from "#lib/models/prediction.svelte.ts";
 
 import { defineHandler } from "../helper";
 
@@ -7,7 +7,10 @@ export default defineHandler("pubsub", {
 	name: "predictions-channel-v1",
 	async handle(data) {
 		const channel = app.channels.get(data.target_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const { event } = data.data;
 

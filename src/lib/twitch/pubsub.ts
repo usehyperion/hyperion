@@ -237,7 +237,9 @@ export interface ChatWarnAction extends ModerationActionBase {
 	args: [login: string, reason: string];
 }
 
-/** Sent by the warned viewer themselves rather than a moderator. */
+/**
+ * Sent by the warned viewer themselves rather than a moderator.
+ */
 export interface ChatWarnAcknowledgeAction extends ModerationActionBase {
 	type: "chat_login_moderation";
 	moderation_action: "acknowledge_warning";

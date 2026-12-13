@@ -1,30 +1,28 @@
-import { latest, once } from "#lib/util/resource.js";
+import { latest, once } from "#lib/util/resource.ts";
 
 type Entries<K, V> = Iterable<readonly [K, V]>;
 
 export interface LoadContext<K, V> {
 	/**
-	 * Whether the load was forced, in which case cached data shouldn't be
-	 * used.
+	 * Whether the load was forced, in which case cached data shouldn't be used.
 	 */
 	force: boolean;
 
 	/**
-	 * Aborted once the map is cleared or reloaded, at which point the load's
-	 * result is discarded.
+	 * Aborted once the map is cleared or reloaded, at which point the load's result is discarded.
 	 */
 	signal: AbortSignal;
 
 	/**
-	 * Replaces the entries with newer ones loaded in the background, unless
-	 * the map has been cleared or reloaded since.
+	 * Replaces the entries with newer ones loaded in the background, unless the map has been
+	 * cleared or reloaded since.
 	 */
 	update: (entries: Entries<K, V>) => void;
 }
 
 /**
- * A map whose entries are loaded together from one source, once until it is
- * cleared or a reload is forced.
+ * A map whose entries are loaded together from one source, once until it is cleared or a reload is
+ * forced.
  */
 export abstract class LoadMap<K, V> extends Map<K, V> {
 	readonly #request = latest();
@@ -48,7 +46,9 @@ export abstract class LoadMap<K, V> extends Map<K, V> {
 				},
 			});
 		} catch (error) {
-			if (signal.aborted) return;
+			if (signal.aborted) {
+				return;
+			}
 			throw error;
 		}
 

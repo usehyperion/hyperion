@@ -1,5 +1,5 @@
-import { IconChat } from "#lib/icons.js";
-import { settings } from "#lib/settings.js";
+import { IconChat } from "#lib/icons.ts";
+import { settings } from "#lib/settings.ts";
 
 import type { SettingsCategory } from "../types";
 

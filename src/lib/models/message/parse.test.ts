@@ -1,16 +1,15 @@
 import type { Emote } from "@usehyperion/types";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { app } from "#lib/app.svelte.js";
-import type { Cheermote } from "#lib/graphql/twitch.js";
-import type { Emote as IrcEmote } from "#lib/twitch/irc.js";
-import type { AutoModFragment } from "#lib/twitch/pubsub.js";
+import type { app } from "#lib/app.svelte.ts";
+import type { Cheermote } from "#lib/graphql/twitch.ts";
+import type { Emote as IrcEmote } from "#lib/twitch/irc.ts";
+import type { AutoModFragment } from "#lib/twitch/pubsub.ts";
 
-import type { UserMessage } from "./user-message.svelte.js";
-
+import type { UserMessage } from "./user-message.svelte.ts";
 import { parse } from "./parse";
 
-vi.mock(import("#lib/app.svelte.js"), () => ({
+vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	app: { emotes: new Map() } as unknown as typeof app,
 }));

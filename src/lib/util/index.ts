@@ -9,10 +9,10 @@ export function debounce<F extends (...args: Parameters<F>) => ReturnType<F>>(
 ) {
 	let id: ReturnType<typeof setTimeout>;
 
-	const debounced = (...args: Parameters<F>) => {
+	function debounced(...args: Parameters<F>) {
 		clearTimeout(id);
 		id = setTimeout(() => fn(...args), timeout);
-	};
+	}
 
 	return Object.assign(debounced, {
 		/**

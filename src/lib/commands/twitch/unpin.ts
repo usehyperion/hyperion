@@ -1,4 +1,4 @@
-import { CommandError } from "#lib/errors/command-error.js";
+import { CommandError } from "#lib/errors/command-error.ts";
 
 import { command } from "../define";
 

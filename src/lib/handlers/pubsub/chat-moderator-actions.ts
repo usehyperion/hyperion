@@ -1,4 +1,4 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import BanStatus from "#lib/components/message/events/BanStatus.svelte";
 import Clear from "#lib/components/message/events/Clear.svelte";
 import Delete from "#lib/components/message/events/Delete.svelte";
@@ -12,11 +12,26 @@ import WarnAck from "#lib/components/message/events/WarnAck.svelte";
 
 import { defineHandler } from "../helper";
 
+function modeName(action: string) {
+	if (action.startsWith("emote")) {
+		return "emote-only";
+	}
+
+	if (action.startsWith("r9k")) {
+		return "unique-mode";
+	}
+
+	return "subscriber-only";
+}
+
 export default defineHandler("pubsub", {
 	name: "chat_moderator_actions",
 	async handle(payload) {
 		const channel = app.channels.get(payload.target_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const { chat } = channel;
 
@@ -64,11 +79,7 @@ export default defineHandler("pubsub", {
 			case "subscribers":
 			case "subscribersoff": {
 				chat.event(Mode, {
-					mode: action.moderation_action.startsWith("emote")
-						? "emote-only"
-						: action.moderation_action.startsWith("r9k")
-							? "unique-mode"
-							: "subscriber-only",
+					mode: modeName(action.moderation_action),
 					enabled: !action.moderation_action.includes("off"),
 					moderator,
 				});

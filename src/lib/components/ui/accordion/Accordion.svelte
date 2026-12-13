@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Accordion } from "@ui-sdk/svelte/accordion";
 	import type { ComponentProps } from "svelte";
+	import { Accordion } from "@ui-sdk/svelte/accordion";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	let {
 		class: className,

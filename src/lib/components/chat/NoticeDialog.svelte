@@ -9,8 +9,8 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	import { IconAdd, IconRemove } from "#lib/icons.js";
-	import { closeDialog } from "#lib/shell/dialog.js";
+	import { IconAdd, IconRemove } from "#lib/icons.ts";
+	import { closeDialog } from "#lib/shell/dialog.ts";
 
 	import Button from "../ui/Button.svelte";
 	import Dialog from "../ui/Dialog.svelte";
@@ -98,7 +98,9 @@
 	}
 
 	async function start() {
-		if (!canSubmit) return;
+		if (!canSubmit) {
+			return;
+		}
 
 		error = null;
 

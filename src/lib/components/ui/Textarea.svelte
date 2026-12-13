@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { Textarea, type TextareaOptions, type TextControlProps } from "@ui-sdk/svelte/textarea";
+	import type { TextareaOptions, TextControlProps } from "@ui-sdk/svelte/textarea";
 	import type { HTMLTextareaAttributes } from "svelte/elements";
+	import { Textarea } from "@ui-sdk/svelte/textarea";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	type BaseProps = Omit<HTMLTextareaAttributes, "value" | "defaultValue"> &
 		TextControlProps &

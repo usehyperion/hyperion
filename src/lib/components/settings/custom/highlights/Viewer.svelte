@@ -1,10 +1,9 @@
 <script lang="ts">
-	import type { HighlightType } from "#lib/chat/highlights.js";
-
-	import { HIGHLIGHTS } from "#lib/chat/highlights.js";
+	import type { HighlightType } from "#lib/chat/highlights.ts";
+	import { HIGHLIGHTS } from "#lib/chat/highlights.ts";
 	import Button from "#lib/components/ui/Button.svelte";
-	import { IconReset } from "#lib/icons.js";
-	import { settings } from "#lib/settings.js";
+	import { IconReset } from "#lib/icons.ts";
+	import { settings } from "#lib/settings.ts";
 
 	import { STYLES } from "./Appearance.svelte";
 	import Row from "./Row.svelte";

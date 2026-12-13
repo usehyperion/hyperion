@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { Input, type TextControlProps } from "@ui-sdk/svelte/input";
+	import type { TextControlProps } from "@ui-sdk/svelte/input";
 	import type { HTMLInputAttributes } from "svelte/elements";
+	import { Input } from "@ui-sdk/svelte/input";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	// Svelte types `value` and `defaultValue` as `any`, which would swallow the
 	// `string` types from `TextControlProps` in the intersection.

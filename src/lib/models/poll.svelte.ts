@@ -1,11 +1,9 @@
-import type { ViewablePoll } from "#lib/graphql/twitch.js";
-import type { Poll as ApiPoll, PollStatus } from "#lib/twitch/pubsub.js";
-
-import { pollQuery, terminatePollMutation } from "#lib/graphql/twitch.js";
+import type { ViewablePoll } from "#lib/graphql/twitch.ts";
+import type { Poll as ApiPoll, PollStatus } from "#lib/twitch/pubsub.ts";
+import { pollQuery, terminatePollMutation } from "#lib/graphql/twitch.ts";
 
 import type { Channel } from "./channel.svelte";
 import type { User } from "./user.svelte";
-
 import { Notice } from "./notice.svelte";
 
 // Twitch keeps polls visible for a minute after they end
@@ -42,7 +40,10 @@ export class Poll extends Notice {
 	 */
 	public static async fetch(channel: Channel) {
 		const { user } = await channel.client.gql(pollQuery, { id: channel.id });
-		if (!user?.viewablePoll) return null;
+
+		if (!user?.viewablePoll) {
+			return null;
+		}
 
 		const { createdBy } = user.viewablePoll;
 		const creator = createdBy ? channel.client.users.from(createdBy) : null;

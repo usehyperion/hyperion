@@ -1,4 +1,4 @@
-import type { Badge as ApiBadge } from "#lib/graphql/twitch.js";
+import type { Badge as ApiBadge } from "#lib/graphql/twitch.ts";
 
 interface BadgeData {
 	setId: string;
@@ -40,14 +40,13 @@ export class Badge {
 	public readonly version: string;
 
 	/**
-	 * The title of the badge. This is the text displayed when hovering over
-	 * the badge.
+	 * The title of the badge. This is the text displayed when hovering over the badge.
 	 */
 	public readonly title: string;
 
 	/**
-	 * The description of the badge. This is the alt text for the badge image.
-	 * In most cases, this is the same as the title.
+	 * The description of the badge. This is the alt text for the badge image. In most cases, this
+	 * is the same as the title.
 	 */
 	public readonly description: string;
 

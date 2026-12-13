@@ -1,5 +1,6 @@
+import type { Component } from "svelte";
 import { getAllWebviewWindows, WebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { mount, unmount, type Component } from "svelte";
+import { mount, unmount } from "svelte";
 
 import Popout from "../components/Popout.svelte";
 import { log } from "../log";
@@ -93,7 +94,10 @@ async function focus(popout: OpenPopout) {
 	try {
 		const label = await popout.label;
 		const window = label && (await WebviewWindow.getByLabel(label));
-		if (!window) return;
+
+		if (!window) {
+			return;
+		}
 
 		await window.unminimize();
 		await window.setFocus();

@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { untrack } from "svelte";
 
-	import type { Chat } from "#lib/models/chat.svelte.js";
-	import type { Message } from "#lib/models/message/message.svelte.js";
-
-	import { settings } from "#lib/settings.js";
+	import type { Chat } from "#lib/models/chat.svelte.ts";
+	import type { Message } from "#lib/models/message/message.svelte.ts";
+	import { settings } from "#lib/settings.ts";
 
 	import AutoMod from "../message/AutoMod.svelte";
 	import Event from "../message/Event.svelte";
@@ -24,7 +23,10 @@
 
 	$effect(() => {
 		const target = chat.jumpTarget;
-		if (!target) return;
+
+		if (!target) {
+			return;
+		}
 
 		untrack(() => {
 			const index = chat.messages.findIndex((message) => message.id === target.id);

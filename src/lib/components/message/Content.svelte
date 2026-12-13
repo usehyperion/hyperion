@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
+	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 
 	import Emote from "../emote/Emote.svelte";
 	import User from "../user/User.svelte";

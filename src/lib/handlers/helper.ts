@@ -1,6 +1,6 @@
-import type { Channel } from "#lib/models/channel.svelte.js";
-import type { IrcMessageMap } from "#lib/twitch/irc.js";
-import type { PubSubData, PubSubTopicMap } from "#lib/twitch/pubsub.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import type { IrcMessageMap } from "#lib/twitch/irc.ts";
+import type { PubSubData, PubSubTopicMap } from "#lib/twitch/pubsub.ts";
 
 interface SourceData {
 	irc: IrcMessageMap;

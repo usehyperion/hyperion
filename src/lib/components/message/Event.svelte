@@ -47,9 +47,8 @@
 </script>
 
 <script lang="ts">
-	import type { EventMessage } from "#lib/models/message/event-message.js";
-
-	import { messageSpacing } from "#lib/settings.js";
+	import type { EventMessage } from "#lib/models/message/event-message.ts";
+	import { messageSpacing } from "#lib/settings.ts";
 
 	import Timestamp from "../Timestamp.svelte";
 

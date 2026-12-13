@@ -12,7 +12,9 @@ function isAbort(error: unknown): boolean {
 
 export class ApiError extends Error {
 	public static from(error: unknown): ApiError {
-		if (error instanceof ApiError) return error;
+		if (error instanceof ApiError) {
+			return error;
+		}
 
 		// ofetch wraps an aborted/timed-out request in a FetchError and hangs the
 		// original error off its `cause`, so check both
@@ -53,8 +55,8 @@ export class ApiError extends Error {
 
 	public constructor(
 		/**
-		 * The HTTP status code of the failed request. A value of `0` indicates
-		 * a network failure with no response.
+		 * The HTTP status code of the failed request. A value of `0` indicates a network failure
+		 * with no response.
 		 */
 		public readonly status: number,
 		message: string,

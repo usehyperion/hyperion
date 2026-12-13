@@ -1,15 +1,10 @@
 <script lang="ts">
-	import {
-		Popover,
-		PopoverContent,
-		type PopoverController,
-		type PopoverInitialFocus,
-		PopoverTrigger,
-	} from "@ui-sdk/svelte/popover";
+	import type { PopoverController, PopoverInitialFocus } from "@ui-sdk/svelte/popover";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
+	import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/svelte/popover";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		controller?: PopoverController;

@@ -3,9 +3,9 @@
 	import { openPath } from "@tauri-apps/plugin-opener";
 	import { onMount } from "svelte";
 
-	import { clear, size as getSize } from "#lib/cache.js";
+	import { clear, size as getSize } from "#lib/cache.ts";
 	import Button from "#lib/components/ui/Button.svelte";
-	import { IconClearCache, IconOpenFolder } from "#lib/icons.js";
+	import { IconClearCache, IconOpenFolder } from "#lib/icons.ts";
 
 	let bytes = $state(0);
 

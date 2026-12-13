@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { DialogClose, DialogDescription, DialogTitle } from "@ui-sdk/svelte/dialog";
 
-	import type { PluginField } from "#lib/components/settings/schema/types.js";
-
+	import type { PluginField } from "#lib/components/settings/schema/types.ts";
 	import FieldControl from "#lib/components/settings/FieldControl.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Dialog from "#lib/components/ui/Dialog.svelte";
-	import { settings } from "#lib/settings.js";
-	import { dialogs } from "#lib/shell/dialog.js";
-	import { parseMarkdown } from "#lib/util/index.js";
+	import { settings } from "#lib/settings.ts";
+	import { dialogs } from "#lib/shell/dialog.ts";
+	import { parseMarkdown } from "#lib/util/index.ts";
 
 	interface Props {
 		field: PluginField;

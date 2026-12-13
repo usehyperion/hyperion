@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { TooltipTrigger } from "@ui-sdk/svelte/tooltip";
 
-	import type { Emote } from "#lib/emotes.js";
-
-	import { settings } from "#lib/settings.js";
+	import type { Emote } from "#lib/emotes.ts";
+	import { settings } from "#lib/settings.ts";
 
 	import EmoteLayers from "./EmoteLayers.svelte";
 	import { getEmoteTooltip } from "./EmoteTooltip.svelte";

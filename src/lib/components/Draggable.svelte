@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createDraggable } from "@dnd-kit/svelte";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
 
 	import ChannelListItem from "./channel/ChannelListItem.svelte";
 

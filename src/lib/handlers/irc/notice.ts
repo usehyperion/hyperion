@@ -1,4 +1,4 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import Banned from "#lib/components/message/events/Banned.svelte";
 
 import { defineHandler, reportedByPubSub } from "../helper";
@@ -7,7 +7,10 @@ export default defineHandler("irc", {
 	name: "notice",
 	async handle(data) {
 		const channel = data.channel_login && app.channels.getByLogin(data.channel_login);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const meta = {
 			deleted: data.deleted,
@@ -27,7 +30,9 @@ export default defineHandler("irc", {
 			case "slow_off":
 			case "subs_on":
 			case "subs_off": {
-				if (reportedByPubSub(channel, data.is_recent)) return;
+				if (reportedByPubSub(channel, data.is_recent)) {
+					return;
+				}
 
 				const text = data.message_text
 					.replace("This room", "The chat")

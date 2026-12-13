@@ -1,4 +1,4 @@
-import { storage } from "#lib/shell/stores.js";
+import { storage } from "#lib/shell/stores.ts";
 
 class Sidebar {
 	/**

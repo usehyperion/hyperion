@@ -1,13 +1,13 @@
-import {
-	Plugin,
-	type BadgeProviderHandle,
-	type Channel,
-	type EmoteData,
-	type EmoteLoadContext,
-	type EmoteProviderHandle,
-	type EmoteSetData,
-	type User,
+import type {
+	BadgeProviderHandle,
+	Channel,
+	EmoteData,
+	EmoteLoadContext,
+	EmoteProviderHandle,
+	EmoteSetData,
+	User,
 } from "@usehyperion/plugin";
+import { Plugin } from "@usehyperion/plugin";
 
 import type { EmoteSet } from "./gql";
 import type { Subscription } from "./socket";
@@ -19,7 +19,6 @@ import type {
 	EventMap,
 	SevenTvUser,
 } from "./types";
-
 import EmoteEmbed from "./components/EmoteEmbed.svelte";
 import EmoteSetChange from "./components/EmoteSetChange.svelte";
 import EmoteSetUpdate from "./components/EmoteSetUpdate.svelte";
@@ -107,8 +106,7 @@ export default class SevenTv extends Plugin.withSettings({
 	readonly #cosmetics = new Cosmetics();
 
 	/**
-	 * The 7TV account of each channel keyed by Twitch channel id, once it's
-	 * been looked up.
+	 * The 7TV account of each channel keyed by Twitch channel id, once it's been looked up.
 	 */
 	readonly #accounts = new Map<string, Account>();
 
@@ -222,7 +220,10 @@ export default class SevenTv extends Plugin.withSettings({
 
 	#setAccount(channelId: string, userId: string | null, setId: string | null) {
 		const current = this.#accounts.get(channelId);
-		if (current && current.userId === userId && current.setId === setId) return;
+
+		if (current && current.userId === userId && current.setId === setId) {
+			return;
+		}
 
 		this.#accounts.set(channelId, { userId, setId });
 		this.#follow(channelId);
@@ -230,15 +231,16 @@ export default class SevenTv extends Plugin.withSettings({
 
 	#findChannel(matches: (account: Account) => boolean) {
 		for (const [channelId, account] of this.#accounts) {
-			if (matches(account)) return channelId;
+			if (matches(account)) {
+				return channelId;
+			}
 		}
 
 		return undefined;
 	}
 
 	/**
-	 * Resolves the channel's 7TV account and active emote set so their events
-	 * can be followed.
+	 * Resolves the channel's 7TV account and active emote set so their events can be followed.
 	 */
 	async #activeSet(channelId: string, details: boolean, signal?: AbortSignal) {
 		const { users } = await this.#query(
@@ -256,8 +258,8 @@ export default class SevenTv extends Plugin.withSettings({
 	}
 
 	/**
-	 * Looks up the channel's active emote set and reloads its emotes if it
-	 * changed while the channel wasn't followed.
+	 * Looks up the channel's active emote set and reloads its emotes if it changed while the
+	 * channel wasn't followed.
 	 */
 	async #syncAccount(channelId: string) {
 		try {
@@ -303,8 +305,8 @@ export default class SevenTv extends Plugin.withSettings({
 	}
 
 	/**
-	 * Returns cached emotes immediately and checks whether their set has
-	 * changed since in the background, applying the new emotes if it has.
+	 * Returns cached emotes immediately and checks whether their set has changed since in the
+	 * background, applying the new emotes if it has.
 	 */
 	async #loadVersioned(
 		key: string,
@@ -380,7 +382,10 @@ export default class SevenTv extends Plugin.withSettings({
 		try {
 			const { emotes } = await this.#query(emoteQuery, { id });
 			const emote = emotes.emote;
-			if (!emote) return null;
+
+			if (!emote) {
+				return null;
+			}
 
 			return {
 				...fromGql(emote),
@@ -395,7 +400,10 @@ export default class SevenTv extends Plugin.withSettings({
 
 	#selfId() {
 		const user = this.users.current;
-		if (!user) return Promise.resolve(null);
+
+		if (!user) {
+			return Promise.resolve(null);
+		}
 
 		let id = this.#selves.get(user.id);
 
@@ -414,13 +422,15 @@ export default class SevenTv extends Plugin.withSettings({
 	}
 
 	/**
-	 * Tells 7TV the user is active in the channel so others see their
-	 * cosmetics.
+	 * Tells 7TV the user is active in the channel so others see their cosmetics.
 	 */
 	async #sendPresence(channelId: string) {
 		try {
 			const id = await this.#selfId();
-			if (!id) return;
+
+			if (!id) {
+				return;
+			}
 
 			await this.http.json(`https://7tv.io/v3/users/${id}/presences`, {
 				method: "POST",
@@ -488,7 +498,10 @@ export default class SevenTv extends Plugin.withSettings({
 		if (cosmetic.kind === "BADGE") {
 			const { host } = cosmetic.data;
 			const file = host.files.find((f) => f.name.startsWith("4x"));
-			if (!file) return;
+
+			if (!file) {
+				return;
+			}
 
 			this.#badgeProvider.set({
 				version: cosmetic.id,
@@ -508,7 +521,10 @@ export default class SevenTv extends Plugin.withSettings({
 
 	#onEntitlement(entitlement: EventMap["entitlement.create"]) {
 		const twitch = twitchConnection(entitlement.user);
-		if (!twitch) return;
+
+		if (!twitch) {
+			return;
+		}
 
 		switch (entitlement.kind) {
 			case "BADGE": {
@@ -534,7 +550,10 @@ export default class SevenTv extends Plugin.withSettings({
 
 	#onEntitlementDelete(entitlement: EventMap["entitlement.delete"]) {
 		const twitch = twitchConnection(entitlement.user);
-		if (!twitch) return;
+
+		if (!twitch) {
+			return;
+		}
 
 		// Only removes the cosmetic if it hasn't been replaced already.
 		switch (entitlement.kind) {
@@ -572,7 +591,10 @@ export default class SevenTv extends Plugin.withSettings({
 		}
 
 		const scope = this.#emoteProvider.channel(channelId);
-		if (!scope?.loaded) return;
+
+		if (!scope?.loaded) {
+			return;
+		}
 
 		let last: EmoteUpdate | null = null;
 
@@ -589,7 +611,10 @@ export default class SevenTv extends Plugin.withSettings({
 
 		for (const change of data.pulled ?? []) {
 			const emote = scope.get(change.old_value.name);
-			if (!emote) continue;
+
+			if (!emote) {
+				continue;
+			}
 
 			scope.delete(change.old_value.name);
 			last = { action: "removed", emote };
@@ -597,7 +622,10 @@ export default class SevenTv extends Plugin.withSettings({
 
 		for (const change of data.updated ?? []) {
 			const emote = scope.get(change.old_value.name);
-			if (!emote) continue;
+
+			if (!emote) {
+				continue;
+			}
 
 			const renamed = rename(emote, change.value.name);
 
@@ -611,10 +639,15 @@ export default class SevenTv extends Plugin.withSettings({
 			};
 		}
 
-		if (!last) return;
+		if (!last) {
+			return;
+		}
 
 		const found = await this.#actorIn(channelId, data.actor);
-		if (!found) return;
+
+		if (!found) {
+			return;
+		}
 
 		this.channels.event(
 			found.channel,
@@ -626,7 +659,10 @@ export default class SevenTv extends Plugin.withSettings({
 
 	#updatePersonalSet(data: EventMap["emote_set.update"]) {
 		const current = this.#cosmetics.personalSets.get(data.id);
-		if (!current) return;
+
+		if (!current) {
+			return;
+		}
 
 		const pulled = new Set(data.pulled?.map((change) => change.old_value.id));
 
@@ -644,17 +680,26 @@ export default class SevenTv extends Plugin.withSettings({
 
 	async #onUserUpdate(data: EventMap["user.update"]) {
 		const channelId = this.#findChannel((account) => account.userId === data.id);
-		if (!channelId) return;
+
+		if (!channelId) {
+			return;
+		}
 
 		const account = this.#accounts.get(channelId)!;
 
 		const root = data.updated?.find((change) => change.key === "connections");
-		if (!root) return;
+
+		if (!root) {
+			return;
+		}
 
 		const child = root.value.find(
 			(change) => change.key === "emote_set" && change.value?.id !== account.setId,
 		);
-		if (!child) return;
+
+		if (!child) {
+			return;
+		}
 
 		const scope = this.#emoteProvider.channel(channelId);
 		scope?.clear();

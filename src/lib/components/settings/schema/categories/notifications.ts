@@ -1,4 +1,4 @@
-import { IconNotifications } from "#lib/icons.js";
+import { IconNotifications } from "#lib/icons.ts";
 
 import type { SettingsCategory } from "../types";
 
