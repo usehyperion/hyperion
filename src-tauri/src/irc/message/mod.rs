@@ -3,6 +3,12 @@ pub(crate) mod prefix;
 pub(crate) mod tags;
 pub(crate) mod twitch;
 
+#[cfg(test)]
+mod fixtures;
+
+#[cfg(test)]
+mod tests;
+
 use std::fmt;
 
 pub use commands::*;
@@ -29,7 +35,7 @@ pub enum IrcParseError {
     NewlinesInMessage,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IrcMessage {
     pub tags: IrcTags,
     pub prefix: Option<IrcPrefix>,

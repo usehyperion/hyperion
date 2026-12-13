@@ -1,0 +1,65 @@
+{
+	"raw": "@badge-info=subscriber/12;badges=subscriber/12,premium/1;color=#1E90FF;display-name=Viewer;emotes=25:2-6,11-15;first-msg=1;flags=;id=00000000-0000-4000-8000-000000000001;mod=0;returning-chatter=0;room-id=11111111;subscriber=1;tmi-sent-ts=1765300000000;turbo=0;user-id=22222222;user-type= :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #hyperion :😀 Kappa hi Kappa",
+	"parsed": {
+		"type": "privmsg",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"message_text": "😀 Kappa hi Kappa",
+		"reply": null,
+		"is_action": false,
+		"is_first_msg": true,
+		"is_returning_chatter": false,
+		"is_highlighted": false,
+		"is_mod": false,
+		"is_subscriber": true,
+		"custom_reward_id": null,
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"badge_info": [
+			{
+				"name": "subscriber",
+				"version": "12"
+			}
+		],
+		"badges": [
+			{
+				"name": "subscriber",
+				"version": "12"
+			},
+			{
+				"name": "premium",
+				"version": "1"
+			}
+		],
+		"bits": null,
+		"name_color": "#1E90FF",
+		"emotes": [
+			{
+				"id": "25",
+				"range": {
+					"start": 2,
+					"end": 7
+				},
+				"code": "Kappa"
+			},
+			{
+				"id": "25",
+				"range": {
+					"start": 11,
+					"end": 16
+				},
+				"code": "Kappa"
+			}
+		],
+		"gif": null,
+		"message_id": "00000000-0000-4000-8000-000000000001",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}

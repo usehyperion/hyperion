@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "src-tauri/**"
+      - "fixtures/**"
       - ".github/workflows/rust.yml"
   pull_request:
     types:
@@ -15,12 +16,13 @@ on:
       - ready_for_review
     paths:
       - "src-tauri/**"
+      - "fixtures/**"
       - ".github/workflows/rust.yml"
 
 jobs:
   lint:
     if: github.event.pull_request.draft == false
-    name: Lint
+    name: Lint & Test
     runs-on: blacksmith-2vcpu-ubuntu-2404
     defaults:
       run:
@@ -46,3 +48,6 @@ jobs:
       - name: Clippy
         if: ${{ !cancelled() }}
         run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: cargo test

@@ -1,0 +1,8 @@
+{
+	"raw": ":viewer!viewer@viewer.tmi.twitch.tv PART #hyperion",
+	"parsed": {
+		"type": "part",
+		"channel_login": "hyperion",
+		"user_login": "viewer"
+	}
+}

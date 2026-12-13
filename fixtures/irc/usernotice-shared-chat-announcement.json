@@ -1,0 +1,41 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=Viewer;emotes=;flags=;id=00000000-0000-4000-8000-000000000002;login=viewer;mod=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;user-id=22222222;user-type=;msg-id=sharedchatnotice;msg-param-color=BLUE;source-badge-info=;source-badges=moderator/1;source-id=00000000-0000-4000-8000-000000000005;source-msg-id=announcement;source-room-id=44444444;system-msg= :tmi.twitch.tv USERNOTICE #hyperion :Hello from the other channel",
+	"parsed": {
+		"type": "usernotice",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"message_text": "Hello from the other channel",
+		"system_message": "Hello from the other channel",
+		"event": {
+			"type": "announcement",
+			"color": "BLUE"
+		},
+		"event_id": "announcement",
+		"badge_info": [],
+		"badges": [],
+		"emotes": [],
+		"name_color": "#1E90FF",
+		"message_id": "00000000-0000-4000-8000-000000000002",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": {
+			"message_id": "00000000-0000-4000-8000-000000000005",
+			"event_id": "announcement",
+			"channel_id": "44444444",
+			"badges": [
+				{
+					"name": "moderator",
+					"version": "1"
+				}
+			],
+			"badge_info": []
+		},
+		"server_timestamp": 1765300000000
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"raw": "@emote-only=0;followers-only=-1;r9k=0;room-id=11111111;slow=30;subs-only=0 :tmi.twitch.tv ROOMSTATE #hyperion",
+	"parsed": {
+		"type": "roomstate",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"emote_only": false,
+		"followers_only": -1,
+		"unique_mode": false,
+		"slow_mode": 30,
+		"subscribers_only": false,
+		"is_recent": false
+	}
+}

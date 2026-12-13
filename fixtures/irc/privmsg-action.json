@@ -1,0 +1,39 @@
+{
+	"raw": "@badge-info=;badges=moderator/1;color=;display-name=Viewer;emotes=;first-msg=0;flags=;id=00000000-0000-4000-8000-000000000001;mod=1;returning-chatter=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;turbo=0;user-id=22222222;user-type= :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #hyperion :\u0001ACTION waves\u0001",
+	"parsed": {
+		"type": "privmsg",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"message_text": "waves",
+		"reply": null,
+		"is_action": true,
+		"is_first_msg": false,
+		"is_returning_chatter": false,
+		"is_highlighted": false,
+		"is_mod": true,
+		"is_subscriber": false,
+		"custom_reward_id": null,
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"badge_info": [],
+		"badges": [
+			{
+				"name": "moderator",
+				"version": "1"
+			}
+		],
+		"bits": null,
+		"name_color": null,
+		"emotes": [],
+		"gif": null,
+		"message_id": "00000000-0000-4000-8000-000000000001",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}

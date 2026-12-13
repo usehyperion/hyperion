@@ -1,0 +1,12 @@
+{
+	"raw": "@msg-id=msg_channel_suspended :tmi.twitch.tv NOTICE #hyperion :This channel does not exist or has been suspended.",
+	"parsed": {
+		"type": "notice",
+		"channel_login": "hyperion",
+		"message_text": "This channel does not exist or has been suspended.",
+		"message_id": "msg_channel_suspended",
+		"deleted": false,
+		"is_recent": false,
+		"recent_timestamp": null
+	}
+}

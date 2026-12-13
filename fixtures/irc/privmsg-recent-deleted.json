@@ -1,0 +1,34 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=Viewer;emotes=;first-msg=0;flags=;id=00000000-0000-4000-8000-000000000001;mod=0;returning-chatter=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;turbo=0;user-id=22222222;user-type=;historical=1;rm-deleted=1;rm-received-ts=1765300000500 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #hyperion :this was deleted",
+	"parsed": {
+		"type": "privmsg",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"message_text": "this was deleted",
+		"reply": null,
+		"is_action": false,
+		"is_first_msg": false,
+		"is_returning_chatter": false,
+		"is_highlighted": false,
+		"is_mod": false,
+		"is_subscriber": false,
+		"custom_reward_id": null,
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"badge_info": [],
+		"badges": [],
+		"bits": null,
+		"name_color": "#1E90FF",
+		"emotes": [],
+		"gif": null,
+		"message_id": "00000000-0000-4000-8000-000000000001",
+		"deleted": true,
+		"is_recent": true,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}

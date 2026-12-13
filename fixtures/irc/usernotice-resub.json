@@ -1,0 +1,36 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=Viewer;emotes=;flags=;id=00000000-0000-4000-8000-000000000002;login=viewer;mod=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;user-id=22222222;user-type=;msg-id=resub;msg-param-cumulative-months=6;msg-param-should-share-streak=1;msg-param-streak-months=3;msg-param-sub-plan=1000;msg-param-sub-plan-name=Channel\\sSubscription\\s(hyperion);system-msg=Viewer\\ssubscribed\\sat\\sTier\\s1.\\sThey've\\ssubscribed\\sfor\\s6\\smonths,\\scurrently\\son\\sa\\s3\\smonth\\sstreak! :tmi.twitch.tv USERNOTICE #hyperion :love the streams",
+	"parsed": {
+		"type": "usernotice",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"message_text": "love the streams",
+		"system_message": "Viewer subscribed at Tier 1. They've subscribed for 6 months, currently on a 3 month streak!",
+		"event": {
+			"type": "sub_or_resub",
+			"is_resub": true,
+			"cumulative_months": 6,
+			"streak_months": 3,
+			"multimonth_tenure": null,
+			"multimonth_duration": null,
+			"sub_plan": "1000",
+			"sub_plan_name": "Channel Subscription (hyperion)"
+		},
+		"event_id": "resub",
+		"badge_info": [],
+		"badges": [],
+		"emotes": [],
+		"name_color": "#1E90FF",
+		"message_id": "00000000-0000-4000-8000-000000000002",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}
