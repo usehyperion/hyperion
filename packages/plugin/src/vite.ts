@@ -25,7 +25,7 @@ interface PackageJson {
 }
 
 const API_PACKAGE = "@usehyperion/plugin";
-const ENTRY_FILE = "index.ts";
+const ENTRY_FILE = "index.js";
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Modules that the build leaves as imports because the app supplies them at
