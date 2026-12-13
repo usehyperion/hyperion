@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import { log } from "#lib/log.js";
+import { log } from "#lib/log.ts";
 
-import { DAY, HOUR } from "./util/time.js";
+import { DAY, HOUR } from "./util/time.ts";
 
 const VERSION = 1;
 
@@ -15,14 +15,13 @@ interface Entry<T> {
 
 export interface RevalidateOptions<T> {
 	/**
-	 * Seconds after a fetch during which the cached data is used without
-	 * revalidating. Defaults to one hour.
+	 * Seconds after a fetch during which the cached data is used without revalidating. Defaults to
+	 * one hour.
 	 */
 	fresh?: number;
 
 	/**
-	 * Seconds until the entry is evicted if it isn't refetched. Defaults to 30
-	 * days.
+	 * Seconds until the entry is evicted if it isn't refetched. Defaults to 30 days.
 	 */
 	ttl?: number;
 
@@ -43,8 +42,8 @@ export interface RevalidateOptions<T> {
 }
 
 /**
- * Returns cached data immediately and refetches it in the background once it's
- * older than `fresh` seconds.
+ * Returns cached data immediately and refetches it in the background once it's older than `fresh`
+ * seconds.
  */
 export async function revalidate<T>(
 	key: string,

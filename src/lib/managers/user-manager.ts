@@ -1,17 +1,16 @@
 import { SvelteMap } from "svelte/reactivity";
 
-import type { User as ApiUser } from "#lib/graphql/twitch.js";
-import type { TwitchClient } from "#lib/twitch/client.js";
-
-import { ApiError } from "#lib/errors/api-error.js";
+import type { User as ApiUser } from "#lib/graphql/twitch.ts";
+import type { TwitchClient } from "#lib/twitch/client.ts";
+import { ApiError } from "#lib/errors/api-error.ts";
 import {
 	blockUserMutation,
 	unblockUserMutation,
 	userAvatarsQuery,
 	userQuery,
-} from "#lib/graphql/twitch.js";
-import { User } from "#lib/models/user.svelte.js";
-import { chunk } from "#lib/util/index.js";
+} from "#lib/graphql/twitch.ts";
+import { User } from "#lib/models/user.svelte.ts";
+import { chunk } from "#lib/util/index.ts";
 
 export interface UserFetchOptions {
 	by?: "id" | "login";
@@ -37,7 +36,10 @@ export class UserManager extends SvelteMap<string, User> {
 	 */
 	public async fetch(idOrLogin: string, { by = "id" }: UserFetchOptions = {}) {
 		const cached = by === "id" ? this.get(idOrLogin) : this.getByLogin(idOrLogin);
-		if (cached) return cached;
+
+		if (cached) {
+			return cached;
+		}
 
 		const { user: data } = await this.client.gql(userQuery, {
 			id: by === "id" ? idOrLogin : null,
@@ -58,12 +60,16 @@ export class UserManager extends SvelteMap<string, User> {
 		const pending = new Map<string, User>();
 
 		for (const user of users) {
-			if (user.avatarUrl || this.#avatarsInFlight.has(user.id)) continue;
+			if (user.avatarUrl || this.#avatarsInFlight.has(user.id)) {
+				continue;
+			}
 
 			pending.set(user.id, user);
 		}
 
-		if (!pending.size) return;
+		if (!pending.size) {
+			return;
+		}
 
 		for (const id of pending.keys()) {
 			this.#avatarsInFlight.add(id);

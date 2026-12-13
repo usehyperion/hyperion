@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { Guest } from "#lib/models/stream.svelte.js";
-
-	import { IconViewers } from "#lib/icons.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import type { Guest } from "#lib/models/stream.svelte.ts";
+	import { IconViewers } from "#lib/icons.ts";
 
 	import Avatar from "../ui/Avatar.svelte";
 	import Button from "../ui/Button.svelte";

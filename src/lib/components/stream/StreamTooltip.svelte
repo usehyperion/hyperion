@@ -1,13 +1,12 @@
 <script lang="ts">
 	import NumberFlow from "@number-flow/svelte";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
-
-	import { app } from "#lib/app.svelte.js";
-	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.js";
-	import { createChannelMenu } from "#lib/menus/channel-menu.js";
-	import { useSidebar } from "#lib/shell/sidebar.svelte.js";
-	import { openMenu } from "#lib/util/index.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.ts";
+	import { createChannelMenu } from "#lib/menus/channel-menu.ts";
+	import { useSidebar } from "#lib/shell/sidebar.svelte.ts";
+	import { openMenu } from "#lib/util/index.ts";
 
 	import ChannelIcon from "../channel/ChannelIcon.svelte";
 	import Tooltip from "../ui/Tooltip.svelte";

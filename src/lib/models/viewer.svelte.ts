@@ -8,7 +8,7 @@ import {
 	unbanUserMutation,
 	unmodUserMutation,
 	warnUserMutation,
-} from "#lib/graphql/twitch.js";
+} from "#lib/graphql/twitch.ts";
 
 import type { Channel } from "./channel.svelte";
 import type { User } from "./user.svelte";
@@ -33,26 +33,25 @@ export class Viewer {
 	/**
 	 * Whether the viewer is returning to the channel.
 	 *
-	 * Returning viewers are those who have chatted at least twice in the
-	 * last 30 days.
+	 * Returning viewers are those who have chatted at least twice in the last 30 days.
 	 */
 	public returning = $state(false);
 
 	/**
-	 * Whether the viewer is new to the channel. This is only `true` for the
-	 * first message they send.
+	 * Whether the viewer is new to the channel. This is only `true` for the first message they
+	 * send.
 	 */
 	public new = $state(false);
 
 	/**
-	 * Whether the viewer's messages are being monitored. This is mutually
-	 * exclusive with `restricted`.
+	 * Whether the viewer's messages are being monitored. This is mutually exclusive with
+	 * `restricted`.
 	 */
 	public monitored = $state(false);
 
 	/**
-	 * Whether the viewer's messages are being restricted. This is mutually
-	 * exclusive with `monitored`.
+	 * Whether the viewer's messages are being restricted. This is mutually exclusive with
+	 * `monitored`.
 	 */
 	public restricted = $state(false);
 	public possibleBanEvader = $state(false);

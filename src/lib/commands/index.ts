@@ -1,15 +1,13 @@
-import type { Channel } from "#lib/models/channel.svelte.js";
-
-import { app } from "#lib/app.svelte.js";
-import { ApiError } from "#lib/errors/api-error.js";
-import { CommandError } from "#lib/errors/command-error.js";
-import { MutationError } from "#lib/errors/mutation-error.js";
-import { log } from "#lib/log.js";
-import { User } from "#lib/models/user.svelte.js";
-import { Viewer } from "#lib/models/viewer.svelte.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import { app } from "#lib/app.svelte.ts";
+import { ApiError } from "#lib/errors/api-error.ts";
+import { CommandError } from "#lib/errors/command-error.ts";
+import { MutationError } from "#lib/errors/mutation-error.ts";
+import { log } from "#lib/log.ts";
+import { User } from "#lib/models/user.svelte.ts";
+import { Viewer } from "#lib/models/viewer.svelte.ts";
 
 import type { Arg, ArgValues, CommandDefinition } from "./define";
-
 import { parseScalar } from "./parse";
 
 export type { Arg, Permission } from "./define";
@@ -57,7 +55,9 @@ export const commands: Command[] = Object.entries(modules)
 const registry = new Map(commands.map((command) => [command.name, command]));
 
 export function hasPermission(command: Command, channel: Channel) {
-	if (!app.user) return false;
+	if (!app.user) {
+		return false;
+	}
 
 	const broadcaster = channel.id === app.user.id;
 
@@ -227,10 +227,15 @@ function defaultMessage(failure: ApiError | MutationError, args: ArgValues | nul
 }
 
 function toCommandError(error: unknown, command: Command, args: ArgValues | null) {
-	if (error instanceof CommandError) return error;
+	if (error instanceof CommandError) {
+		return error;
+	}
 
 	const collected = failures(error);
-	if (!collected.length) return error;
+
+	if (!collected.length) {
+		return error;
+	}
 
 	const overrides = args ? (command.errors?.(args) ?? {}) : {};
 

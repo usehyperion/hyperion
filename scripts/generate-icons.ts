@@ -2,9 +2,8 @@
  * Generates app icons from static/logo.svg.
  *
  * - Flat PNGs and the Windows ICO are rendered straight from the logo.
- * - The logo's three shapes are written into the Icon Composer document as
- *   layers, which ictool then renders into the macOS ICNS. Only this gets the
- *   background.
+ * - The logo's three shapes are written into the Icon Composer document as layers, which ictool then
+ *   renders into the macOS ICNS. Only this gets the background.
  *
  * The logo must keep its Top, Middle, and Bottom groups, each with one path.
  */
@@ -88,7 +87,7 @@ async function writeIconLayers({ fill, shapes }: Awaited<ReturnType<typeof readL
 			const svg = [
 				`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">`,
 				`\t<path transform="${markTransform}" fill="${fill}" d="${d}"/>`,
-				`</svg>`,
+				"</svg>",
 				"",
 			].join("\n");
 

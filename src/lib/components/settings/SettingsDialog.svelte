@@ -1,19 +1,18 @@
 <script lang="ts">
 	import { DialogClose } from "@ui-sdk/svelte/dialog";
 
-	import type { SettingsCategory } from "#lib/components/settings/schema/types.js";
-
-	import { countFields, filterCategory } from "#lib/components/settings/schema/search.js";
+	import type { SettingsCategory } from "#lib/components/settings/schema/types.ts";
+	import { countFields, filterCategory } from "#lib/components/settings/schema/search.ts";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Dialog from "#lib/components/ui/Dialog.svelte";
 	import InputGroup from "#lib/components/ui/InputGroup.svelte";
 	import Separator from "#lib/components/ui/Separator.svelte";
-	import * as Tabs from "#lib/components/ui/tabs/index.js";
-	import { IconClose, IconSearch } from "#lib/icons.js";
-	import { log } from "#lib/log.js";
-	import { settings } from "#lib/settings.js";
-	import { dialogs } from "#lib/shell/dialog.js";
-	import { platform } from "#lib/util/index.js";
+	import * as Tabs from "#lib/components/ui/tabs/index.ts";
+	import { IconClose, IconSearch } from "#lib/icons.ts";
+	import { log } from "#lib/log.ts";
+	import { settings } from "#lib/settings.ts";
+	import { dialogs } from "#lib/shell/dialog.ts";
+	import { platform } from "#lib/util/index.ts";
 
 	import Category from "./Category.svelte";
 	import SidebarActions from "./SidebarActions.svelte";
@@ -39,7 +38,9 @@
 
 	// Keep the selection on a category that still has something to show
 	$effect(() => {
-		if (!searching || counts.get(active)) return;
+		if (!searching || counts.get(active)) {
+			return;
+		}
 
 		const first = results.find((category) => counts.get(category.label));
 

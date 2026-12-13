@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { AccordionHeader, AccordionTrigger } from "@ui-sdk/svelte/accordion";
 	import type { ComponentProps } from "svelte";
 	import type { ClassValue } from "svelte/elements";
+	import { AccordionHeader, AccordionTrigger } from "@ui-sdk/svelte/accordion";
 
-	import { IconAdd, IconIndeterminate } from "#lib/icons.js";
-	import { cn } from "#lib/util/styles.js";
+	import { IconAdd, IconIndeterminate } from "#lib/icons.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends ComponentProps<typeof AccordionTrigger> {
 		headerClass?: ClassValue;

@@ -1,13 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	import type { Chat } from "#lib/models/chat.svelte.js";
-	import type { Notice } from "#lib/models/notice.svelte.js";
-	import type { Pin as PinModel } from "#lib/models/pin.svelte.js";
-	import type { Poll as PollModel } from "#lib/models/poll.svelte.js";
-	import type { Prediction as PredictionModel } from "#lib/models/prediction.svelte.js";
-
-	import { IconNext, IconPrevious } from "#lib/icons.js";
+	import type { Chat } from "#lib/models/chat.svelte.ts";
+	import type { Notice } from "#lib/models/notice.svelte.ts";
+	import type { Pin as PinModel } from "#lib/models/pin.svelte.ts";
+	import type { Poll as PollModel } from "#lib/models/poll.svelte.ts";
+	import type { Prediction as PredictionModel } from "#lib/models/prediction.svelte.ts";
+	import { IconNext, IconPrevious } from "#lib/icons.ts";
 
 	import Button from "../ui/Button.svelte";
 	import Pin from "./Pin.svelte";
@@ -34,7 +33,9 @@
 	const active = $derived(notices.at(index));
 
 	function entry<T extends Notice>(label: string, notice: T | null, render: Snippet<[T]>) {
-		if (!notice || notice.hidden) return null;
+		if (!notice || notice.hidden) {
+			return null;
+		}
 
 		return {
 			label,

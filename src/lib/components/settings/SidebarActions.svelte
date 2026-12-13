@@ -3,10 +3,10 @@
 	import { openPath } from "@tauri-apps/plugin-opener";
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
 
-	import { app } from "#lib/app.svelte.js";
+	import { app } from "#lib/app.svelte.ts";
 	import Button from "#lib/components/ui/Button.svelte";
-	import { IconAbout, IconLogOut, IconOpenFolder } from "#lib/icons.js";
-	import { closeDialog, dialogController, dialogs } from "#lib/shell/dialog.js";
+	import { IconAbout, IconLogOut, IconOpenFolder } from "#lib/icons.ts";
+	import { closeDialog, dialogController, dialogs } from "#lib/shell/dialog.ts";
 
 	import AboutDialog from "./AboutDialog.svelte";
 

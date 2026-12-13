@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { TokenInputValue, TokenInputValueChangeDetails } from "@ui-sdk/svelte/token-input";
+	import type { KeyboardEventHandler } from "svelte/elements";
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
 	import {
 		createTokenInputController,
@@ -7,20 +9,16 @@
 		TokenInputEditor,
 		TokenInputToken,
 		toText,
-		type TokenInputValue,
-		type TokenInputValueChangeDetails,
 	} from "@ui-sdk/svelte/token-input";
-	import type { KeyboardEventHandler } from "svelte/elements";
 
-	import type { Chat } from "#lib/models/chat.svelte.js";
-	import type { ClassValue } from "#lib/util/styles.js";
-
-	import { Completer } from "#lib/chat/completer.svelte.js";
-	import { chatCodec, findEmote, plainText, typedToken } from "#lib/chat/tokens.js";
-	import { CommandError } from "#lib/errors/command-error.js";
-	import { IconPoll, IconPrediction } from "#lib/icons.js";
-	import { settings } from "#lib/settings.js";
-	import { dialogController, dialogs } from "#lib/shell/dialog.js";
+	import type { Chat } from "#lib/models/chat.svelte.ts";
+	import type { ClassValue } from "#lib/util/styles.ts";
+	import { Completer } from "#lib/chat/completer.svelte.ts";
+	import { chatCodec, findEmote, plainText, typedToken } from "#lib/chat/tokens.ts";
+	import { CommandError } from "#lib/errors/command-error.ts";
+	import { IconPoll, IconPrediction } from "#lib/icons.ts";
+	import { settings } from "#lib/settings.ts";
+	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
 
 	import EmotePicker from "../emote-picker/EmotePicker.svelte";
 	import EmoteLayers from "../emote/EmoteLayers.svelte";
@@ -93,7 +91,10 @@
 
 	function convertTypedWord() {
 		const selection = input.editor.selection();
-		if (!selection || selection.start !== selection.end) return;
+
+		if (!selection || selection.start !== selection.end) {
+			return;
+		}
 
 		const typed = typedToken(chat, plainText(input.getValue()), selection.start);
 
@@ -110,8 +111,12 @@
 	async function send(keep: boolean) {
 		const message = chat.value.replaceAll("\n", " ").trim();
 
-		if (!message) return;
-		if (!keep) input.clear();
+		if (!message) {
+			return;
+		}
+		if (!keep) {
+			input.clear();
+		}
 
 		historyIdx = -1;
 		chat.history.push(message);
@@ -128,7 +133,9 @@
 	}
 
 	const onkeydown: KeyboardEventHandler<HTMLDivElement> = (event) => {
-		if (event.defaultPrevented || event.isComposing) return;
+		if (event.defaultPrevented || event.isComposing) {
+			return;
+		}
 
 		if (suggesting) {
 			// ui-sdk ignores shift+tab so the cycling behavior needs to be done
@@ -156,7 +163,9 @@
 		} else if (event.key === "ArrowUp") {
 			event.preventDefault();
 
-			if (!chat.history.length) return;
+			if (!chat.history.length) {
+				return;
+			}
 
 			if (historyIdx === -1) {
 				historyIdx = chat.history.length - 1;
@@ -166,7 +175,9 @@
 
 			recall(chat.history[historyIdx]);
 		} else if (event.key === "ArrowDown") {
-			if (historyIdx === -1) return;
+			if (historyIdx === -1) {
+				return;
+			}
 
 			event.preventDefault();
 
@@ -182,7 +193,9 @@
 			// clearing so the same message can be repeated.
 			event.preventDefault();
 
-			if (event.ctrlKey) void send(true);
+			if (event.ctrlKey) {
+				void send(true);
+			}
 		} else if (completer.suggestions.length && !MODIFIER_KEYS.has(event.key)) {
 			completer.reset();
 		}

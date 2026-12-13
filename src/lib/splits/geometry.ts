@@ -1,5 +1,4 @@
 import type { Rect, SplitDirection, SplitNode } from "./types";
-
 import { isLeaf } from "./tree";
 
 /**
@@ -36,24 +35,33 @@ export function bounds(
 }
 
 /**
- * The nearest pane to `startId` in the given direction, by spatial adjacency,
- * preferring the neighbor with the most perpendicular overlap, then the closest.
+ * The nearest pane to `startId` in the given direction, by spatial adjacency, preferring the
+ * neighbor with the most perpendicular overlap, then the closest.
  */
 export function neighbor(rects: Rect[], startId: string, direction: SplitDirection): string | null {
 	const current = rects.find((rect) => rect.id === startId);
-	if (!current) return null;
+
+	if (!current) {
+		return null;
+	}
 
 	const eps = 0.001;
 	const candidates = rects.filter(
 		(rect) => rect.id !== startId && isAhead(current, rect, direction, eps),
 	);
-	if (!candidates.length) return null;
+
+	if (!candidates.length) {
+		return null;
+	}
 
 	const vertical = direction === "up" || direction === "down";
 
 	const [best] = candidates.toSorted((a, b) => {
 		const delta = overlap(current, b, vertical) - overlap(current, a, vertical);
-		if (Math.abs(delta) > eps) return delta;
+
+		if (Math.abs(delta) > eps) {
+			return delta;
+		}
 
 		return distance(current, a, direction) - distance(current, b, direction);
 	});

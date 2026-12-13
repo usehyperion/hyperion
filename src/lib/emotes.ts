@@ -1,12 +1,10 @@
 import type { EmoteData } from "@usehyperion/plugin";
 import type { Emote } from "@usehyperion/types";
 import type { Component } from "svelte";
-
 import TwitchIcon from "~icons/logos/twitch";
 
 import type { User } from "./models/user.svelte";
 import type { EmoteProvider } from "./plugins/registry";
-
 import { emoteProviders } from "./plugins/registry";
 
 export type { Emote };
@@ -108,8 +106,8 @@ export function describeTwitchSet(
 }
 
 /**
- * An emote from a provider, attributed to it. Copies the emote since providers
- * may keep using the objects they returned.
+ * An emote from a provider, attributed to it. Copies the emote since providers may keep using the
+ * objects they returned.
  */
 export function fromProvider(emote: EmoteData, provider: string): Emote {
 	return { ...emote, provider };
@@ -133,7 +131,10 @@ export function toProviderSets(
 
 	for (const provider of emoteProviders.values()) {
 		const group = groups.get(provider.name);
-		if (!group?.length) continue;
+
+		if (!group?.length) {
+			continue;
+		}
 
 		sets.push({
 			provider: provider.name,
@@ -166,8 +167,8 @@ interface EmoteSource {
 }
 
 /**
- * Splits an emote's {@linkcode Emote.srcset} into its candidate urls and the
- * pixel densities they're for.
+ * Splits an emote's {@linkcode Emote.srcset} into its candidate urls and the pixel densities they're
+ * for.
  */
 export function emoteSources(emote: Pick<Emote, "srcset">): EmoteSource[] {
 	return emote.srcset.map((candidate) => {

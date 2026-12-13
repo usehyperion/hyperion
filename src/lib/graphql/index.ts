@@ -1,10 +1,10 @@
 import type { TadaDocumentNode } from "gql.tada";
 import { print } from "graphql-web-lite";
 
-import { ApiError } from "#lib/errors/api-error.js";
-import { MutationError } from "#lib/errors/mutation-error.js";
-import { fetchJson } from "#lib/util/http.js";
-import { dedupe } from "#lib/util/resource.js";
+import { ApiError } from "#lib/errors/api-error.ts";
+import { MutationError } from "#lib/errors/mutation-error.ts";
+import { fetchJson } from "#lib/util/http.ts";
+import { dedupe } from "#lib/util/resource.ts";
 
 export type NonNullableDeep<T, P extends string> = P extends `${infer K}.${infer R}`
 	? K extends keyof T
@@ -42,14 +42,18 @@ export function nodes<T>(connection: Connection<T> | null | undefined): T[] {
 	const result: T[] = [];
 
 	for (const edge of connection?.edges ?? []) {
-		if (edge?.node != null) result.push(edge.node);
+		if (edge?.node != null) {
+			result.push(edge.node);
+		}
 	}
 
 	return result;
 }
 
 function findMutationError(data: unknown): MutationError | null {
-	if (!data || typeof data !== "object") return null;
+	if (!data || typeof data !== "object") {
+		return null;
+	}
 
 	for (const [field, payload] of Object.entries(data)) {
 		if (!payload || typeof payload !== "object" || !("error" in payload)) {
@@ -58,7 +62,10 @@ function findMutationError(data: unknown): MutationError | null {
 
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 		const { error } = payload as { error: unknown };
-		if (!error) continue;
+
+		if (!error) {
+			continue;
+		}
 
 		if (typeof error === "string") {
 			return new MutationError(error, field);
@@ -116,7 +123,10 @@ export function request<T, U>(
 		}
 
 		const mutationError = mutation && findMutationError(response.data);
-		if (mutationError) throw mutationError;
+
+		if (mutationError) {
+			throw mutationError;
+		}
 
 		return response.data;
 	};

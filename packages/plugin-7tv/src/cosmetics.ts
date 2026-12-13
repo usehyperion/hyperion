@@ -91,11 +91,11 @@ export function paintCss(paint: PaintObject) {
 	);
 
 	return [
-		`background-color: currentcolor`,
+		"background-color: currentcolor",
 		`background-image: ${cssFunction}(${args.join(", ")})`,
-		`background-size: 100% 100%`,
-		`background-clip: text`,
+		"background-size: 100% 100%",
+		"background-clip: text",
 		`filter: ${shadows.join(" ")}`,
-		`-webkit-text-fill-color: transparent`,
+		"-webkit-text-fill-color: transparent",
 	].join(";");
 }

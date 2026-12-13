@@ -1,8 +1,9 @@
 <script lang="ts" module>
-	import { createTooltipController, type TooltipController } from "@ui-sdk/svelte/tooltip";
+	import type { TooltipController } from "@ui-sdk/svelte/tooltip";
+	import { createTooltipController } from "@ui-sdk/svelte/tooltip";
 	import { createContext } from "svelte";
 
-	import type { Emote } from "#lib/emotes.js";
+	import type { Emote } from "#lib/emotes.ts";
 
 	export interface EmotePayload {
 		emote: Emote;
@@ -18,10 +19,11 @@
 </script>
 
 <script lang="ts">
-	import { Tooltip, TooltipContent, type TooltipContentState } from "@ui-sdk/svelte/tooltip";
+	import type { TooltipContentState } from "@ui-sdk/svelte/tooltip";
+	import { Tooltip, TooltipContent } from "@ui-sdk/svelte/tooltip";
 
-	import { providerIcon } from "#lib/emotes.js";
-	import { cn } from "#lib/util/styles.js";
+	import { providerIcon } from "#lib/emotes.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	import { tooltipContentClass } from "../ui/Tooltip.svelte";
 	import EmoteLayers from "./EmoteLayers.svelte";

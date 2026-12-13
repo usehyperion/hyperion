@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { TabsTab } from "@ui-sdk/svelte/tabs";
 	import type { ComponentProps } from "svelte";
+	import { TabsTab } from "@ui-sdk/svelte/tabs";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
-	import { getTabsVariant } from "./context.js";
+	import { getTabsVariant } from "./context.ts";
 
 	const { class: className, ...rest }: ComponentProps<typeof TabsTab> = $props();
 

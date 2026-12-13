@@ -1,4 +1,4 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import BanStatus from "#lib/components/message/events/BanStatus.svelte";
 import Clear from "#lib/components/message/events/Clear.svelte";
 import Delete from "#lib/components/message/events/Delete.svelte";
@@ -16,7 +16,10 @@ export default defineHandler("pubsub", {
 	name: "chat_moderator_actions",
 	async handle(payload) {
 		const channel = app.channels.get(payload.target_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const { chat } = channel;
 

@@ -1,11 +1,10 @@
 <script lang="ts">
 	import dayjs from "dayjs";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { Stream } from "#lib/models/stream.svelte.js";
-
-	import { IconUptime } from "#lib/icons.js";
-	import { everySecond } from "#lib/util/clock.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import type { Stream } from "#lib/models/stream.svelte.ts";
+	import { IconUptime } from "#lib/icons.ts";
+	import { everySecond } from "#lib/util/clock.ts";
 
 	import Tooltip from "../ui/Tooltip.svelte";
 	import GuestList from "./GuestList.svelte";

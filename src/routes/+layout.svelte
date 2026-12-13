@@ -8,9 +8,9 @@
 	import EmoteTooltip, { provideEmoteTooltip } from "#lib/components/emote/EmoteTooltip.svelte";
 	import TitleBar from "#lib/components/TitleBar.svelte";
 	import HintTooltip, { provideHintTooltip } from "#lib/components/ui/HintTooltip.svelte";
-	import { log } from "#lib/log.js";
-	import { settings } from "#lib/settings.js";
-	import { injectTheme } from "#lib/shell/themes.js";
+	import { log } from "#lib/log.ts";
+	import { settings } from "#lib/settings.ts";
+	import { injectTheme } from "#lib/shell/themes.ts";
 
 	const { children } = $props();
 

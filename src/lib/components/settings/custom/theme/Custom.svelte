@@ -3,10 +3,10 @@
 
 	import Button from "#lib/components/ui/Button.svelte";
 	import Field from "#lib/components/ui/Field.svelte";
-	import * as RadioGroup from "#lib/components/ui/radio-group/index.js";
+	import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
 	import Separator from "#lib/components/ui/Separator.svelte";
-	import { settings } from "#lib/settings.js";
-	import { getThemesDir, loadThemes, themes } from "#lib/shell/themes.js";
+	import { settings } from "#lib/settings.ts";
+	import { getThemesDir, loadThemes, themes } from "#lib/shell/themes.ts";
 
 	const selected = $derived(settings.state["appearance.theme"]);
 

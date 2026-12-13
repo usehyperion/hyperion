@@ -1,6 +1,6 @@
-import { CommandError } from "#lib/errors/command-error.js";
+import { CommandError } from "#lib/errors/command-error.ts";
 
-import type { Arg } from "./define.js";
+import type { Arg } from "./define.ts";
 
 const SECONDS = {
 	s: 1,
@@ -46,7 +46,10 @@ export function parseBool(arg: string): boolean | null {
 
 export function parseDuration(arg: string, unit: DurationUnit = "s"): number | null {
 	const match = /^(\d+(?:\.\d+)?)(mo|[smhdw])?$/i.exec(arg);
-	if (!match) return null;
+
+	if (!match) {
+		return null;
+	}
 
 	const suffix = match[2]?.toLowerCase();
 	const from = isUnit(suffix) ? suffix : unit;
@@ -57,15 +60,24 @@ export function parseDuration(arg: string, unit: DurationUnit = "s"): number | n
 type ScalarArg = Extract<Arg, { type: "bool" | "duration" }>;
 
 export function parseScalar(spec: ScalarArg, token: string) {
-	if (spec.type === "bool") return parseBool(token);
-	if (spec.off && parseBool(token) === false) return 0;
+	if (spec.type === "bool") {
+		return parseBool(token);
+	}
+	if (spec.off && parseBool(token) === false) {
+		return 0;
+	}
 
 	const value = parseDuration(token, spec.unit);
-	if (value === null) return null;
+
+	if (value === null) {
+		return null;
+	}
 
 	const rounded = Math.round(value);
 
-	if (spec.off && rounded === 0) return 0;
+	if (spec.off && rounded === 0) {
+		return 0;
+	}
 
 	if (rounded < spec.min || rounded > spec.max) {
 		throw new CommandError(durationRangeMessage(spec.min, spec.max, spec.unit));
@@ -80,8 +92,8 @@ function plural(value: number, unit: DurationUnit) {
 }
 
 /**
- * Describes the given number of seconds in the largest unit that divides it
- * evenly, e.g. `1209600` as "14 days".
+ * Describes the given number of seconds in the largest unit that divides it evenly, e.g. `1209600`
+ * as "14 days".
  */
 function describe(seconds: number): [number, DurationUnit] {
 	for (const unit of ["d", "h", "m"] as const) {

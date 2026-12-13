@@ -1,18 +1,18 @@
 <script lang="ts">
 	import type { UnlistenFn } from "@tauri-apps/api/event";
+	import type { HTMLButtonAttributes } from "svelte/elements";
 	import { getCurrentWindow } from "@tauri-apps/api/window";
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
 	import { onDestroy, onMount } from "svelte";
-	import type { HTMLButtonAttributes } from "svelte/elements";
 
 	import { resolve } from "$app/paths";
 
-	import { app } from "#lib/app.svelte.js";
-	import { IconSearch, IconSettings, IconSidebar, IconUpdate, IconWhispers } from "#lib/icons.js";
-	import { dialogController, dialogs } from "#lib/shell/dialog.js";
-	import { useSidebar } from "#lib/shell/sidebar.svelte.js";
-	import { updater } from "#lib/shell/updater.svelte.js";
-	import { platform } from "#lib/util/index.js";
+	import { app } from "#lib/app.svelte.ts";
+	import { IconSearch, IconSettings, IconSidebar, IconUpdate, IconWhispers } from "#lib/icons.ts";
+	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
+	import { useSidebar } from "#lib/shell/sidebar.svelte.ts";
+	import { updater } from "#lib/shell/updater.svelte.ts";
+	import { platform } from "#lib/util/index.ts";
 
 	import JoinDialog from "./JoinDialog.svelte";
 	import SettingsDialog from "./settings/SettingsDialog.svelte";
@@ -60,7 +60,9 @@
 	onDestroy(() => unlisten?.());
 
 	function measureCenter(width: number) {
-		if (!compact) centeredWidth = width;
+		if (!compact) {
+			centeredWidth = width;
+		}
 	}
 </script>
 

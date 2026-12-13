@@ -8,11 +8,11 @@ import type {
 import type { Component } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
-import { Emitter } from "#lib/util/emitter.js";
+import { Emitter } from "#lib/util/emitter.ts";
 
 /**
- * A plugin's emote provider with its defaults applied and its synchronous
- * callbacks guarded against throwing.
+ * A plugin's emote provider with its defaults applied and its synchronous callbacks guarded against
+ * throwing.
  */
 export interface EmoteProvider extends EmoteProviderOptions {
 	readonly enabled: () => boolean;

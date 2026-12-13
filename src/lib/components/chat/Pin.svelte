@@ -1,11 +1,10 @@
 <script lang="ts">
-	import type { Pin } from "#lib/models/pin.svelte.js";
-
-	import { IconPin, IconPinDuration, IconUnpin } from "#lib/icons.js";
-	import { dialogController, dialogs } from "#lib/shell/dialog.js";
-	import { everySecond } from "#lib/util/clock.js";
-	import { clamp } from "#lib/util/math.js";
-	import { formatDuration } from "#lib/util/time.js";
+	import type { Pin } from "#lib/models/pin.svelte.ts";
+	import { IconPin, IconPinDuration, IconUnpin } from "#lib/icons.ts";
+	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
+	import { everySecond } from "#lib/util/clock.ts";
+	import { clamp } from "#lib/util/math.ts";
+	import { formatDuration } from "#lib/util/time.ts";
 
 	import Message from "../message/Message.svelte";
 	import Username from "../user/Username.svelte";

@@ -1,12 +1,11 @@
 <script lang="ts">
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
-
-	import { app } from "#lib/app.svelte.js";
-	import { highlightOf, matchesKeyword } from "#lib/chat/highlights.js";
-	import { IconRepliedTo } from "#lib/icons.js";
-	import { createMessageMenu } from "#lib/menus/message-menu.js";
-	import { deletedAppearance, messageSpacing, settings } from "#lib/settings.js";
-	import { openMenu } from "#lib/util/index.js";
+	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import { highlightOf, matchesKeyword } from "#lib/chat/highlights.ts";
+	import { IconRepliedTo } from "#lib/icons.ts";
+	import { createMessageMenu } from "#lib/menus/message-menu.ts";
+	import { deletedAppearance, messageSpacing, settings } from "#lib/settings.ts";
+	import { openMenu } from "#lib/util/index.ts";
 
 	import Callout from "./Callout.svelte";
 	import Highlight from "./Highlight.svelte";
@@ -30,11 +29,19 @@
 	const jumpedTo = $derived(message.channel.chat.jumpTarget?.id === message.id);
 
 	function getSuspicionInfo() {
-		if (!message.viewer.suspicious) return;
+		if (!message.viewer.suspicious) {
+			return;
+		}
 
-		if (message.viewer.monitored) return "Monitoring";
-		if (message.viewer.restricted) return "Restricted";
-		if (message.viewer.possibleBanEvader) return "Possible Ban Evader";
+		if (message.viewer.monitored) {
+			return "Monitoring";
+		}
+		if (message.viewer.restricted) {
+			return "Restricted";
+		}
+		if (message.viewer.possibleBanEvader) {
+			return "Possible Ban Evader";
+		}
 	}
 </script>
 

@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { Chat } from "#lib/models/chat.svelte.js";
-
-	import { formatDuration } from "#lib/util/time.js";
+	import type { Chat } from "#lib/models/chat.svelte.ts";
+	import { formatDuration } from "#lib/util/time.ts";
 
 	import Popover from "../ui/Popover.svelte";
 

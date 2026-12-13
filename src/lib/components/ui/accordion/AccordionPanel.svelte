@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { AccordionPanel } from "@ui-sdk/svelte/accordion";
 	import type { ComponentProps } from "svelte";
+	import { AccordionPanel } from "@ui-sdk/svelte/accordion";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	const { class: className, ...rest }: ComponentProps<typeof AccordionPanel> = $props();
 </script>

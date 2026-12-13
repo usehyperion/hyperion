@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
-
-	import { settings } from "#lib/settings.js";
+	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import { settings } from "#lib/settings.ts";
 
 	import Timestamp from "../Timestamp.svelte";
 	import User from "../user/User.svelte";
@@ -22,10 +21,14 @@
 	const gif = $derived(settings.state["chat.gifs"] && !nested ? message.gif : null);
 
 	const embeds = $derived.by(() => {
-		if (!settings.state["chat.embeds"] || nested) return [];
+		if (!settings.state["chat.embeds"] || nested) {
+			return [];
+		}
 
 		return message.nodes.flatMap((node) => {
-			if (node.type !== "link") return [];
+			if (node.type !== "link") {
+				return [];
+			}
 
 			const target = embedOf(node.data);
 			return target ? [{ url: node.data.url, target }] : [];

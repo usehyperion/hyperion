@@ -1,19 +1,21 @@
 <script lang="ts">
+	import type {
+		DialogController,
+		DialogInitialFocus,
+		DialogOpenChangeDetails,
+	} from "@ui-sdk/svelte/dialog";
+	import type { Snippet } from "svelte";
+	import type { HTMLAttributes } from "svelte/elements";
 	import {
 		Dialog,
 		DialogBackdrop,
 		DialogContent,
-		type DialogController,
 		DialogDescription,
-		type DialogInitialFocus,
-		type DialogOpenChangeDetails,
 		DialogTitle,
 	} from "@ui-sdk/svelte/dialog";
-	import type { Snippet } from "svelte";
-	import type { HTMLAttributes } from "svelte/elements";
 
-	import { dialogController } from "#lib/shell/dialog.js";
-	import { cn } from "#lib/util/styles.js";
+	import { dialogController } from "#lib/shell/dialog.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		id?: string;

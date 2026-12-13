@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { LoadMap, type LoadContext } from "./load-map.js";
+import type { LoadContext } from "./load-map.ts";
+import { LoadMap } from "./load-map.ts";
 
 type Context = LoadContext<string, number>;
 

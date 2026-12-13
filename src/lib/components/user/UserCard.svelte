@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { PopoverController } from "@ui-sdk/svelte/popover";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { User } from "#lib/models/user.svelte.js";
-
-	import { MessageHistory } from "#lib/models/message-history.svelte.js";
-	import { openPopout } from "#lib/shell/popout.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import type { User } from "#lib/models/user.svelte.ts";
+	import { MessageHistory } from "#lib/models/message-history.svelte.ts";
+	import { openPopout } from "#lib/shell/popout.ts";
 
 	import Popover from "../ui/Popover.svelte";
 	import UserCardBody from "./UserCardBody.svelte";

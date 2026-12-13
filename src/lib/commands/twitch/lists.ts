@@ -1,7 +1,6 @@
-import type { Channel } from "#lib/models/channel.svelte.js";
-
-import { nodes } from "#lib/graphql/index.js";
-import { foundersQuery, modsQuery, vipsQuery } from "#lib/graphql/twitch.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import { nodes } from "#lib/graphql/index.ts";
+import { foundersQuery, modsQuery, vipsQuery } from "#lib/graphql/twitch.ts";
 
 import { command } from "../define";
 

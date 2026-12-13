@@ -1,14 +1,10 @@
 <script lang="ts">
 	import { TooltipTrigger } from "@ui-sdk/svelte/tooltip";
 
-	import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
-
-	import {
-		messageActions as actions,
-		runAction,
-		type MessageAction,
-	} from "#lib/menus/message-actions.js";
-	import { settings } from "#lib/settings.js";
+	import type { MessageAction } from "#lib/menus/message-actions.ts";
+	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import { messageActions as actions, runAction } from "#lib/menus/message-actions.ts";
+	import { settings } from "#lib/settings.ts";
 
 	import Button from "../ui/Button.svelte";
 	import { getHintTooltip } from "../ui/HintTooltip.svelte";

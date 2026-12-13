@@ -48,9 +48,8 @@ export interface EventSocketOptions {
 }
 
 /**
- * A connection to the 7TV EventAPI that reconnects with backoff, resumes the
- * previous session to replay missed events, and keeps the server's
- * subscriptions in sync with what each channel needs.
+ * A connection to the 7TV EventAPI that reconnects with backoff, resumes the previous session to
+ * replay missed events, and keeps the server's subscriptions in sync with what each channel needs.
  */
 export class EventSocket {
 	/**
@@ -66,8 +65,8 @@ export class EventSocket {
 	#socket: WebSocket | null = null;
 
 	/**
-	 * The last session that became ready. Resuming it after a drop keeps its
-	 * subscriptions and replays the events missed in between.
+	 * The last session that became ready. Resuming it after a drop keeps its subscriptions and
+	 * replays the events missed in between.
 	 */
 	#sessionId: string | null = null;
 
@@ -75,8 +74,7 @@ export class EventSocket {
 	#ready = false;
 
 	/**
-	 * This connection's session, while waiting to hear whether resuming
-	 * `#sessionId` worked.
+	 * This connection's session, while waiting to hear whether resuming `#sessionId` worked.
 	 */
 	#resuming: string | null = null;
 
@@ -89,7 +87,9 @@ export class EventSocket {
 	public constructor(private readonly options: EventSocketOptions) {}
 
 	public connect() {
-		if (this.#closed || this.#socket) return;
+		if (this.#closed || this.#socket) {
+			return;
+		}
 
 		const socket = new WebSocket(URL);
 		this.#socket = socket;
@@ -206,7 +206,10 @@ export class EventSocket {
 
 	#settleResume(restored: boolean) {
 		const sessionId = this.#resuming;
-		if (!sessionId) return;
+
+		if (!sessionId) {
+			return;
+		}
 
 		this.#resuming = null;
 
@@ -220,7 +223,9 @@ export class EventSocket {
 	}
 
 	#start(sessionId: string, restored: boolean) {
-		if (!restored) this.#synced.clear();
+		if (!restored) {
+			this.#synced.clear();
+		}
 
 		this.#sessionId = sessionId;
 		this.#ready = true;
@@ -229,11 +234,13 @@ export class EventSocket {
 	}
 
 	/**
-	 * Sends the subscription changes made since the last sync. Changes made
-	 * while not ready are sent once the session is.
+	 * Sends the subscription changes made since the last sync. Changes made while not ready are
+	 * sent once the session is.
 	 */
 	#sync() {
-		if (!this.#ready) return;
+		if (!this.#ready) {
+			return;
+		}
 
 		const wanted = new Map(
 			this.#wanted
@@ -276,8 +283,8 @@ export class EventSocket {
 	}
 
 	/**
-	 * Closes the socket without waiting for the server, which may never answer
-	 * on a dead connection.
+	 * Closes the socket without waiting for the server, which may never answer on a dead
+	 * connection.
 	 */
 	#disconnect() {
 		const socket = this.#socket;
@@ -293,7 +300,10 @@ export class EventSocket {
 
 	#reconnect() {
 		this.#disconnect();
-		if (this.#closed) return;
+
+		if (this.#closed) {
+			return;
+		}
 
 		const delay = this.#backoff;
 		this.#backoff = Math.min(this.#backoff * 2, MAX_BACKOFF);

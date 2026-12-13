@@ -2,19 +2,18 @@
 	import dayjs from "dayjs";
 	import { onMount } from "svelte";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { MessageHistory } from "#lib/models/message-history.svelte.js";
-	import type { User } from "#lib/models/user.svelte.js";
-
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import type { MessageHistory } from "#lib/models/message-history.svelte.ts";
+	import type { User } from "#lib/models/user.svelte.ts";
 	import {
 		IconAvatarFallback,
 		IconCreated,
 		IconFollowing,
 		IconPopout,
 		IconSubscriber,
-	} from "#lib/icons.js";
-	import { log } from "#lib/log.js";
-	import { deletedAppearance } from "#lib/settings.js";
+	} from "#lib/icons.ts";
+	import { log } from "#lib/log.ts";
+	import { deletedAppearance } from "#lib/settings.ts";
 
 	import Message from "../message/Message.svelte";
 	import ReverseScroll from "../ReverseScroll.svelte";
@@ -26,14 +25,13 @@
 		history?: MessageHistory;
 
 		/**
-		 * Whether the message history fills the remaining height, e.g. when the
-		 * card is rendered in its own window.
+		 * Whether the message history fills the remaining height, e.g. when the card is rendered in
+		 * its own window.
 		 */
 		fill?: boolean;
 
 		/**
-		 * Opens the card in its own window. Omitted when the card is already in
-		 * one.
+		 * Opens the card in its own window. Omitted when the card is already in one.
 		 */
 		onpopout?: () => void;
 	}
@@ -72,7 +70,9 @@
 	}
 
 	async function loadHistory() {
-		if (!history) return;
+		if (!history) {
+			return;
+		}
 
 		try {
 			loadingHistory = true;

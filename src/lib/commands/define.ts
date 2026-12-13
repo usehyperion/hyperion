@@ -1,6 +1,6 @@
-import type { Channel } from "#lib/models/channel.svelte.js";
-import type { User } from "#lib/models/user.svelte.js";
-import type { Viewer } from "#lib/models/viewer.svelte.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import type { User } from "#lib/models/user.svelte.ts";
+import type { Viewer } from "#lib/models/viewer.svelte.ts";
 
 import type { DurationUnit } from "./parse";
 
@@ -12,8 +12,8 @@ export type Permission = "mod" | "broadcaster";
 export type Arg =
 	| {
 			/**
-			 * Resolves a login to a user; `viewer` does the same and wraps it
-			 * as a viewer of the channel.
+			 * Resolves a login to a user; `viewer` does the same and wraps it as a viewer of the
+			 * channel.
 			 */
 			readonly type: "user" | "viewer";
 			readonly name: string;

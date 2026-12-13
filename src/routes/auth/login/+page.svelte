@@ -2,14 +2,12 @@
 	import { invoke } from "@tauri-apps/api/core";
 	import { listen } from "@tauri-apps/api/event";
 	import { onMount } from "svelte";
-
 	import Twitch from "~icons/local/twitch";
 
-	import type { Account } from "#lib/app.svelte.js";
-
-	import { app } from "#lib/app.svelte.js";
+	import type { Account } from "#lib/app.svelte.ts";
+	import { app } from "#lib/app.svelte.ts";
 	import Button from "#lib/components/ui/Button.svelte";
-	import { log } from "#lib/log.js";
+	import { log } from "#lib/log.ts";
 
 	let error = $state<string | null>(null);
 

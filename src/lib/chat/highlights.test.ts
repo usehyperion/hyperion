@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { KEYWORD_HIGHLIGHT, matchesKeyword, type KeywordHighlightConfig } from "./highlights.js";
+import type { KeywordHighlightConfig } from "./highlights.ts";
+import { KEYWORD_HIGHLIGHT, matchesKeyword } from "./highlights.ts";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 

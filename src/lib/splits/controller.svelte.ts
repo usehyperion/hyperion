@@ -1,20 +1,20 @@
-import { storage } from "#lib/shell/stores.js";
+import { storage } from "#lib/shell/stores.ts";
 
+import type {
+	DragData,
+	DragState,
+	DropData,
+	DropTarget,
+	Pane,
+	Split,
+	SplitDirection,
+	SplitDropPosition,
+	SplitNode,
+	Tab,
+} from "./types";
 import { bounds, neighbor } from "./geometry";
 import * as tree from "./tree";
-import {
-	LAYOUT_VERSION,
-	type DragData,
-	type DragState,
-	type DropData,
-	type DropTarget,
-	type Pane,
-	type Split,
-	type SplitDirection,
-	type SplitDropPosition,
-	type SplitNode,
-	type Tab,
-} from "./types";
+import { LAYOUT_VERSION } from "./types";
 
 type Point = { x: number; y: number } | undefined;
 
@@ -74,8 +74,8 @@ export class SplitController {
 	}
 
 	/**
-	 * Ensures the given channel is open as a tab. Activates it if already in the
-	 * layout; otherwise opens it in the focused pane, or a new root pane.
+	 * Ensures the given channel is open as a tab. Activates it if already in the layout; otherwise
+	 * opens it in the focused pane, or a new root pane.
 	 */
 	public ensure(tab: Tab) {
 		const existing = this.paneOf(tab.id);
@@ -101,7 +101,10 @@ export class SplitController {
 	 */
 	public activate(id: string) {
 		const pane = this.paneOf(id);
-		if (pane) this.#focus(pane, id);
+
+		if (pane) {
+			this.#focus(pane, id);
+		}
 	}
 
 	/**
@@ -109,7 +112,10 @@ export class SplitController {
 	 */
 	public closeTab(id: string) {
 		const pane = this.paneOf(id);
-		if (pane) this.#detach(pane, id);
+
+		if (pane) {
+			this.#detach(pane, id);
+		}
 	}
 
 	/**
@@ -120,8 +126,8 @@ export class SplitController {
 	}
 
 	/**
-	 * Splits the target pane in the given direction, placing the channel in the
-	 * new sibling and removing it from its current pane.
+	 * Splits the target pane in the given direction, placing the channel in the new sibling and
+	 * removing it from its current pane.
 	 */
 	public splitWithTab(paneId: string, direction: SplitDirection, tab: Tab) {
 		const source = this.paneOf(tab.id);
@@ -134,7 +140,9 @@ export class SplitController {
 	 * Removes the pane from the layout, collapsing its parent split.
 	 */
 	public closePane(paneId: string) {
-		if (!this.root) return;
+		if (!this.root) {
+			return;
+		}
 
 		this.root = tree.removeLeaf(this.root, paneId);
 
@@ -148,7 +156,10 @@ export class SplitController {
 	 */
 	public resize(splitId: string, [before, after]: number[]) {
 		const split = this.#findSplit(splitId);
-		if (!split) return;
+
+		if (!split) {
+			return;
+		}
 
 		split.before.size = before;
 		split.after.size = after;
@@ -158,7 +169,9 @@ export class SplitController {
 	 * The pane adjacent to `startId` in the given direction, if any.
 	 */
 	public navigate(startId: string, direction: SplitDirection): string | null {
-		if (!this.root) return null;
+		if (!this.root) {
+			return null;
+		}
 
 		return neighbor(bounds(this.root), startId, direction);
 	}
@@ -203,7 +216,9 @@ export class SplitController {
 		this.drag = null;
 		this.dropTarget = null;
 
-		if (!drag || !data || this.#isSelfNoop(data.paneId)) return;
+		if (!drag || !data || this.#isSelfNoop(data.paneId)) {
+			return;
+		}
 
 		const tab: Tab = { id: drag.channelId, ephemeral: drag.ephemeral };
 
@@ -219,9 +234,13 @@ export class SplitController {
 
 	#addTab(paneId: string, tab: Tab, index?: number) {
 		const pane = this.pane(paneId);
-		if (!pane) return;
+
+		if (!pane) {
+			return;
+		}
 
 		const source = this.paneOf(tab.id);
+
 		if (source === pane) {
 			this.#focus(pane, tab.id);
 			return;
@@ -235,10 +254,16 @@ export class SplitController {
 
 	#reorderTab(id: string, paneId: string, index: number) {
 		const pane = this.pane(paneId);
-		if (!pane) return;
+
+		if (!pane) {
+			return;
+		}
 
 		const from = pane.tabs.findIndex((t) => t.id === id);
-		if (from === -1) return;
+
+		if (from === -1) {
+			return;
+		}
 
 		const [tab] = pane.tabs.splice(from, 1);
 
@@ -252,7 +277,9 @@ export class SplitController {
 		const source = this.paneOf(tab.id);
 		const target = this.pane(paneId);
 
-		if (!target) return;
+		if (!target) {
+			return;
+		}
 
 		if (target === source) {
 			return this.#focus(target, tab.id);
@@ -275,7 +302,9 @@ export class SplitController {
 	}
 
 	#detach(pane: Pane | null, tabId: string) {
-		if (!pane) return;
+		if (!pane) {
+			return;
+		}
 
 		this.#removeTab(pane, tabId);
 		this.#closeIfEmpty(pane);
@@ -286,10 +315,15 @@ export class SplitController {
 	}
 
 	#removeTab(pane: Pane | null, tabId: string): Tab | null {
-		if (!pane) return null;
+		if (!pane) {
+			return null;
+		}
 
 		const index = pane.tabs.findIndex((t) => t.id === tabId);
-		if (index === -1) return null;
+
+		if (index === -1) {
+			return null;
+		}
 
 		const [tab] = pane.tabs.splice(index, 1);
 
@@ -308,8 +342,12 @@ export class SplitController {
 
 	#findSplit(splitId: string): Split | null {
 		const walk = (node: SplitNode | null): Split | null => {
-			if (!node || tree.isLeaf(node)) return null;
-			if (node.id === splitId) return node;
+			if (!node || tree.isLeaf(node)) {
+				return null;
+			}
+			if (node.id === splitId) {
+				return node;
+			}
 
 			return walk(node.before) ?? walk(node.after);
 		};
@@ -329,12 +367,15 @@ export class SplitController {
 	}
 
 	/**
-	 * The drop zone for a pane, derived from the pointer position against the
-	 * pane's live bounding rect.
+	 * The drop zone for a pane, derived from the pointer position against the pane's live bounding
+	 * rect.
 	 */
 	#zoneForPane(paneId: string, point: Point): SplitDropPosition {
 		const rect = point && this.#paneRefs.get(paneId)?.getBoundingClientRect();
-		if (!rect || rect.width === 0 || rect.height === 0) return "center";
+
+		if (!rect || rect.width === 0 || rect.height === 0) {
+			return "center";
+		}
 
 		const x = point.x - rect.left;
 		const y = point.y - rect.top;
@@ -342,17 +383,25 @@ export class SplitController {
 		const hEdge = Math.max(80, rect.width * 0.25);
 		const vEdge = Math.max(80, rect.height * 0.25);
 
-		if (x < hEdge) return "left";
-		if (x > rect.width - hEdge) return "right";
-		if (y < vEdge) return "top";
-		if (y > rect.height - vEdge) return "bottom";
+		if (x < hEdge) {
+			return "left";
+		}
+		if (x > rect.width - hEdge) {
+			return "right";
+		}
+		if (y < vEdge) {
+			return "top";
+		}
+		if (y > rect.height - vEdge) {
+			return "bottom";
+		}
 
 		return "center";
 	}
 
 	/**
-	 * `center` moves/opens the channel in the pane; an edge splits the pane and
-	 * places the channel in the new sibling.
+	 * `center` moves/opens the channel in the pane; an edge splits the pane and places the channel
+	 * in the new sibling.
 	 */
 	#dropIntoZone(tab: Tab, paneId: string, zone: SplitDropPosition) {
 		if (zone === "center") {

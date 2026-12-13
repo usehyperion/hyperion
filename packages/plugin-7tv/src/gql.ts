@@ -1,6 +1,6 @@
 import type { PluginHttp } from "@usehyperion/plugin";
-import { initGraphQLTada } from "gql.tada";
 import type { FragmentOf, TadaDocumentNode } from "gql.tada";
+import { initGraphQLTada } from "gql.tada";
 import { print } from "graphql-web-lite";
 
 const ENDPOINT = "https://7tv.io/v4/gql";

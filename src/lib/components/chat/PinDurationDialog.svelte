@@ -1,9 +1,8 @@
 <script lang="ts">
-	import type { Pin } from "#lib/models/pin.svelte.js";
-
-	import { closeDialog, dialogs } from "#lib/shell/dialog.js";
-	import { clamp } from "#lib/util/math.js";
-	import { formatDuration } from "#lib/util/time.js";
+	import type { Pin } from "#lib/models/pin.svelte.ts";
+	import { closeDialog, dialogs } from "#lib/shell/dialog.ts";
+	import { clamp } from "#lib/util/math.ts";
+	import { formatDuration } from "#lib/util/time.ts";
 
 	import Button from "../ui/Button.svelte";
 	import Dialog from "../ui/Dialog.svelte";

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { HighlightConfig } from "#lib/chat/highlights.js";
+	import type { HighlightConfig } from "#lib/chat/highlights.ts";
 
 	interface Style {
 		label: string;
@@ -21,7 +21,7 @@
 	import {
 		Item as SegmentedControlItem,
 		Root as SegmentedControl,
-	} from "#lib/components/ui/segmented-control/index.js";
+	} from "#lib/components/ui/segmented-control/index.ts";
 
 	interface Props {
 		label: string;

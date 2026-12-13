@@ -1,16 +1,16 @@
 import type {
 	WhisperMessage as ApiWhisperMessage,
 	WhisperThread as ApiWhisperThread,
-} from "#lib/graphql/twitch.js";
-import type { TwitchClient } from "#lib/twitch/client.js";
-
-import { app } from "#lib/app.svelte.js";
+} from "#lib/graphql/twitch.ts";
+import type { TwitchClient } from "#lib/twitch/client.ts";
+import type { Page } from "#lib/util/pager.svelte.ts";
+import { app } from "#lib/app.svelte.ts";
 import {
 	markWhisperReadMutation,
 	sendWhisperMutation,
 	whisperMessagesQuery,
-} from "#lib/graphql/twitch.js";
-import { Pager, toPage, type Page } from "#lib/util/pager.svelte.js";
+} from "#lib/graphql/twitch.ts";
+import { Pager, toPage } from "#lib/util/pager.svelte.ts";
 
 import type { Badge } from "./badge";
 import type { User } from "./user.svelte";
@@ -27,8 +27,8 @@ export interface WhisperMessage {
  * Where a whisper is in loading its message history.
  *
  * - `unloaded`: only the preview is known; live messages update the preview.
- * - `loading`: the history request is in flight; live messages are buffered so
- *   they can be merged in once it resolves.
+ * - `loading`: the history request is in flight; live messages are buffered so they can be merged in
+ *   once it resolves.
  * - `loaded`: live messages are appended to the loaded messages.
  */
 type HistoryState =
@@ -81,16 +81,14 @@ export class Whisper {
 	) {}
 
 	/**
-	 * The loaded messages in the whisper, oldest first. Empty until
-	 * {@linkcode load} is called.
+	 * The loaded messages in the whisper, oldest first. Empty until {@linkcode load} is called.
 	 */
 	public get messages() {
 		return this.#pager.items;
 	}
 
 	/**
-	 * Whether there are older messages that can be loaded with
-	 * {@linkcode loadOlder}.
+	 * Whether there are older messages that can be loaded with {@linkcode loadOlder}.
 	 */
 	public get hasOlder() {
 		return this.#pager.hasOlder;
@@ -130,8 +128,12 @@ export class Whisper {
 	 * Loads the most recent page of messages.
 	 */
 	public load() {
-		if (this.#history.status === "loaded") return Promise.resolve();
-		if (this.#history.status === "loading") return this.#history.request;
+		if (this.#history.status === "loaded") {
+			return Promise.resolve();
+		}
+		if (this.#history.status === "loading") {
+			return this.#history.request;
+		}
 
 		// Anything received before the request is sent is already part of the
 		// returned history, so only messages that arrive while it's in flight
@@ -152,18 +154,24 @@ export class Whisper {
 	}
 
 	/**
-	 * Clears the unread count if the thread was read up to its newest message,
-	 * such as from another client.
+	 * Clears the unread count if the thread was read up to its newest message, such as from another
+	 * client.
 	 */
 	public read(sequence: number) {
-		if (sequence >= this.#sequence) this.unread = 0;
+		if (sequence >= this.#sequence) {
+			this.unread = 0;
+		}
 	}
 
 	public async markRead() {
-		if (!this.unread) return;
+		if (!this.unread) {
+			return;
+		}
 		this.unread = 0;
 
-		if (!this.#lastReadableId) return;
+		if (!this.#lastReadableId) {
+			return;
+		}
 
 		await this.client.gql(markWhisperReadMutation, {
 			thread: this.id,
@@ -175,7 +183,9 @@ export class Whisper {
 	 * Sends a message in the whisper thread.
 	 */
 	public async send(message: string) {
-		if (!message) return;
+		if (!message) {
+			return;
+		}
 
 		const { sendWhisper } = await this.client.gql(sendWhisperMutation, {
 			input: {
@@ -235,7 +245,9 @@ export class Whisper {
 }
 
 function isSameMessage(a: WhisperMessage, b: WhisperMessage) {
-	if (a.id === b.id) return true;
+	if (a.id === b.id) {
+		return true;
+	}
 
 	// Live timestamps only have second precision, so allow a small window
 	// rather than treating every repeated message as a duplicate.

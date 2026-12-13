@@ -1,19 +1,20 @@
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
-import type { EmoteSet } from "#lib/emotes.js";
-import type { TwitchClient } from "#lib/twitch/client.js";
-
-import * as cache from "#lib/cache.js";
-import { describeTwitchSet, fromProvider, transformTwitchEmote } from "#lib/emotes.js";
+import type { EmoteSet } from "#lib/emotes.ts";
+import type { EmoteProvider } from "#lib/plugins/registry.ts";
+import type { TwitchClient } from "#lib/twitch/client.ts";
+import type { Latest, Once } from "#lib/util/resource.ts";
+import * as cache from "#lib/cache.ts";
+import { describeTwitchSet, fromProvider, transformTwitchEmote } from "#lib/emotes.ts";
 import {
 	emoteSetsQuery,
 	followsQuery,
 	moderatesQuery,
 	whispersQuery,
-} from "#lib/graphql/twitch.js";
-import { log } from "#lib/log.js";
-import { emoteProviders, type EmoteProvider } from "#lib/plugins/registry.js";
-import { latest, once, type Latest, type Once } from "#lib/util/resource.js";
+} from "#lib/graphql/twitch.ts";
+import { log } from "#lib/log.ts";
+import { emoteProviders } from "#lib/plugins/registry.ts";
+import { latest, once } from "#lib/util/resource.ts";
 
 import { Stream } from "./stream.svelte";
 import { User } from "./user.svelte";
@@ -56,8 +57,7 @@ export class CurrentUser extends User {
 	});
 
 	/**
-	 * Refreshes the profile, which may have changed since the session was
-	 * stored.
+	 * Refreshes the profile, which may have changed since the session was stored.
 	 */
 	public readonly loadProfile = once(() => this.#loadProfile());
 
@@ -117,9 +117,8 @@ export class CurrentUser extends User {
 	}
 
 	/**
-	 * Loads the emote sets from Twitch and the enabled providers that haven't
-	 * been loaded yet, and removes the sets of providers that were disabled or
-	 * unregistered since.
+	 * Loads the emote sets from Twitch and the enabled providers that haven't been loaded yet, and
+	 * removes the sets of providers that were disabled or unregistered since.
 	 */
 	public async loadEmoteSets() {
 		this.#pruneProviderSets();
@@ -127,7 +126,9 @@ export class CurrentUser extends User {
 		const loads: [string, Once<void>][] = [["Twitch", this.#twitchSets]];
 
 		for (const provider of emoteProviders.values()) {
-			if (!provider.userSets || !provider.enabled()) continue;
+			if (!provider.userSets || !provider.enabled()) {
+				continue;
+			}
 
 			const entry = this.#providerSets.getOrInsertComputed(provider.name, () => {
 				const request = latest();
@@ -181,7 +182,10 @@ export class CurrentUser extends User {
 
 		for (const thread of threads) {
 			const other = thread.participants.find((user) => user && user.id !== this.id);
-			if (!other) continue;
+
+			if (!other) {
+				continue;
+			}
 
 			const sender = this.client.users.from(other);
 
@@ -196,7 +200,10 @@ export class CurrentUser extends User {
 
 	async #fetchProviderSets(provider: EmoteProvider, signal: AbortSignal) {
 		const sets = (await provider.userSets?.(this, { signal })) ?? [];
-		if (signal.aborted) return;
+
+		if (signal.aborted) {
+			return;
+		}
 
 		for (const set of sets) {
 			this.emoteSets.set(set.id, {
@@ -212,13 +219,17 @@ export class CurrentUser extends User {
 
 	#pruneProviderSets() {
 		for (const [name, entry] of this.#providerSets) {
-			if (emoteProviders.get(name)?.enabled()) continue;
+			if (emoteProviders.get(name)?.enabled()) {
+				continue;
+			}
 
 			entry.request.abort();
 			this.#providerSets.delete(name);
 
 			for (const [id, set] of this.emoteSets) {
-				if (set.provider === name) this.emoteSets.delete(id);
+				if (set.provider === name) {
+					this.emoteSets.delete(id);
+				}
 			}
 		}
 	}

@@ -70,8 +70,8 @@ export interface Layout {
 }
 
 /**
- * A normalized rectangle occupied by a pane, used for spatial focus navigation
- * and drop-zone geometry.
+ * A normalized rectangle occupied by a pane, used for spatial focus navigation and drop-zone
+ * geometry.
  */
 export interface Rect {
 	id: string;
@@ -98,8 +98,8 @@ export interface DragData {
 	paneId?: string;
 
 	/**
-	 * Set by channel drags, which create a tab rather than move one. A tab drag
-	 * carries its flag on the tab itself.
+	 * Set by channel drags, which create a tab rather than move one. A tab drag carries its flag on
+	 * the tab itself.
 	 */
 	ephemeral?: boolean;
 }

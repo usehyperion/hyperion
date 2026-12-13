@@ -1,14 +1,13 @@
 <script lang="ts">
 	import TwitchIcon from "~icons/logos/twitch";
 
-	import type { Emote, EmoteGroup } from "#lib/emotes.js";
-	import type { Channel } from "#lib/models/channel.svelte.js";
-
-	import { app } from "#lib/app.svelte.js";
-	import { emoteContent } from "#lib/chat/tokens.js";
-	import { globalSetMeta, groupEmoteSets, toProviderSets } from "#lib/emotes.js";
-	import { IconEmotes, IconSearch } from "#lib/icons.js";
-	import { emoteProviders } from "#lib/plugins/registry.js";
+	import type { Emote, EmoteGroup } from "#lib/emotes.ts";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import { emoteContent } from "#lib/chat/tokens.ts";
+	import { globalSetMeta, groupEmoteSets, toProviderSets } from "#lib/emotes.ts";
+	import { IconEmotes, IconSearch } from "#lib/icons.ts";
+	import { emoteProviders } from "#lib/plugins/registry.ts";
 
 	import Button from "../ui/Button.svelte";
 	import InputGroup from "../ui/InputGroup.svelte";
@@ -59,7 +58,9 @@
 	);
 
 	const results = $derived.by<Emote[]>(() => {
-		if (!query) return [];
+		if (!query) {
+			return [];
+		}
 
 		const needle = query.toLowerCase();
 
@@ -70,7 +71,10 @@
 
 	function appendEmote(name: string) {
 		const { input, value } = channel.chat;
-		if (!input) return;
+
+		if (!input) {
+			return;
+		}
 
 		const token = emoteContent(name);
 		const spaced = !value || /\s$/.test(value);

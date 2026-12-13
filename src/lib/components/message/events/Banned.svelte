@@ -1,6 +1,5 @@
 <script lang="ts">
-	import type { Channel } from "#lib/models/channel.svelte.js";
-
+	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Username from "#lib/components/user/Username.svelte";
 

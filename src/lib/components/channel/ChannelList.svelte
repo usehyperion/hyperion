@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { flip } from "svelte/animate";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
-
-	import { app } from "#lib/app.svelte.js";
-	import { storage } from "#lib/shell/stores.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import { storage } from "#lib/shell/stores.ts";
 
 	import Draggable from "../Draggable.svelte";
 	import Sortable from "../Sortable.svelte";
@@ -19,8 +18,12 @@
 					return b.stream.viewers - a.stream.viewers;
 				}
 
-				if (a.stream && !b.stream) return -1;
-				if (!a.stream && b.stream) return 1;
+				if (a.stream && !b.stream) {
+					return -1;
+				}
+				if (!a.stream && b.stream) {
+					return 1;
+				}
 
 				return a.user.username.localeCompare(b.user.username);
 			}),
@@ -35,12 +38,19 @@
 		const offline = { type: "Offline", channels: [] as Channel[] };
 
 		for (const channel of sorted) {
-			if (channel.id === app.user?.id) continue;
+			if (channel.id === app.user?.id) {
+				continue;
+			}
 
-			if (channel.pinned) pinned.channels.push(channel);
-			else if (channel.ephemeral) ephemeral.channels.push(channel);
-			else if (channel.stream) online.channels.push(channel);
-			else offline.channels.push(channel);
+			if (channel.pinned) {
+				pinned.channels.push(channel);
+			} else if (channel.ephemeral) {
+				ephemeral.channels.push(channel);
+			} else if (channel.stream) {
+				online.channels.push(channel);
+			} else {
+				offline.channels.push(channel);
+			}
 		}
 
 		pinned.channels.sort(

@@ -1,16 +1,15 @@
 <script lang="ts">
-	import type { Prediction } from "#lib/models/prediction.svelte.js";
-
+	import type { Prediction } from "#lib/models/prediction.svelte.ts";
 	import {
 		IconCancelPrediction,
 		IconLockPrediction,
 		IconPrediction,
 		IconWinner,
-	} from "#lib/icons.js";
-	import { duelColor } from "#lib/models/prediction.svelte.js";
-	import { everySecond } from "#lib/util/clock.js";
-	import { percent } from "#lib/util/math.js";
-	import { formatDuration } from "#lib/util/time.js";
+	} from "#lib/icons.ts";
+	import { duelColor } from "#lib/models/prediction.svelte.ts";
+	import { everySecond } from "#lib/util/clock.ts";
+	import { percent } from "#lib/util/math.ts";
+	import { formatDuration } from "#lib/util/time.ts";
 
 	import Meter from "../ui/Meter.svelte";
 	import Tooltip from "../ui/Tooltip.svelte";

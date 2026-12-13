@@ -1,4 +1,5 @@
-import { createDialogController, type DialogController } from "@ui-sdk/svelte/dialog";
+import type { DialogController } from "@ui-sdk/svelte/dialog";
+import { createDialogController } from "@ui-sdk/svelte/dialog";
 
 export const dialogs = {
 	about: "about-dialog",

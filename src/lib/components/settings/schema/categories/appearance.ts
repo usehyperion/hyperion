@@ -1,6 +1,6 @@
 import Custom from "#lib/components/settings/custom/theme/Custom.svelte";
 import Default from "#lib/components/settings/custom/theme/Default.svelte";
-import { IconAppearance } from "#lib/icons.js";
+import { IconAppearance } from "#lib/icons.ts";
 
 import type { SettingsCategory } from "../types";
 

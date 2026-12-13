@@ -1,11 +1,5 @@
-import {
-	Plugin,
-	type BadgeData,
-	type BadgeSet,
-	type Channel,
-	type EmoteData,
-	type LoadContext,
-} from "@usehyperion/plugin";
+import type { BadgeData, BadgeSet, Channel, EmoteData, LoadContext } from "@usehyperion/plugin";
+import { Plugin } from "@usehyperion/plugin";
 
 import Icon from "./Icon.svelte";
 import logo from "./logo.svg";

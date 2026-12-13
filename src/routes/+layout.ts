@@ -1,7 +1,7 @@
 import { redirect } from "@sveltejs/kit";
 
-import { app } from "#lib/app.svelte.js";
-import { log } from "#lib/log.js";
+import { app } from "#lib/app.svelte.ts";
+import { log } from "#lib/log.ts";
 
 export const ssr = false;
 

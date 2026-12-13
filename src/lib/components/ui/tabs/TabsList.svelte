@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { TabsIndicator, TabsList } from "@ui-sdk/svelte/tabs";
 	import type { ComponentProps } from "svelte";
+	import { TabsIndicator, TabsList } from "@ui-sdk/svelte/tabs";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
-	import { setTabsVariant, type TabsVariant } from "./context.js";
+	import type { TabsVariant } from "./context.ts";
+	import { setTabsVariant } from "./context.ts";
 
 	interface Props extends ComponentProps<typeof TabsList> {
 		variant?: TabsVariant;

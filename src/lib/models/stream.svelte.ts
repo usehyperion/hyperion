@@ -1,6 +1,6 @@
 import { SvelteMap } from "svelte/reactivity";
 
-import type { Stream as ApiStream, GuestStarDetails } from "#lib/graphql/twitch.js";
+import type { Stream as ApiStream, GuestStarDetails } from "#lib/graphql/twitch.ts";
 
 export interface Game {
 	slug: string;
@@ -18,8 +18,7 @@ export interface Guest {
 
 export class Stream {
 	/**
-	 * Creates a stream along with the guests of its Stream Together session if
-	 * one is active.
+	 * Creates a stream along with the guests of its Stream Together session if one is active.
 	 */
 	public static from(
 		channelId: string,
@@ -29,7 +28,9 @@ export class Stream {
 		const stream = new Stream(channelId, data);
 
 		for (const { user } of channel?.guestStarSessionCall?.guests ?? []) {
-			if (user.id === channelId) continue;
+			if (user.id === channelId) {
+				continue;
+			}
 
 			stream.guests.set(user.id, {
 				...user,
@@ -48,8 +49,7 @@ export class Stream {
 	public readonly thumbnailUrl: string | null;
 
 	/**
-	 * The users participating in the Stream Together session if there is
-	 * one active.
+	 * The users participating in the Stream Together session if there is one active.
 	 */
 	public readonly guests = new SvelteMap<string, Guest>();
 

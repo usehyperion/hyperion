@@ -2,7 +2,6 @@ import type { EmoteData } from "@usehyperion/plugin";
 
 import type { Emote, EmoteSet } from "./gql";
 import type { EmoteChange } from "./types";
-
 import { fileUrl } from "./types";
 
 const ZERO_WIDTH_FLAG = 256;
@@ -44,8 +43,8 @@ function toEmote(
 }
 
 /**
- * A copy of the emote typed as the given name, so messages that already show
- * the emote keep its old name.
+ * A copy of the emote typed as the given name, so messages that already show the emote keep its old
+ * name.
  */
 export function rename<T extends EmoteData>(emote: T, name: string): T {
 	return {

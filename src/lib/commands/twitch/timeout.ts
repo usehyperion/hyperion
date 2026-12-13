@@ -1,4 +1,4 @@
-import { CommandError } from "#lib/errors/command-error.js";
+import { CommandError } from "#lib/errors/command-error.ts";
 
 import { command } from "../define";
 import { DEFAULT_TIMEOUT, durationRangeMessage, MAX_TIMEOUT, MIN_TIMEOUT } from "../parse";

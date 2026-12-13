@@ -1,7 +1,7 @@
-import { app } from "#lib/app.svelte.js";
+import { app } from "#lib/app.svelte.ts";
 import SuspicionStatus from "#lib/components/message/events/SuspicionStatus.svelte";
-import { fromPubSubFragments } from "#lib/models/message/fragment.js";
-import { UserMessage } from "#lib/models/message/user-message.svelte.js";
+import { fromPubSubFragments } from "#lib/models/message/fragment.ts";
+import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 
 import { defineHandler } from "../helper";
 
@@ -15,7 +15,10 @@ export default defineHandler("pubsub", {
 	name: "low-trust-users",
 	async handle(payload) {
 		const channel = app.channels.get(payload.target_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		if (payload.type === "low_trust_user_new_message") {
 			const { low_trust_user: user, message_content: content } = payload.data;
@@ -56,7 +59,10 @@ export default defineHandler("pubsub", {
 
 		// A removed treatment can't be described without knowing what it was.
 		const described = current ?? previous;
-		if (!described) return;
+
+		if (!described) {
+			return;
+		}
 
 		channel.chat.event(SuspicionStatus, {
 			active: current !== null,

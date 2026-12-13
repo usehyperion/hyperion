@@ -29,8 +29,8 @@ export abstract class Notice {
 	}
 
 	/**
-	 * Schedules the notice to be removed `linger` ms after it ended, so final
-	 * results stay visible briefly.
+	 * Schedules the notice to be removed `linger` ms after it ended, so final results stay visible
+	 * briefly.
 	 */
 	protected expireAfter(endedAt: string | null, linger: number) {
 		const ended = endedAt ? new Date(endedAt).getTime() : Number.NaN;

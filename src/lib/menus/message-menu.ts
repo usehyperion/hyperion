@@ -1,8 +1,9 @@
 import { Menu, MenuItem, PredefinedMenuItem } from "@tauri-apps/api/menu";
 
-import type { UserMessage } from "#lib/models/message/user-message.svelte.js";
+import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 
-import { messageActions, runAction, type MessageAction } from "./message-actions";
+import type { MessageAction } from "./message-actions";
+import { messageActions, runAction } from "./message-actions";
 
 function item(message: UserMessage, action: MessageAction) {
 	return MenuItem.new({

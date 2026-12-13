@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
 
-	import type { PluginField } from "#lib/components/settings/schema/types.js";
-
+	import type { PluginField } from "#lib/components/settings/schema/types.ts";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Switch from "#lib/components/ui/Switch.svelte";
-	import { IconDisclosure, IconPlugins, IconSettings } from "#lib/icons.js";
-	import { settings } from "#lib/settings.js";
-	import { dialogController, dialogs } from "#lib/shell/dialog.js";
-	import { parseMarkdown } from "#lib/util/index.js";
+	import { IconDisclosure, IconPlugins, IconSettings } from "#lib/icons.ts";
+	import { settings } from "#lib/settings.ts";
+	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
+	import { parseMarkdown } from "#lib/util/index.ts";
 
 	import PluginDialog from "./PluginDialog.svelte";
 

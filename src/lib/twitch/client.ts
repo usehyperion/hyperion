@@ -1,15 +1,14 @@
 // oxlint-disable no-await-in-loop, typescript/no-unsafe-type-assertion
 
-import { invoke } from "@tauri-apps/api/core";
 import type { TadaDocumentNode } from "gql.tada";
+import { invoke } from "@tauri-apps/api/core";
 
-import type { Connection, GqlRequestOptions } from "#lib/graphql/index.js";
-
-import { ApiError } from "#lib/errors/api-error.js";
-import { nodes, request } from "#lib/graphql/index.js";
-import { log } from "#lib/log.js";
-import { UserManager } from "#lib/managers/user-manager.js";
-import { dedupe } from "#lib/util/resource.js";
+import type { Connection, GqlRequestOptions } from "#lib/graphql/index.ts";
+import { ApiError } from "#lib/errors/api-error.ts";
+import { nodes, request } from "#lib/graphql/index.ts";
+import { log } from "#lib/log.ts";
+import { UserManager } from "#lib/managers/user-manager.ts";
+import { dedupe } from "#lib/util/resource.ts";
 
 const CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko";
 

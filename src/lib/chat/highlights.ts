@@ -10,11 +10,10 @@ import {
 	IconSubscriber,
 	IconSuspiciousUser,
 	IconVip,
-} from "#lib/icons.js";
+} from "#lib/icons.ts";
 
 import type { Viewer } from "../models/viewer.svelte";
-
-import { mentions } from "../util/index.js";
+import { mentions } from "../util/index.ts";
 
 export interface HighlightConfig {
 	enabled: boolean;
@@ -104,20 +103,38 @@ export function defaultHighlights() {
 }
 
 export function highlightOf(text: string, viewer: Viewer, username: string | undefined) {
-	if (mentions(text, username)) return "mention";
-	if (viewer.new) return "new";
-	if (viewer.returning) return "returning";
-	if (viewer.broadcaster) return "broadcaster";
-	if (viewer.moderator) return "moderator";
-	if (viewer.suspicious) return "suspicious";
-	if (viewer.vip) return "vip";
-	if (viewer.subscriber) return "subscriber";
+	if (mentions(text, username)) {
+		return "mention";
+	}
+	if (viewer.new) {
+		return "new";
+	}
+	if (viewer.returning) {
+		return "returning";
+	}
+	if (viewer.broadcaster) {
+		return "broadcaster";
+	}
+	if (viewer.moderator) {
+		return "moderator";
+	}
+	if (viewer.suspicious) {
+		return "suspicious";
+	}
+	if (viewer.vip) {
+		return "vip";
+	}
+	if (viewer.subscriber) {
+		return "subscriber";
+	}
 
 	return null;
 }
 
 export function compilePattern(config: KeywordHighlightConfig) {
-	if (!config.pattern.trim()) return null;
+	if (!config.pattern.trim()) {
+		return null;
+	}
 
 	let pattern = config.regex ? config.pattern : RegExp.escape(config.pattern);
 

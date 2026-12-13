@@ -1,7 +1,7 @@
-import { app } from "#lib/app.svelte.js";
-import { notifyWhisper } from "#lib/chat/notifications.js";
-import { Badge } from "#lib/models/badge.js";
-import { Whisper } from "#lib/models/whisper.svelte.js";
+import { app } from "#lib/app.svelte.ts";
+import { notifyWhisper } from "#lib/chat/notifications.ts";
+import { Badge } from "#lib/models/badge.ts";
+import { Whisper } from "#lib/models/whisper.svelte.ts";
 
 import { defineHandler } from "../helper";
 
@@ -9,19 +9,26 @@ export default defineHandler("pubsub", {
 	name: "whispers",
 	async handle(payload) {
 		const user = app.user;
-		if (!user) return;
+
+		if (!user) {
+			return;
+		}
 
 		if (payload.type === "thread") {
 			const { id, last_read } = payload.data_object;
 
 			for (const whisper of user.whispers.values()) {
-				if (whisper.id === id) whisper.read(last_read);
+				if (whisper.id === id) {
+					whisper.read(last_read);
+				}
 			}
 
 			return;
 		}
 
-		if (payload.type !== "whisper_received" && payload.type !== "whisper_sent") return;
+		if (payload.type !== "whisper_received" && payload.type !== "whisper_sent") {
+			return;
+		}
 
 		const data = payload.data_object;
 

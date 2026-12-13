@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { Checkbox, CheckboxIndicator, type CheckedState } from "@ui-sdk/svelte/checkbox";
+	import type { CheckedState } from "@ui-sdk/svelte/checkbox";
 	import type { HTMLButtonAttributes } from "svelte/elements";
+	import { Checkbox, CheckboxIndicator } from "@ui-sdk/svelte/checkbox";
 
-	import { IconChecked, IconIndeterminate } from "#lib/icons.js";
-	import { cn } from "#lib/util/styles.js";
+	import { IconChecked, IconIndeterminate } from "#lib/icons.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends Omit<HTMLButtonAttributes, "children"> {
 		disabled?: boolean;

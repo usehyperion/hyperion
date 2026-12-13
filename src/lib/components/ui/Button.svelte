@@ -1,5 +1,6 @@
 <script lang="ts" module>
-	import { type VariantProps, tv } from "#lib/util/styles.js";
+	import type { VariantProps } from "#lib/util/styles.ts";
+	import { tv } from "#lib/util/styles.ts";
 
 	export const buttonVariants = tv({
 		base: [
@@ -59,10 +60,11 @@
 </script>
 
 <script lang="ts">
-	import { type ButtonActionDetails, Button, type ButtonOptions } from "@ui-sdk/svelte/button";
+	import type { ButtonActionDetails, ButtonOptions } from "@ui-sdk/svelte/button";
 	import type { HTMLButtonAttributes } from "svelte/elements";
+	import { Button } from "@ui-sdk/svelte/button";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	type BaseProps = Omit<HTMLButtonAttributes, "type" | "disabled" | "onclick"> & ButtonOptions;
 

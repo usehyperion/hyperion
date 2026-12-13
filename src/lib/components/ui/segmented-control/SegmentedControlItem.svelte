@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { SegmentedControlItem } from "@ui-sdk/svelte/segmented-control";
 	import type { ComponentProps } from "svelte";
+	import { SegmentedControlItem } from "@ui-sdk/svelte/segmented-control";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	const { class: className, ...rest }: ComponentProps<typeof SegmentedControlItem> = $props();
 </script>

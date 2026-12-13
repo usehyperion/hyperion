@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Radio, RadioIndicator } from "@ui-sdk/svelte/radio";
 	import type { HTMLButtonAttributes } from "svelte/elements";
+	import { Radio, RadioIndicator } from "@ui-sdk/svelte/radio";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends Omit<HTMLButtonAttributes, "children"> {
 		value: string;

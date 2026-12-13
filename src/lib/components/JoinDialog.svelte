@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { DialogClose } from "@ui-sdk/svelte/dialog";
 
-	import type { ChannelSuggestion } from "#lib/graphql/twitch.js";
-	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { RecentSearch } from "#lib/shell/stores.js";
-
-	import { app } from "#lib/app.svelte.js";
+	import type { ChannelSuggestion } from "#lib/graphql/twitch.ts";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import type { RecentSearch } from "#lib/shell/stores.ts";
+	import { app } from "#lib/app.svelte.ts";
 	import {
 		IconChannels,
 		IconClose,
@@ -13,13 +12,13 @@
 		IconLoading,
 		IconRecent,
 		IconRemove,
-	} from "#lib/icons.js";
-	import { log } from "#lib/log.js";
-	import { closeDialog, dialogs } from "#lib/shell/dialog.js";
-	import { storage } from "#lib/shell/stores.js";
-	import { debounce } from "#lib/util/index.js";
-	import { latest } from "#lib/util/resource.js";
-	import { cn } from "#lib/util/styles.js";
+	} from "#lib/icons.ts";
+	import { log } from "#lib/log.ts";
+	import { closeDialog, dialogs } from "#lib/shell/dialog.ts";
+	import { storage } from "#lib/shell/stores.ts";
+	import { debounce } from "#lib/util/index.ts";
+	import { latest } from "#lib/util/resource.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	import Avatar from "./ui/Avatar.svelte";
 	import Dialog from "./ui/Dialog.svelte";
@@ -44,7 +43,9 @@
 	const isSearch = $derived(!!value.trim());
 
 	const rows = $derived.by(() => {
-		if (!isSearch) return storage.state.recentSearches;
+		if (!isSearch) {
+			return storage.state.recentSearches;
+		}
 
 		const base = suggestions.map(toRow);
 
@@ -89,7 +90,10 @@
 
 		try {
 			const channels = await app.channels.search(query, signal);
-			if (signal.aborted) return;
+
+			if (signal.aborted) {
+				return;
+			}
 
 			suggestions = channels;
 		} catch (err) {
@@ -105,7 +109,10 @@
 
 	async function join(login: string, meta?: RecentSearch) {
 		login = login.trim().toLowerCase();
-		if (loading || !login) return;
+
+		if (loading || !login) {
+			return;
+		}
 
 		try {
 			loading = true;
@@ -146,10 +153,16 @@
 	function onkeydown(event: KeyboardEvent) {
 		if (event.key === "ArrowDown") {
 			event.preventDefault();
-			if (rows.length) active = (active + 1) % rows.length;
+
+			if (rows.length) {
+				active = (active + 1) % rows.length;
+			}
 		} else if (event.key === "ArrowUp") {
 			event.preventDefault();
-			if (rows.length) active = (active - 1 + rows.length) % rows.length;
+
+			if (rows.length) {
+				active = (active - 1 + rows.length) % rows.length;
+			}
 		} else if (event.key === "Enter") {
 			event.preventDefault();
 			const row = rows[active];

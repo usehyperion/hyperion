@@ -147,8 +147,7 @@ async function readTheme(dir: string, id: string): Promise<Theme | undefined> {
 export const themes = new SvelteMap<string, Theme>();
 
 /**
- * Loads every theme from disk. The selected one is re-applied by
- * {@linkcode injectTheme}'s effect.
+ * Loads every theme from disk. The selected one is re-applied by {@linkcode injectTheme}'s effect.
  */
 export async function loadThemes() {
 	const dir = await getThemesDir();
@@ -195,8 +194,8 @@ let revision = Date.now();
 let applied: Theme | null = null;
 
 /**
- * Applies the theme's stylesheet, or none if it isn't installed. Reads
- * {@linkcode themes}, so an effect calling it re-runs when themes reload.
+ * Applies the theme's stylesheet, or none if it isn't installed. Reads {@linkcode themes}, so an
+ * effect calling it re-runs when themes reload.
  */
 export function injectTheme(id: string) {
 	const element = document.getElementById("hyperion-custom-theme");
@@ -212,7 +211,9 @@ export function injectTheme(id: string) {
 		log.warn(`Theme with id "${id}" not found`);
 	}
 
-	if (theme === applied) return;
+	if (theme === applied) {
+		return;
+	}
 
 	if (!theme) {
 		applied = null;

@@ -9,17 +9,12 @@
 	import { createPopoverController } from "@ui-sdk/svelte/popover";
 	import { tick } from "svelte";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
-	import type { User } from "#lib/models/user.svelte.js";
-
-	import { IconClose, IconRefresh, IconSearch, IconViewers } from "#lib/icons.js";
-	import { log } from "#lib/log.js";
-	import {
-		CHATTER_ROLES,
-		ChatterList,
-		type Chatter,
-		type ChatterRole,
-	} from "#lib/models/chatter-list.svelte.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import type { Chatter, ChatterRole } from "#lib/models/chatter-list.svelte.ts";
+	import type { User } from "#lib/models/user.svelte.ts";
+	import { IconClose, IconRefresh, IconSearch, IconViewers } from "#lib/icons.ts";
+	import { log } from "#lib/log.ts";
+	import { CHATTER_ROLES, ChatterList } from "#lib/models/chatter-list.svelte.ts";
 
 	import Button from "../ui/Button.svelte";
 	import Empty from "../ui/Empty.svelte";
@@ -61,7 +56,10 @@
 
 	const filtered = $derived.by(() => {
 		const needle = query.trim().toLowerCase();
-		if (!needle) return list.chatters;
+
+		if (!needle) {
+			return list.chatters;
+		}
 
 		return list.chatters.filter(
 			(chatter) =>
@@ -80,7 +78,9 @@
 	});
 
 	async function select(chatter: Chatter, anchor: HTMLElement) {
-		if (resolving) return;
+		if (resolving) {
+			return;
+		}
 
 		try {
 			resolving = chatter.login;

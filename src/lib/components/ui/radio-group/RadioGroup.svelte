@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { RadioGroup } from "@ui-sdk/svelte/radio";
 	import type { HTMLAttributes } from "svelte/elements";
+	import { RadioGroup } from "@ui-sdk/svelte/radio";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		value?: string;

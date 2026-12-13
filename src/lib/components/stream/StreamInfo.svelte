@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { Stream } from "#lib/models/stream.svelte.js";
-
-	import { IconCategory, IconExpand, IconPopout } from "#lib/icons.js";
+	import type { Stream } from "#lib/models/stream.svelte.ts";
+	import { IconCategory, IconExpand, IconPopout } from "#lib/icons.ts";
 
 	import Popover from "../ui/Popover.svelte";
 

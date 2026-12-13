@@ -1,5 +1,5 @@
-import type { MessageContent } from "#lib/graphql/twitch.js";
-import type { Emote } from "#lib/twitch/irc.js";
+import type { MessageContent } from "#lib/graphql/twitch.ts";
+import type { Emote } from "#lib/twitch/irc.ts";
 
 export type MessageFragment = TextFragment | EmoteFragment | CheermoteFragment;
 

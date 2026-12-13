@@ -1,5 +1,5 @@
-import { timeoutPresets } from "#lib/chat/moderation.js";
-import { IconModeration } from "#lib/icons.js";
+import { timeoutPresets } from "#lib/chat/moderation.ts";
+import { IconModeration } from "#lib/icons.ts";
 
 import type { SettingsCategory } from "../types";
 

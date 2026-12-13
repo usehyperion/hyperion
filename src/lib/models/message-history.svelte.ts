@@ -1,13 +1,12 @@
 import type { ResultOf } from "gql.tada";
 
-import type { NonNullableDeep } from "#lib/graphql/index.js";
-
-import { modLogMessagesQuery } from "#lib/graphql/twitch.js";
-import { Pager, toPage, type Page } from "#lib/util/pager.svelte.js";
-import { once } from "#lib/util/resource.js";
+import type { NonNullableDeep } from "#lib/graphql/index.ts";
+import type { Page } from "#lib/util/pager.svelte.ts";
+import { modLogMessagesQuery } from "#lib/graphql/twitch.ts";
+import { Pager, toPage } from "#lib/util/pager.svelte.ts";
+import { once } from "#lib/util/resource.ts";
 
 import type { Viewer } from "./viewer.svelte";
-
 import { fromGqlContent } from "./message/fragment";
 import { UserMessage } from "./message/user-message.svelte";
 
@@ -28,8 +27,8 @@ type ModLogMessage = NonNullable<
  */
 export class MessageHistory {
 	/**
-	 * The messages sent by the viewer, oldest first. Only includes messages
-	 * received in chat until {@linkcode load} is called.
+	 * The messages sent by the viewer, oldest first. Only includes messages received in chat until
+	 * {@linkcode load} is called.
 	 */
 	public readonly messages = $derived.by(() => {
 		const received = this.viewer.channel.chat.messages.filter(
@@ -37,7 +36,10 @@ export class MessageHistory {
 		);
 
 		const logged = this.#pager.items;
-		if (!logged.length) return received;
+
+		if (!logged.length) {
+			return received;
+		}
 
 		// Prefer messages received in chat since they're kept up to date.
 		const ids = new Set(received.map((message) => message.id));
@@ -58,16 +60,15 @@ export class MessageHistory {
 	public constructor(public readonly viewer: Viewer) {}
 
 	/**
-	 * Whether there are older messages that can be loaded with
-	 * {@linkcode loadOlder}.
+	 * Whether there are older messages that can be loaded with {@linkcode loadOlder}.
 	 */
 	public get hasOlder() {
 		return this.#pager.hasOlder;
 	}
 
 	/**
-	 * Loads the most recent page of messages from the mod logs if the current
-	 * user is a moderator in the channel.
+	 * Loads the most recent page of messages from the mod logs if the current user is a moderator
+	 * in the channel.
 	 */
 	public load() {
 		if (!this.viewer.channel.isMod) {
@@ -103,7 +104,9 @@ export class MessageHistory {
 	}
 
 	#transform(data: ModLogMessage) {
-		if (data.__typename !== "ViewerCardModLogsChatMessage") return null;
+		if (data.__typename !== "ViewerCardModLogsChatMessage") {
+			return null;
+		}
 
 		const message = UserMessage.from(this.viewer.channel, {
 			id: data.id,

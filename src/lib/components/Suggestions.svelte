@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { TriggerDefinition } from "@ui-sdk/svelte/trigger-menu";
 	import {
 		TriggerMenu,
 		TriggerMenuContent,
@@ -6,7 +7,6 @@
 		TriggerMenuList,
 		TriggerMenuStatus,
 	} from "@ui-sdk/svelte/trigger-menu";
-	import type { TriggerDefinition } from "@ui-sdk/svelte/trigger-menu";
 
 	import type {
 		Suggestion,
@@ -14,9 +14,8 @@
 		CommandSuggestion,
 		EmoteSuggestion,
 		UserSuggestion,
-	} from "#lib/chat/completer.svelte.js";
-
-	import { emoteContent, mentionToken } from "#lib/chat/tokens.js";
+	} from "#lib/chat/completer.svelte.ts";
+	import { emoteContent, mentionToken } from "#lib/chat/tokens.ts";
 
 	import Avatar from "./ui/Avatar.svelte";
 

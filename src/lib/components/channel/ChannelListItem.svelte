@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Attachment } from "svelte/attachments";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
 
 	import StreamTooltip from "../stream/StreamTooltip.svelte";
 	import ChannelIcon from "./ChannelIcon.svelte";

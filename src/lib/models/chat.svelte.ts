@@ -1,10 +1,10 @@
-import { invoke } from "@tauri-apps/api/core";
 import type { TokenInputController } from "@ui-sdk/core/token-input";
 import type { Component, ComponentProps } from "svelte";
+import { invoke } from "@tauri-apps/api/core";
 
-import { app } from "#lib/app.svelte.js";
-import { execute } from "#lib/commands/index.js";
-import { CommandError } from "#lib/errors/command-error.js";
+import { app } from "#lib/app.svelte.ts";
+import { execute } from "#lib/commands/index.ts";
+import { CommandError } from "#lib/errors/command-error.ts";
 import {
 	pinMessageMutation,
 	sendAnnouncementMutation,
@@ -13,18 +13,18 @@ import {
 	shieldModeMutation,
 	updateChatSettingsMutation,
 	updateChatSubOnlyMode,
-} from "#lib/graphql/twitch.js";
-import { log } from "#lib/log.js";
-import { channelEvents } from "#lib/plugins/registry.js";
-import { settings } from "#lib/settings.js";
+} from "#lib/graphql/twitch.ts";
+import { log } from "#lib/log.ts";
+import { channelEvents } from "#lib/plugins/registry.ts";
+import { settings } from "#lib/settings.ts";
 
 import type { Channel } from "./channel.svelte";
+import type { EventMeta } from "./message/event-message";
 import type { Message } from "./message/message.svelte";
-
+import type { UserMessage } from "./message/user-message.svelte";
 import Notice from "../components/message/events/Notice.svelte";
 import { RedemptionManager } from "../managers/redemption-manager";
-import { EventMessage, type EventMeta } from "./message/event-message";
-import { UserMessage } from "./message/user-message.svelte";
+import { EventMessage } from "./message/event-message";
 import { Pin } from "./pin.svelte";
 
 const RATE_LIMIT_WINDOW = 30 * 1000;
@@ -36,8 +36,8 @@ export interface ChatMode {
 	emoteOnly: boolean;
 
 	/**
-	 * Minutes an account must have followed to chat (0 for any follower), or
-	 * `null` when follower-only mode is off.
+	 * Minutes an account must have followed to chat (0 for any follower), or `null` when
+	 * follower-only mode is off.
 	 */
 	followerOnly: number | null;
 
@@ -71,8 +71,7 @@ interface SendOptions {
 	pin?: boolean;
 
 	/**
-	 * The message to reply to. Defaults to the current reply target, which is
-	 * cleared on send.
+	 * The message to reply to. Defaults to the current reply target, which is cleared on send.
 	 */
 	replyTo?: UserMessage;
 }
@@ -98,8 +97,7 @@ export class Chat {
 	public replyTarget = $state<UserMessage | null>(null);
 
 	/**
-	 * The message last jumped to with {@linkcode jumpTo}, cleared shortly
-	 * after.
+	 * The message last jumped to with {@linkcode jumpTo}, cleared shortly after.
 	 */
 	public jumpTarget = $state.raw<{ id: string } | null>(null);
 
@@ -155,11 +153,12 @@ export class Chat {
 	}
 
 	/**
-	 * Scrolls to and briefly highlights the message with the given id if it's
-	 * in the chat.
+	 * Scrolls to and briefly highlights the message with the given id if it's in the chat.
 	 */
 	public jumpTo(id: string) {
-		if (!this.#ids.has(id)) return false;
+		if (!this.#ids.has(id)) {
+			return false;
+		}
 
 		clearTimeout(this.#jumpTimeout);
 
@@ -173,7 +172,10 @@ export class Chat {
 
 	public repost(message: Message) {
 		const index = this.messages.indexOf(message);
-		if (index === -1) return this;
+
+		if (index === -1) {
+			return this;
+		}
 
 		this.messages.splice(index, 1);
 		this.messages.push(message);
@@ -272,7 +274,9 @@ export class Chat {
 	 * Removes the pinned message if it is still the given one.
 	 */
 	public clearPin(pin: Pin) {
-		if (this.pinned === pin) this.setPin(null);
+		if (this.pinned === pin) {
+			this.setPin(null);
+		}
 	}
 
 	public async setShieldMode(active = true) {
@@ -327,7 +331,10 @@ export class Chat {
 
 	async #sendPinned(message: string) {
 		const text = this.#prepare(message);
-		if (text === null) return;
+
+		if (text === null) {
+			return;
+		}
 
 		await this.channel.client.gql(sendPinnedMessageMutation, {
 			channel: this.channel.id,
@@ -339,7 +346,10 @@ export class Chat {
 
 	async #sendText(message: string, replyTo?: UserMessage) {
 		const text = this.#prepare(message);
-		if (text === null) return false;
+
+		if (text === null) {
+			return false;
+		}
 
 		let replyId = replyTo?.id;
 
@@ -383,7 +393,9 @@ export class Chat {
 	}
 
 	#prepare(message: string) {
-		if (!app.user) return null;
+		if (!app.user) {
+			return null;
+		}
 
 		const viewer = this.channel.viewers.get(app.user.id);
 		const elevated = this.channel.isMod || !!viewer?.vip;
@@ -423,13 +435,17 @@ export class Chat {
 
 		const last = queue.at(-1);
 
-		if (last && last + minMsgOffset > now) return true;
+		if (last && last + minMsgOffset > now) {
+			return true;
+		}
 
 		while (queue.length && queue[0] + RATE_LIMIT_WINDOW + RATE_LIMIT_GRACE < now) {
 			queue.shift();
 		}
 
-		if (queue.length >= maxMsgCount) return true;
+		if (queue.length >= maxMsgCount) {
+			return true;
+		}
 
 		queue.push(now);
 		return false;

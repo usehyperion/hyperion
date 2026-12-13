@@ -5,12 +5,11 @@ import type { Emote } from "../emotes";
 import type { Chat } from "../models/chat.svelte";
 import type { User } from "../models/user.svelte";
 import type { Viewer } from "../models/viewer.svelte";
-
 import { app } from "../app.svelte";
 import { hasPermission, commands } from "../commands";
 import { emoteSources } from "../emotes";
 import { log } from "../log";
-import { debounce } from "../util/index.js";
+import { debounce } from "../util/index.ts";
 import { emoteContent, mentionToken, plainText } from "./tokens";
 
 interface BaseSuggestion {
@@ -260,7 +259,10 @@ export class Completer {
 
 	#search<T>(options: SearchOptions<T>, text: string, tab = false) {
 		const query = text.toLowerCase();
-		if (!query) return [];
+
+		if (!query) {
+			return [];
+		}
 
 		const matches: Match<T>[] = [];
 		const seen = new Set<string>();
@@ -268,7 +270,9 @@ export class Completer {
 		for (const item of options.source()) {
 			const name = options.comparee(item);
 
-			if (seen.has(name)) continue;
+			if (seen.has(name)) {
+				continue;
+			}
 			seen.add(name);
 
 			const lower = name.toLowerCase();

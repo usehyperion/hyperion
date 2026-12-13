@@ -1,20 +1,19 @@
 import { fromText, toText } from "@ui-sdk/core/token-input";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { app } from "../app.svelte.js";
-import type { Chat } from "../models/chat.svelte.js";
-
-import { settings } from "../settings.js";
-import { chatCodec, typedToken } from "./tokens.js";
+import type { app } from "../app.svelte.ts";
+import type { Chat } from "../models/chat.svelte.ts";
+import { settings } from "../settings.ts";
+import { chatCodec, typedToken } from "./tokens.ts";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 
-vi.mock(import("#lib/settings.js"), () => ({
+vi.mock(import("#lib/settings.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	settings: { state: { "chat.emotes.inputPreviews": true } } as unknown as typeof settings,
 }));
 
-vi.mock(import("#lib/app.svelte.js"), () => ({
+vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	app: { user: null, emotes: new Map([["Kappa", {}]]) } as unknown as typeof app,
 }));

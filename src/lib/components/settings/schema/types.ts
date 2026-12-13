@@ -1,8 +1,8 @@
 import type { Component } from "svelte";
 
-import type { InstalledPlugin } from "#lib/plugins/internal.js";
-import type { PluginSettingKey } from "#lib/plugins/settings.js";
-import type { Settings } from "#lib/settings.js";
+import type { InstalledPlugin } from "#lib/plugins/internal.ts";
+import type { PluginSettingKey } from "#lib/plugins/settings.ts";
+import type { Settings } from "#lib/settings.ts";
 
 type SettingKey = keyof Settings;
 

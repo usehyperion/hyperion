@@ -1,8 +1,7 @@
 <script lang="ts" module>
-	import type { LinkNode } from "#lib/models/message/parse.js";
-	import type { EmbedProvider } from "#lib/plugins/registry.js";
-
-	import { embedProviders } from "#lib/plugins/registry.js";
+	import type { LinkNode } from "#lib/models/message/parse.ts";
+	import type { EmbedProvider } from "#lib/plugins/registry.ts";
+	import { embedProviders } from "#lib/plugins/registry.ts";
 
 	export type EmbedTarget =
 		| { type: "plugin"; provider: EmbedProvider; data: unknown }
@@ -38,14 +37,14 @@
 </script>
 
 <script lang="ts">
-	import dayjs from "dayjs";
 	import type { Snippet } from "svelte";
+	import dayjs from "dayjs";
 
-	import { app } from "#lib/app.svelte.js";
-	import { clipQuery } from "#lib/graphql/twitch.js";
-	import { IconViews } from "#lib/icons.js";
-	import { log } from "#lib/log.js";
-	import { pluginUi } from "#lib/plugins/ui.js";
+	import { app } from "#lib/app.svelte.ts";
+	import { clipQuery } from "#lib/graphql/twitch.ts";
+	import { IconViews } from "#lib/icons.ts";
+	import { log } from "#lib/log.ts";
+	import { pluginUi } from "#lib/plugins/ui.ts";
 
 	import EmbedCard from "./EmbedCard.svelte";
 

@@ -1,19 +1,18 @@
 import type { Dispose, PluginContext } from "@usehyperion/plugin";
 
-import { log } from "#lib/log.js";
+import { log } from "#lib/log.ts";
 
 import type { InstalledPlugin } from "./internal";
 
 /**
- * Creates the context that a plugin is constructed with. The context adds each
- * cleanup that the plugin registers to `disposers`.
+ * Creates the context that a plugin is constructed with. The context adds each cleanup that the
+ * plugin registers to `disposers`.
  */
 export type ContextFactory = (plugin: InstalledPlugin, disposers: Dispose[]) => PluginContext;
 
 /**
- * Constructs and loads the plugin. Returns the function that disables it, or
- * `undefined` if the plugin failed to load, in which case everything it
- * registered has already been removed.
+ * Constructs and loads the plugin. Returns the function that disables it, or `undefined` if the
+ * plugin failed to load, in which case everything it registered has already been removed.
  */
 export function activate(
 	plugin: InstalledPlugin,

@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 
-	import type { Channel } from "#lib/models/channel.svelte.js";
-
-	import { log } from "#lib/log.js";
+	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import { log } from "#lib/log.ts";
 
 	import Chat from "../chat/Chat.svelte";
 	import ChatInput from "../chat/ChatInput.svelte";

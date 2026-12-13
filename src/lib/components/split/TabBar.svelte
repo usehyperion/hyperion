@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { createDroppable } from "@dnd-kit/svelte";
 
-	import type { Pane } from "#lib/splits/types.js";
-
-	import { app } from "#lib/app.svelte.js";
-	import ButtonGroup, { type ButtonGroupItem } from "#lib/components/ui/ButtonGroup.svelte";
-	import { IconClose, IconSplitDown, IconSplitRight } from "#lib/icons.js";
+	import type { ButtonGroupItem } from "#lib/components/ui/ButtonGroup.svelte";
+	import type { Pane } from "#lib/splits/types.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import ButtonGroup from "#lib/components/ui/ButtonGroup.svelte";
+	import { IconClose, IconSplitDown, IconSplitRight } from "#lib/icons.ts";
 
 	import Tab from "./Tab.svelte";
 

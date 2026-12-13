@@ -1,18 +1,16 @@
 <script lang="ts">
 	import { Toggle } from "@ui-sdk/svelte/toggle";
 	import { tick } from "svelte";
-
 	import CaseSensitive from "~icons/local/case-sensitive";
 	import Regex from "~icons/local/regex";
 	import WholeWord from "~icons/local/whole-word";
 
-	import type { KeywordHighlightConfig } from "#lib/chat/highlights.js";
-
-	import { compilePattern, KEYWORD_HIGHLIGHT } from "#lib/chat/highlights.js";
+	import type { KeywordHighlightConfig } from "#lib/chat/highlights.ts";
+	import { compilePattern, KEYWORD_HIGHLIGHT } from "#lib/chat/highlights.ts";
 	import Button from "#lib/components/ui/Button.svelte";
 	import InputGroup from "#lib/components/ui/InputGroup.svelte";
-	import { IconAdd, IconDelete } from "#lib/icons.js";
-	import { settings } from "#lib/settings.js";
+	import { IconAdd, IconDelete } from "#lib/icons.ts";
+	import { settings } from "#lib/settings.ts";
 
 	import Row from "./Row.svelte";
 

@@ -1,5 +1,6 @@
 <script lang="ts" module>
-	import { createTooltipController, type TooltipController } from "@ui-sdk/svelte/tooltip";
+	import type { TooltipController } from "@ui-sdk/svelte/tooltip";
+	import { createTooltipController } from "@ui-sdk/svelte/tooltip";
 	import { createContext } from "svelte";
 
 	export const [getHintTooltip, setHintTooltip] = createContext<TooltipController<string>>();
@@ -10,7 +11,8 @@
 </script>
 
 <script lang="ts">
-	import { Tooltip, TooltipContent, type TooltipContentState } from "@ui-sdk/svelte/tooltip";
+	import type { TooltipContentState } from "@ui-sdk/svelte/tooltip";
+	import { Tooltip, TooltipContent } from "@ui-sdk/svelte/tooltip";
 
 	import { tooltipContentClass } from "./Tooltip.svelte";
 

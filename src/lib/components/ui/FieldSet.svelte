@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { FieldDescription, FieldLegend, FieldSet } from "@ui-sdk/svelte/field";
 	import type { HTMLFieldsetAttributes } from "svelte/elements";
+	import { FieldDescription, FieldLegend, FieldSet } from "@ui-sdk/svelte/field";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	import type { FieldText } from "./Field.svelte";
 

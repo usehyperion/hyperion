@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HTMLAttributes } from "svelte/elements";
 	import {
 		Slider,
 		SliderControl,
@@ -7,10 +8,10 @@
 		SliderTrack,
 		SliderValue,
 	} from "@ui-sdk/svelte/slider";
-	import type { HTMLAttributes } from "svelte/elements";
 
-	import { clamp } from "#lib/util/math.js";
-	import { type ClassValue, cn } from "#lib/util/styles.js";
+	import type { ClassValue } from "#lib/util/styles.ts";
+	import { clamp } from "#lib/util/math.ts";
+	import { cn } from "#lib/util/styles.ts";
 
 	import { tooltipSurfaceClass } from "./Tooltip.svelte";
 
@@ -105,7 +106,9 @@
 	});
 
 	$effect(() => {
-		if (!dragging) return;
+		if (!dragging) {
+			return;
+		}
 
 		const stop = () => {
 			dragging = false;
@@ -155,12 +158,16 @@
 	// Measures in layout pixels so a transformed ancestor (like an opening
 	// dialog) doesn't skew the preview.
 	function previewAt(event: PointerEvent) {
-		if (disabled || dragging || !rail) return;
+		if (disabled || dragging || !rail) {
+			return;
+		}
 
 		const rect = rail.getBoundingClientRect();
 		const width = rail.offsetWidth;
 
-		if (width <= 0 || rect.width <= 0) return;
+		if (width <= 0 || rect.width <= 0) {
+			return;
+		}
 
 		const local = clamp(0, (event.clientX - rect.left) / (rect.width / width), width);
 		const target = snap(bounds.min + (local / width) * (bounds.max - bounds.min));

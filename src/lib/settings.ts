@@ -1,10 +1,9 @@
 import { RuneStore } from "@tauri-store/svelte";
 
-import type { LogLevel } from "#lib/log.js";
+import type { LogLevel } from "#lib/log.ts";
 
 import type { HighlightConfig, HighlightType, KeywordHighlightConfig } from "./chat/highlights";
 import type { PluginSettingKey } from "./plugins/settings";
-
 import { defaultHighlights } from "./chat/highlights";
 import { plugins } from "./plugins/internal";
 import { pluginDefaults } from "./plugins/settings";

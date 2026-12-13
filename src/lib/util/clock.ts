@@ -1,8 +1,8 @@
 import { createSubscriber } from "svelte/reactivity";
 
 /**
- * The current time updated on every whole multiple of the interval to stay in
- * sync with the system clock.
+ * The current time updated on every whole multiple of the interval to stay in sync with the system
+ * clock.
  */
 class Clock {
 	readonly #subscribe: () => void;

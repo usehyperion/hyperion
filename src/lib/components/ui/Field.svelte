@@ -6,16 +6,11 @@
 </script>
 
 <script lang="ts">
-	import {
-		Field,
-		FieldDescription,
-		FieldError,
-		FieldLabel,
-		type FieldOptions,
-	} from "@ui-sdk/svelte/field";
+	import type { FieldOptions } from "@ui-sdk/svelte/field";
 	import type { HTMLAttributes } from "svelte/elements";
+	import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/svelte/field";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	type BaseProps = HTMLAttributes<HTMLElement> & Omit<FieldOptions, "debug">;
 
@@ -54,7 +49,10 @@
 		const control = node.querySelector<HTMLElement>(
 			"[role=radio], [role=checkbox], [role=switch], input, button",
 		);
-		if (!control) return;
+
+		if (!control) {
+			return;
+		}
 
 		if (label) {
 			control.setAttribute("aria-labelledby", `${uid}-label`);

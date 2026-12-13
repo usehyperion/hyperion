@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { InputClear, InputGroup, type TextControlProps } from "@ui-sdk/svelte/input";
+	import type { TextControlProps } from "@ui-sdk/svelte/input";
 	import type { Snippet } from "svelte";
 	import type { HTMLInputAttributes } from "svelte/elements";
+	import { InputClear, InputGroup } from "@ui-sdk/svelte/input";
 
-	import { IconClear } from "#lib/icons.js";
-	import { type ClassValue, cn, tv } from "#lib/util/styles.js";
+	import type { ClassValue } from "#lib/util/styles.ts";
+	import { IconClear } from "#lib/icons.ts";
+	import { cn, tv } from "#lib/util/styles.ts";
 
 	import Input from "./Input.svelte";
 

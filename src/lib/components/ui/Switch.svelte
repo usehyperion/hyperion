@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Switch, SwitchThumb } from "@ui-sdk/svelte/switch";
 	import type { HTMLButtonAttributes } from "svelte/elements";
+	import { Switch, SwitchThumb } from "@ui-sdk/svelte/switch";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends Omit<HTMLButtonAttributes, "children"> {
 		disabled?: boolean;

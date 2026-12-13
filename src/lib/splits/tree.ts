@@ -1,13 +1,5 @@
-import {
-	LAYOUT_VERSION,
-	type Layout,
-	type Pane,
-	type SplitAxis,
-	type SplitDirection,
-	type SplitEdge,
-	type SplitNode,
-	type Tab,
-} from "./types";
+import type { Layout, Pane, SplitAxis, SplitDirection, SplitEdge, SplitNode, Tab } from "./types";
+import { LAYOUT_VERSION } from "./types";
 
 const EDGE_DIRECTION: Record<SplitEdge, SplitDirection> = {
 	top: "up",
@@ -25,8 +17,8 @@ export function isLeaf(node: SplitNode): node is Pane {
 }
 
 /**
- * Normalizes a tab into a plain entry of its own, leaving `ephemeral` off
- * entirely when it doesn't apply so it stays out of the persisted layout.
+ * Normalizes a tab into a plain entry of its own, leaving `ephemeral` off entirely when it doesn't
+ * apply so it stays out of the persisted layout.
  */
 export function createTab({ id, ephemeral }: Tab): Tab {
 	return ephemeral ? { id, ephemeral: true } : { id };
@@ -63,9 +55,8 @@ function directionAxis(direction: SplitDirection): SplitAxis {
 }
 
 /**
- * Replaces the pane `paneId` with a split of it and `newPane`, placing the new
- * pane on the side given by `direction`. The two children share the original
- * pane's slot evenly.
+ * Replaces the pane `paneId` with a split of it and `newPane`, placing the new pane on the side
+ * given by `direction`. The two children share the original pane's slot evenly.
  */
 export function splitLeaf(
 	root: SplitNode,
@@ -77,7 +68,9 @@ export function splitLeaf(
 
 	const transform = (node: SplitNode): SplitNode => {
 		if (isLeaf(node)) {
-			if (node.id !== paneId) return node;
+			if (node.id !== paneId) {
+				return node;
+			}
 
 			const existing = { ...node, size: 50 };
 			const added = { ...newPane, size: 50 };
@@ -103,16 +96,19 @@ export function splitLeaf(
 }
 
 /**
- * Removes every tab matching `predicate`, closing any pane the removal leaves
- * empty and collapsing its parent split. Panes that were already empty are
- * kept.
+ * Removes every tab matching `predicate`, closing any pane the removal leaves empty and collapsing
+ * its parent split. Panes that were already empty are kept.
  */
 function removeTabs(root: SplitNode, predicate: (tab: Tab) => boolean): SplitNode | null {
 	if (isLeaf(root)) {
 		const tabs = root.tabs.filter((tab) => !predicate(tab));
 
-		if (tabs.length === root.tabs.length) return root;
-		if (!tabs.length) return null;
+		if (tabs.length === root.tabs.length) {
+			return root;
+		}
+		if (!tabs.length) {
+			return null;
+		}
 
 		let active = root.active;
 
@@ -141,8 +137,7 @@ function removeTabs(root: SplitNode, predicate: (tab: Tab) => boolean): SplitNod
 }
 
 /**
- * Removes the pane `paneId`, collapsing its parent split so the sibling takes
- * the split's slot.
+ * Removes the pane `paneId`, collapsing its parent split so the sibling takes the split's slot.
  */
 export function removeLeaf(root: SplitNode, paneId: string): SplitNode | null {
 	if (isLeaf(root)) {
@@ -150,7 +145,9 @@ export function removeLeaf(root: SplitNode, paneId: string): SplitNode | null {
 	}
 
 	const transform = (node: SplitNode): SplitNode => {
-		if (isLeaf(node)) return node;
+		if (isLeaf(node)) {
+			return node;
+		}
 
 		if (isLeaf(node.before) && node.before.id === paneId) {
 			return { ...node.after, size: node.size };
@@ -171,7 +168,9 @@ export function removeLeaf(root: SplitNode, paneId: string): SplitNode | null {
 }
 
 export function restoreLayout(layout: Layout | null): Layout | null {
-	if (layout?.version !== LAYOUT_VERSION || !layout.root) return null;
+	if (layout?.version !== LAYOUT_VERSION || !layout.root) {
+		return null;
+	}
 
 	const root = removeTabs(layout.root, (tab) => !!tab.ephemeral);
 	return root ? { ...layout, root } : null;

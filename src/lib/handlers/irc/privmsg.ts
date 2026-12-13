@@ -1,7 +1,7 @@
-import { app } from "#lib/app.svelte.js";
-import { notifyMention } from "#lib/chat/notifications.js";
-import { UserMessage } from "#lib/models/message/user-message.svelte.js";
-import { mentions } from "#lib/util/index.js";
+import { app } from "#lib/app.svelte.ts";
+import { notifyMention } from "#lib/chat/notifications.ts";
+import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+import { mentions } from "#lib/util/index.ts";
 
 import { defineHandler } from "../helper";
 
@@ -9,7 +9,10 @@ export default defineHandler("irc", {
 	name: "privmsg",
 	async handle(data) {
 		const channel = app.channels.get(data.channel_id);
-		if (!channel) return;
+
+		if (!channel) {
+			return;
+		}
 
 		const message = await UserMessage.fromIrc(channel, data);
 		channel.chat.add(message);

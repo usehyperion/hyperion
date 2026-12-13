@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { TabsPanel } from "@ui-sdk/svelte/tabs";
 	import type { ComponentProps } from "svelte";
+	import { TabsPanel } from "@ui-sdk/svelte/tabs";
 
-	import { cn } from "#lib/util/styles.js";
+	import { cn } from "#lib/util/styles.ts";
 
 	const { class: className, ...rest }: ComponentProps<typeof TabsPanel> = $props();
 </script>

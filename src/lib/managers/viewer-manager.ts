@@ -1,8 +1,7 @@
 import { SvelteMap } from "svelte/reactivity";
 
-import type { Channel } from "#lib/models/channel.svelte.js";
-
-import { Viewer } from "#lib/models/viewer.svelte.js";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import { Viewer } from "#lib/models/viewer.svelte.ts";
 
 export class ViewerManager extends SvelteMap<string, Viewer> {
 	readonly #logins = new Map<string, Viewer>();
@@ -20,7 +19,10 @@ export class ViewerManager extends SvelteMap<string, Viewer> {
 
 	public override delete(id: string) {
 		const viewer = this.get(id);
-		if (viewer) this.#logins.delete(viewer.username);
+
+		if (viewer) {
+			this.#logins.delete(viewer.username);
+		}
 
 		return super.delete(id);
 	}
@@ -36,7 +38,10 @@ export class ViewerManager extends SvelteMap<string, Viewer> {
 
 	public async fetch(id: string) {
 		const cached = this.get(id);
-		if (cached) return cached;
+
+		if (cached) {
+			return cached;
+		}
 
 		const user = await this.channel.client.users.fetch(id);
 		const viewer = new Viewer(this.channel, user);
@@ -47,12 +52,18 @@ export class ViewerManager extends SvelteMap<string, Viewer> {
 
 	public async fetchByLogin(login: string) {
 		const cached = this.getByLogin(login);
-		if (cached) return cached;
+
+		if (cached) {
+			return cached;
+		}
 
 		const user = await this.channel.client.users.fetch(login, { by: "login" });
 
 		const existing = this.get(user.id);
-		if (existing) return existing;
+
+		if (existing) {
+			return existing;
+		}
 
 		const viewer = new Viewer(this.channel, user);
 

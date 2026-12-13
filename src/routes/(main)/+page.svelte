@@ -3,15 +3,14 @@
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
 	import { onMount } from "svelte";
 
-	import type { SplitDirection } from "#lib/splits/types.js";
-
-	import { app } from "#lib/app.svelte.js";
+	import type { SplitDirection } from "#lib/splits/types.ts";
+	import { app } from "#lib/app.svelte.ts";
 	import SplitNode from "#lib/components/split/SplitNode.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
-	import { IconChat, IconLoading } from "#lib/icons.js";
-	import { dialogController, dialogs } from "#lib/shell/dialog.js";
-	import { createPane } from "#lib/splits/tree.js";
+	import { IconChat, IconLoading } from "#lib/icons.ts";
+	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
+	import { createPane } from "#lib/splits/tree.ts";
 
 	let loading = $state(true);
 
@@ -32,7 +31,10 @@
 
 	createHotkey("Mod+W", async () => {
 		const pane = app.splits.focused;
-		if (!pane) return;
+
+		if (!pane) {
+			return;
+		}
 
 		if (pane.active) {
 			await app.closeTab(pane.active);
@@ -55,10 +57,16 @@
 
 	async function navigateTabs(offset: 1 | -1) {
 		const pane = app.splits.focused;
-		if (!pane?.active || pane.tabs.length < 2) return;
+
+		if (!pane?.active || pane.tabs.length < 2) {
+			return;
+		}
 
 		const index = pane.tabs.findIndex((tab) => tab.id === pane.active);
-		if (index === -1) return;
+
+		if (index === -1) {
+			return;
+		}
 
 		const next = pane.tabs[(index + offset + pane.tabs.length) % pane.tabs.length];
 
@@ -68,10 +76,15 @@
 	}
 
 	function navigateSplit(direction: SplitDirection) {
-		if (!app.splits.focusedPaneId) return;
+		if (!app.splits.focusedPaneId) {
+			return;
+		}
 
 		const paneId = app.splits.navigate(app.splits.focusedPaneId, direction);
-		if (!paneId) return;
+
+		if (!paneId) {
+			return;
+		}
 
 		app.splits.focusedPaneId = paneId;
 		app.focused?.chat.input?.focus();

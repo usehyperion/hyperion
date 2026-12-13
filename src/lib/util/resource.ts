@@ -11,10 +11,14 @@ export function once<T>(load: () => Promise<T>): Once<T> {
 	let pending: Promise<T> | null = null;
 
 	const run = () => {
-		if (pending) return pending;
+		if (pending) {
+			return pending;
+		}
 
 		const current = load().catch((error: unknown) => {
-			if (pending === current) pending = null;
+			if (pending === current) {
+				pending = null;
+			}
 			throw error;
 		});
 
@@ -34,10 +38,14 @@ export function shared<T>(fn: () => Promise<T>): () => Promise<T> {
 	let pending: Promise<T> | null = null;
 
 	return () => {
-		if (pending) return pending;
+		if (pending) {
+			return pending;
+		}
 
 		const current = fn().finally(() => {
-			if (pending === current) pending = null;
+			if (pending === current) {
+				pending = null;
+			}
 		});
 
 		pending = current;
@@ -50,7 +58,10 @@ const requests = new Map<string, Promise<any>>();
 
 export function dedupe<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
 	const request = requests.get(key);
-	if (request) return request;
+
+	if (request) {
+		return request;
+	}
 
 	const promise = fetcher().finally(() => {
 		requests.delete(key);
@@ -74,8 +85,7 @@ export interface Latest {
 }
 
 /**
- * Tracks the latest of a series of operations, where starting one cancels the
- * one before it.
+ * Tracks the latest of a series of operations, where starting one cancels the one before it.
  */
 export function latest(): Latest {
 	let controller: AbortController | null = null;

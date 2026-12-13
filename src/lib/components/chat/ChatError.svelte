@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { IconWarning } from "#lib/icons.js";
+	import { IconWarning } from "#lib/icons.ts";
 
 	interface Props {
 		message: string;

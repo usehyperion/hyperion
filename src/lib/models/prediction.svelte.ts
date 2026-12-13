@@ -1,16 +1,14 @@
-import type { PredictionDetails } from "#lib/graphql/twitch.js";
-import type { Prediction as ApiPrediction, PredictionStatus } from "#lib/twitch/pubsub.js";
-
+import type { PredictionDetails } from "#lib/graphql/twitch.ts";
+import type { Prediction as ApiPrediction, PredictionStatus } from "#lib/twitch/pubsub.ts";
 import {
 	cancelPredictionMutation,
 	lockPredictionMutation,
 	predictionQuery,
 	resolvePredictionMutation,
-} from "#lib/graphql/twitch.js";
+} from "#lib/graphql/twitch.ts";
 
 import type { Channel } from "./channel.svelte";
 import type { User } from "./user.svelte";
-
 import { Notice } from "./notice.svelte";
 
 const LINGER_DURATION = 60 * 1000;
@@ -58,7 +56,10 @@ export class Prediction extends Notice {
 		const { channel: data } = await channel.client.gql(predictionQuery, { id: channel.id });
 
 		const prediction = data?.active?.[0] ?? data?.locked?.[0];
-		if (!prediction) return null;
+
+		if (!prediction) {
+			return null;
+		}
 
 		const creator =
 			prediction.createdBy?.__typename === "User"
@@ -97,8 +98,7 @@ export class Prediction extends Notice {
 		public readonly channel: Channel,
 
 		/**
-		 * The user who created the prediction; `null` if it was created by an
-		 * extension.
+		 * The user who created the prediction; `null` if it was created by an extension.
 		 */
 		public readonly creator: User | null,
 		data: ApiPrediction,

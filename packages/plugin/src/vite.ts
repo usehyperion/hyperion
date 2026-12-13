@@ -2,15 +2,14 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-import { svelte } from "@sveltejs/vite-plugin-svelte";
 import type { Plugin, PluginOption } from "vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 import type { BuiltManifest } from "./index";
 
 export interface HyperionOptions {
 	/**
-	 * The path of the module that default exports the plugin class,
-	 * relative to the Vite root.
+	 * The path of the module that default exports the plugin class, relative to the Vite root.
 	 *
 	 * @default "src/index.ts"
 	 */
@@ -26,7 +25,7 @@ interface PackageJson {
 }
 
 const API_PACKAGE = "@usehyperion/plugin";
-const ENTRY_FILE = "index.js";
+const ENTRY_FILE = "index.ts";
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Modules that the build leaves as imports because the app supplies them at
