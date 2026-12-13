@@ -2,7 +2,7 @@ import type { FragmentOf, ResultOf } from "gql.tada";
 import { initGraphQLTada } from "gql.tada";
 
 import type { NonNullableDeep } from ".";
-import type { introspection } from "./twitch-env";
+import type { introspection } from "./gql-env.d.ts";
 
 const gql = initGraphQLTada<{
 	disableMasking: true;
