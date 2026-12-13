@@ -12,8 +12,8 @@ export function isMode(value: unknown): value is Mode {
 }
 
 class ModeState {
+	readonly #systemDark = new MediaQuery("(prefers-color-scheme: dark)");
 	#preference = $state<Mode>(readStored());
-	#systemDark = new MediaQuery("(prefers-color-scheme: dark)");
 
 	/**
 	 * The mode the user picked, persisted across launches.
