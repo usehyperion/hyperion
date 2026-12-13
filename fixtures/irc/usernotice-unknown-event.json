@@ -1,0 +1,29 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=Viewer;emotes=;flags=;id=00000000-0000-4000-8000-000000000002;login=viewer;mod=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;user-id=22222222;user-type=;msg-id=brandnewevent;system-msg=Viewer\\sdid\\ssomething\\snew! :tmi.twitch.tv USERNOTICE #hyperion",
+	"parsed": {
+		"type": "usernotice",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"message_text": null,
+		"system_message": "Viewer did something new!",
+		"event": {
+			"type": "unknown"
+		},
+		"event_id": "brandnewevent",
+		"badge_info": [],
+		"badges": [],
+		"emotes": [],
+		"name_color": "#1E90FF",
+		"message_id": "00000000-0000-4000-8000-000000000002",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}

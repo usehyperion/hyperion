@@ -1,0 +1,31 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=Viewer;emotes=;flags=;id=00000000-0000-4000-8000-000000000002;login=viewer;mod=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;user-id=22222222;user-type=;msg-id=viewermilestone;msg-param-category=watch-streak;msg-param-copoReward=350;msg-param-value=5;system-msg=Viewer\\swatched\\s5\\sconsecutive\\sstreams\\sand\\ssparked\\sa\\swatch\\sstreak! :tmi.twitch.tv USERNOTICE #hyperion :five in a row",
+	"parsed": {
+		"type": "usernotice",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender": {
+			"id": "22222222",
+			"login": "viewer",
+			"name": "Viewer"
+		},
+		"message_text": "five in a row",
+		"system_message": "Viewer watched 5 consecutive streams and sparked a watch streak!",
+		"event": {
+			"type": "watch_streak",
+			"streak": 5,
+			"points": 350
+		},
+		"event_id": "viewermilestone",
+		"badge_info": [],
+		"badges": [],
+		"emotes": [],
+		"name_color": "#1E90FF",
+		"message_id": "00000000-0000-4000-8000-000000000002",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}

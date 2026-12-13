@@ -1,0 +1,31 @@
+{
+	"raw": "@badge-info=;badges=;color=#1E90FF;display-name=AnAnonymousGifter;emotes=;flags=;id=00000000-0000-4000-8000-000000000002;login=ananonymousgifter;mod=0;room-id=11111111;subscriber=0;tmi-sent-ts=1765300000000;user-id=274598607;user-type=;msg-id=submysterygift;msg-param-mass-gift-count=5;msg-param-sub-plan=1000;system-msg=An\\sanonymous\\suser\\sis\\sgifting\\s5\\sTier\\s1\\sSubs\\sto\\sthe\\scommunity! :tmi.twitch.tv USERNOTICE #hyperion",
+	"parsed": {
+		"type": "usernotice",
+		"channel_login": "hyperion",
+		"channel_id": "11111111",
+		"sender": {
+			"id": "274598607",
+			"login": "ananonymousgifter",
+			"name": "AnAnonymousGifter"
+		},
+		"message_text": null,
+		"system_message": "An anonymous user is gifting 5 Tier 1 Subs to the community!",
+		"event": {
+			"type": "anon_sub_mystery_gift",
+			"mass_gift_count": 5,
+			"sub_plan": "1000"
+		},
+		"event_id": "submysterygift",
+		"badge_info": [],
+		"badges": [],
+		"emotes": [],
+		"name_color": "#1E90FF",
+		"message_id": "00000000-0000-4000-8000-000000000002",
+		"deleted": false,
+		"is_recent": false,
+		"source_only": null,
+		"source": null,
+		"server_timestamp": 1765300000000
+	}
+}

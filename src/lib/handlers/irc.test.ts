@@ -35,7 +35,7 @@ vi.mock(import("#lib/app.svelte.js"), () => ({
 	} as unknown as typeof app,
 }));
 
-// Generated from raw IRC lines by the backend's tests in src-tauri/src/irc/message/tests.rs.
+// Generated from raw IRC lines by the backend's tests in src-tauri/src/irc/message/fixtures.rs.
 const fixtures = import.meta.glob<IrcMessage>("../../../fixtures/irc/*.json", {
 	eager: true,
 	import: "parsed",

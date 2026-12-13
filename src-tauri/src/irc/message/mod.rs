@@ -4,6 +4,9 @@ pub(crate) mod tags;
 pub(crate) mod twitch;
 
 #[cfg(test)]
+mod fixtures;
+
+#[cfg(test)]
 mod tests;
 
 use std::fmt;
