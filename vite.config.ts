@@ -88,7 +88,6 @@ export default defineConfig({
 					{
 						cases: {
 							kebabCase: true,
-							pascalCase: true,
 						},
 					},
 				],
@@ -100,6 +99,14 @@ export default defineConfig({
 					files: ["*.svelte"],
 					rules: {
 						"import/no-self-import": "allow",
+						"unicorn/filename-case": [
+							"error",
+							{
+								cases: {
+									pascalCase: true,
+								},
+							},
+						],
 					},
 				},
 			],
