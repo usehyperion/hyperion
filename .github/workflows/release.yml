@@ -114,8 +114,6 @@ jobs:
 
           stage aarch64-apple-darwin     '*.app.tar.gz'  Hyperion-aarch64.app.tar.gz
           stage aarch64-apple-darwin     '*.dmg'         Hyperion-aarch64.dmg
-          stage x86_64-apple-darwin      '*.app.tar.gz'  Hyperion-x64.app.tar.gz
-          stage x86_64-apple-darwin      '*.dmg'         Hyperion-x64.dmg
           stage x86_64-unknown-linux-gnu '*.AppImage'    Hyperion-amd64.AppImage
           stage x86_64-unknown-linux-gnu '*.deb'         Hyperion-amd64.deb
           stage aarch64-unknown-linux-gnu '*.AppImage'   Hyperion-arm64.AppImage
@@ -138,7 +136,6 @@ jobs:
               --arg base "$1" \
               --rawfile notes release-notes.md \
               --rawfile macArm dist/Hyperion-aarch64.app.tar.gz.sig \
-              --rawfile macX64 dist/Hyperion-x64.app.tar.gz.sig \
               --rawfile appImage dist/Hyperion-amd64.AppImage.sig \
               --rawfile deb dist/Hyperion-amd64.deb.sig \
               --rawfile appImageArm dist/Hyperion-arm64.AppImage.sig \
@@ -154,8 +151,6 @@ jobs:
                 platforms: {
                   "darwin-aarch64":         entry("Hyperion-aarch64.app.tar.gz"; $macArm),
                   "darwin-aarch64-app":     entry("Hyperion-aarch64.app.tar.gz"; $macArm),
-                  "darwin-x86_64":          entry("Hyperion-x64.app.tar.gz"; $macX64),
-                  "darwin-x86_64-app":      entry("Hyperion-x64.app.tar.gz"; $macX64),
                   "linux-x86_64":           entry("Hyperion-amd64.AppImage"; $appImage),
                   "linux-x86_64-appimage":  entry("Hyperion-amd64.AppImage"; $appImage),
                   "linux-x86_64-deb":       entry("Hyperion-amd64.deb"; $deb),
@@ -208,7 +203,6 @@ jobs:
         run: |
           gh release upload "$VERSION_TAG" --clobber \
             dist/Hyperion-aarch64.dmg \
-            dist/Hyperion-x64.dmg \
             dist/Hyperion-amd64.AppImage \
             dist/Hyperion-amd64.deb \
             dist/Hyperion-arm64.AppImage \
