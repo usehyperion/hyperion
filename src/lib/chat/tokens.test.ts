@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import type { app } from "../app.svelte.js";
 import type { Chat } from "../models/chat.svelte.js";
 
-import { chatCodec } from "./tokens.js";
+import { chatCodec, typedToken } from "./tokens.js";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 
@@ -45,5 +45,23 @@ describe("chatCodec", () => {
 		const text = "@alice Kappa hi @Bob KappaPride";
 
 		expect(toText(fromText(text, codec), codec)).toBe(text);
+	});
+});
+
+describe("typedToken", () => {
+	it("converts the word before a typed space", () => {
+		expect(typedToken(chat, "hi Kappa ", 9)).toEqual({
+			token: { type: "emote", value: "Kappa", label: "Kappa" },
+			range: { start: 3, end: 9 },
+		});
+	});
+
+	it("starts the word after a token", () => {
+		expect(typedToken(chat, "\u{fffc}@alice ", 8)?.range).toEqual({ start: 1, end: 8 });
+	});
+
+	it("ignores words that aren't followed by whitespace or aren't emotes", () => {
+		expect(typedToken(chat, "Kappa", 5)).toBeUndefined();
+		expect(typedToken(chat, "hi there ", 9)).toBeUndefined();
 	});
 });

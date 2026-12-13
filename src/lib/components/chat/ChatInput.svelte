@@ -16,7 +16,7 @@
 	import type { ClassValue } from "#lib/util/styles.js";
 
 	import { Completer } from "#lib/chat/completer.svelte.js";
-	import { chatCodec, findEmote } from "#lib/chat/tokens.js";
+	import { chatCodec, findEmote, plainText, typedToken } from "#lib/chat/tokens.js";
 	import { CommandError } from "#lib/errors/command-error.js";
 	import { IconPoll, IconPrediction } from "#lib/icons.js";
 	import { dialogController, dialogs } from "#lib/shell/dialog.js";
@@ -82,6 +82,22 @@
 
 		if (details.reason !== "imperative") {
 			completer.reset();
+		}
+
+		// The value is still being committed here, so convert once it settles.
+		if (details.inputType === "insertText") {
+			queueMicrotask(convertTypedWord);
+		}
+	}
+
+	function convertTypedWord() {
+		const selection = input.editor.selection();
+		if (!selection || selection.start !== selection.end) return;
+
+		const typed = typedToken(chat, plainText(input.getValue()), selection.start);
+
+		if (typed) {
+			input.insert([typed.token, " "], { at: typed.range });
 		}
 	}
 

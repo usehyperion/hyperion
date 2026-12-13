@@ -58,6 +58,23 @@ export function plainText(value: TokenInputValue) {
 	return value.map((part) => (typeof part === "string" ? part : "\u{fffc}")).join("");
 }
 
+// Used for covering cases where text would resolve to a token but the user
+// doesn't trigger insertion
+export function typedToken(chat: Chat, text: string, caret: number) {
+	if (!/\s/.test(text.charAt(caret - 1))) {
+		return undefined;
+	}
+
+	const word =
+		text
+			.slice(0, caret - 1)
+			.split(/[\s\u{fffc}]/u)
+			.pop() ?? "";
+	const token = wordToken(chat, word);
+
+	return token ? { token, range: { start: caret - 1 - word.length, end: caret } } : undefined;
+}
+
 function wordToken(chat: Chat, word: string) {
 	if (/^@\w+$/.test(word)) {
 		const login = word.slice(1);
