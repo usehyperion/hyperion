@@ -1,25 +1,20 @@
 <script lang="ts">
 	import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/svelte/radio";
-	import { setMode, userPrefersMode } from "mode-watcher";
+
+	import { isMode, mode } from "#lib/shell/mode.svelte.ts";
 
 	const themes = [
 		{ value: "light", label: "Light" },
 		{ value: "dark", label: "Dark" },
 		{ value: "system", label: "System" },
 	] as const;
-
-	type Mode = (typeof themes)[number]["value"];
-
-	function isMode(value: string | null): value is Mode {
-		return themes.some((theme) => theme.value === value);
-	}
 </script>
 
 <div class="@container">
 	<RadioGroup
 		class="grid gap-2 @max-md:max-w-3xs @min-md:grid-cols-3"
 		aria-label="Theme"
-		bind:value={() => userPrefersMode.current, (value) => isMode(value) && setMode(value)}
+		bind:value={() => mode.preference, (value) => isMode(value) && (mode.preference = value)}
 	>
 		{#each themes as theme (theme.value)}
 			<Radio

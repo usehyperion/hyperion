@@ -2,7 +2,6 @@
 	import "../styles/app.css";
 	import { HotkeysProvider } from "@tanstack/svelte-hotkeys";
 	import { invoke } from "@tauri-apps/api/core";
-	import { ModeWatcher } from "mode-watcher";
 	import { onMount } from "svelte";
 
 	import EmoteTooltip, { provideEmoteTooltip } from "#lib/components/emote/EmoteTooltip.svelte";
@@ -10,6 +9,7 @@
 	import HintTooltip, { provideHintTooltip } from "#lib/components/ui/HintTooltip.svelte";
 	import { log } from "#lib/log.ts";
 	import { settings } from "#lib/settings.ts";
+	import { applyMode } from "#lib/shell/mode.svelte.ts";
 	import { injectTheme } from "#lib/shell/themes.ts";
 
 	const { children } = $props();
@@ -44,6 +44,10 @@
 	});
 
 	$effect(() => {
+		applyMode();
+	});
+
+	$effect(() => {
 		injectTheme(settings.state["appearance.theme"]);
 	});
 
@@ -66,8 +70,6 @@
 		}
 	}
 </script>
-
-<ModeWatcher />
 
 <div class="app-window flex h-screen flex-col overflow-hidden">
 	<TitleBar />

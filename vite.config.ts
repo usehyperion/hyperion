@@ -20,6 +20,8 @@ export default defineConfig({
 		},
 	},
 	clearScreen: false,
+	// Tests otherwise get Svelte's server build, where effects never run.
+	resolve: process.env.VITEST ? { conditions: ["browser"] } : undefined,
 	plugins: [
 		devtoolsJson(),
 		tailwindcss(),
