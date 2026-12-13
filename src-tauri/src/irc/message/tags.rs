@@ -52,7 +52,7 @@ fn encode_tag_value(raw: &str) -> String {
     output
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct IrcTags(pub FxHashMap<String, String>);
 
 impl IrcTags {
