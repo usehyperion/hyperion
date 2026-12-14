@@ -34,17 +34,13 @@ export function groupEmoteSets(sets: Iterable<EmoteSet>): EmoteGroup[] {
 			sets: new Map(),
 		}));
 
-		const existing = group.sets.get(set.name);
+		// Copied so that merging same-named sets doesn't change the provider's set.
+		const merged = group.sets.getOrInsertComputed(set.name, () => ({
+			...set,
+			emotes: [],
+		}));
 
-		group.sets.set(
-			set.name,
-			existing
-				? {
-						...existing,
-						emotes: [...existing.emotes, ...set.emotes],
-					}
-				: set,
-		);
+		merged.emotes.push(...set.emotes);
 	}
 
 	return groups
