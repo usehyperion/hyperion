@@ -59,13 +59,11 @@ export function hasPermission(command: Command, channel: Channel) {
 		return false;
 	}
 
-	const broadcaster = channel.id === app.user.id;
-
 	switch (command.permission) {
 		case "broadcaster":
-			return broadcaster;
+			return channel.id === app.user.id;
 		case "mod":
-			return broadcaster || channel.isMod;
+			return channel.isMod;
 		default:
 			return true;
 	}

@@ -5,7 +5,6 @@ export { default as IconClose } from "~icons/hugeicons/cancel-01";
 export { default as IconCopied } from "~icons/hugeicons/tick-02";
 export { default as IconCopy } from "~icons/hugeicons/copy-01";
 export { default as IconDelete } from "~icons/hugeicons/delete-02";
-export { default as IconEdit } from "~icons/hugeicons/pencil-edit-01";
 export { default as IconHide } from "~icons/hugeicons/cancel-01";
 export { default as IconLoading } from "~icons/hugeicons/loading-03";
 export { default as IconOpenFolder } from "~icons/hugeicons/folder-open";
@@ -61,14 +60,12 @@ export { default as IconChannels } from "~icons/hugeicons/live-streaming-02";
 export { default as IconEphemeral } from "~icons/hugeicons/timer-02";
 export { default as IconGuests } from "~icons/hugeicons/user-multiple";
 export { default as IconRecent } from "~icons/hugeicons/time-quarter-pass";
-export { default as IconStreamInfo } from "~icons/hugeicons/information-circle";
 export { default as IconUptime } from "~icons/hugeicons/clock-01";
 export { default as IconViewers } from "~icons/hugeicons/user-group";
 
 // Messages and message actions
 export { default as IconBan } from "~icons/hugeicons/auction";
 export { default as IconCancelReply } from "~icons/hugeicons/cancel-circle";
-export { default as IconHidden } from "~icons/hugeicons/view-off-slash";
 export { default as IconPin } from "~icons/hugeicons/pin";
 export { default as IconPinDuration } from "~icons/hugeicons/clock-01";
 export { default as IconRepliedTo } from "~icons/hugeicons/arrow-move-up-right";

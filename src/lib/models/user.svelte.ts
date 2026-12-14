@@ -215,10 +215,8 @@ export class User implements Core.User {
 	}
 
 	public async fetchRelationship(channel: Channel) {
-		const existing = this.relationships.get(channel.id);
-
-		if (existing) {
-			return existing;
+		if (this.relationships.has(channel.id)) {
+			return;
 		}
 
 		const { channelViewer, user } = await this.client.gql(relationshipQuery, {
@@ -230,7 +228,7 @@ export class User implements Core.User {
 		const rel = user?.relationship;
 
 		if (!channelViewer || !rel) {
-			return null;
+			return;
 		}
 
 		let type: RelationshipSubscription["type"] = null;
@@ -252,8 +250,6 @@ export class User implements Core.User {
 				months: rel.tenure?.months ?? null,
 			},
 		});
-
-		return rel;
 	}
 
 	/**

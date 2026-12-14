@@ -16,7 +16,6 @@ export interface RecentSearch {
 interface Storage {
 	[key: string]: unknown;
 	user: User | null;
-	accounts: User[];
 	layout: Layout | null;
 	pinned: string[];
 	recentSearches: RecentSearch[];
@@ -27,7 +26,6 @@ export const storage = new RuneStore<Storage>(
 	"storage",
 	{
 		user: null,
-		accounts: [],
 		layout: null,
 		pinned: [],
 		recentSearches: [],
