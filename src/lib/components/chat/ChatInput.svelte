@@ -13,7 +13,7 @@
 
 	import type { Chat } from "#lib/models/chat.svelte.ts";
 	import type { ClassValue } from "#lib/util/styles.ts";
-	import { Completer } from "#lib/chat/completer.svelte.ts";
+	import { Completer } from "#lib/chat/completer.ts";
 	import { chatCodec, findEmote, plainText, typedToken } from "#lib/chat/tokens.ts";
 	import { CommandError } from "#lib/errors/command-error.ts";
 	import { IconPoll, IconPrediction } from "#lib/icons.ts";

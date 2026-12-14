@@ -82,12 +82,13 @@ function isTrigger(char: string): char is Trigger {
 }
 
 export class Completer {
-	public query = "";
-	public current = $state(0);
-	public suggestions = $state<Suggestion[]>([]);
+	public suggestions: Suggestion[] = [];
 
 	readonly #chat: Chat;
 	readonly #input: TokenInputController;
+
+	#query = "";
+	#current = 0;
 
 	#options: Record<Trigger, SearchOptions<any>>;
 
@@ -160,12 +161,12 @@ export class Completer {
 	public tab(shift: boolean) {
 		if (this.suggestions.length) {
 			if (shift) {
-				this.prev();
+				this.#prev();
 			} else {
-				this.next();
+				this.#next();
 			}
 
-			this.complete();
+			this.#complete();
 		} else {
 			const { text, caret } = this.#read();
 
@@ -177,7 +178,7 @@ export class Completer {
 			this.#searchWord(text, caret);
 
 			if (this.suggestions.length) {
-				this.complete();
+				this.#complete();
 			}
 		}
 	}
@@ -198,13 +199,20 @@ export class Completer {
 		return suggestions;
 	}
 
-	public complete() {
-		const suggestion = this.suggestions[this.current];
+	public reset() {
+		this.#span = null;
+		this.#query = "";
+		this.suggestions = [];
+		this.#current = 0;
+	}
+
+	#complete() {
+		const suggestion = this.suggestions[this.#current];
 		const { text, caret } = this.#read();
 
 		// The word being completed ends at the caret. Once a suggestion was
 		// inserted, cycling replaces that instead.
-		const start = this.#span?.start ?? caret - this.query.length;
+		const start = this.#span?.start ?? caret - this.#query.length;
 		let end = this.#span?.end ?? caret;
 
 		while (/\s/.test(text.charAt(end))) {
@@ -218,19 +226,12 @@ export class Completer {
 		this.#span = { start, end: start + length + 1 };
 	}
 
-	public next() {
-		this.current = (this.current + 1) % this.suggestions.length;
+	#next() {
+		this.#current = (this.#current + 1) % this.suggestions.length;
 	}
 
-	public prev() {
-		this.current = (this.current - 1 + this.suggestions.length) % this.suggestions.length;
-	}
-
-	public reset() {
-		this.#span = null;
-		this.query = "";
-		this.suggestions = [];
-		this.current = 0;
+	#prev() {
+		this.#current = (this.#current - 1 + this.suggestions.length) % this.suggestions.length;
 	}
 
 	#read() {
@@ -251,20 +252,20 @@ export class Completer {
 		this.#span = null;
 
 		if (isTrigger(trigger)) {
-			this.query = word;
+			this.#query = word;
 			this.suggestions = this.suggest(trigger, word.slice(1));
 
 			return;
 		}
 
-		this.query = word;
+		this.#query = word;
 
-		const emotes = this.#search(this.#options[":"], this.query, true);
+		const emotes = this.#search(this.#options[":"], this.#query, true);
 		const names = new Set(emotes.map((suggestion) => suggestion.value));
 
 		this.suggestions = [
 			...emotes,
-			...this.#search(this.#options["@"], this.query, true).filter(
+			...this.#search(this.#options["@"], this.#query, true).filter(
 				(suggestion) => !names.has(suggestion.value),
 			),
 		];

@@ -14,7 +14,7 @@
 		CommandSuggestion,
 		EmoteSuggestion,
 		UserSuggestion,
-	} from "#lib/chat/completer.svelte.ts";
+	} from "#lib/chat/completer.ts";
 	import { emoteContent, mentionToken } from "#lib/chat/tokens.ts";
 
 	import Avatar from "./ui/Avatar.svelte";

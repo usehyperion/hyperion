@@ -12,7 +12,7 @@ import type { app } from "../app.svelte.ts";
 import type { Chat } from "../models/chat.svelte.ts";
 import type { Viewer } from "../models/viewer.svelte.ts";
 import type { settings } from "../settings.ts";
-import { Completer } from "./completer.svelte.ts";
+import { Completer } from "./completer.ts";
 import { chatCodec } from "./tokens.ts";
 
 vi.mock(import("@tauri-apps/plugin-os"));
