@@ -37,89 +37,80 @@ export class Stream {
 	}
 
 	/**
-	 * Creates a stream along with the guests of its Stream Together session if one is active.
-	 */
-	public static from(channelId: string, data: StreamSource) {
-		const stream = new Stream(channelId, data);
-
-		for (const { user } of data.channel?.guestStarSessionCall?.guests ?? []) {
-			if (user.id === channelId) {
-				continue;
-			}
-
-			stream.guests.set(user.id, {
-				...user,
-				viewers: user.stream?.viewersCount ?? null,
-			});
-		}
-
-		return stream;
-	}
-
-	/**
-	 * The image the channel shows while it's offline; `null` if it hasn't set one.
-	 */
-	public readonly offlineImageUrl: string | null;
-
-	/**
 	 * The users participating in the Stream Together session if there is one active. Always empty
 	 * while offline.
 	 */
 	public readonly guests = new SvelteMap<string, Guest>();
 
+	/**
+	 * The image the channel shows while it's offline; `null` if it hasn't set one.
+	 */
+	public offlineImageUrl = $state<string | null>(null);
+
 	public loaded = $state(true);
 
-	public live: boolean;
-	public title: string;
+	public live = $state(false);
+	public title = $state("Untitled");
 
 	/**
 	 * `null` if the channel hasn't set a category.
 	 */
-	public game: Game | null;
+	public game = $state<Game | null>(null);
 
 	/**
 	 * The date the current stream started, or the most recent one while offline; `null` if the
 	 * channel has never streamed.
 	 */
-	public startedAt: Date | null;
+	public startedAt = $state<Date | null>(null);
 
 	/**
 	 * Always empty while offline.
 	 */
-	public tags: string[];
+	public tags = $state<string[]>([]);
 
 	/**
 	 * A preview of the stream. Always `null` while offline.
 	 */
-	public thumbnailUrl: string | null;
+	public thumbnailUrl = $state<string | null>(null);
 
 	/**
 	 * Always `0` while offline.
 	 */
-	public viewers: number;
+	public viewers = $state(0);
 
-	private constructor(
+	public constructor(
 		public readonly channelId: string,
 		data: StreamSource,
 	) {
+		this.update(data);
+	}
+
+	public update(data: StreamSource) {
 		const { stream, broadcastSettings: settings } = data;
 
 		const game = stream ? stream.game : settings?.game;
 		const startedAt = stream?.createdAt ?? data.lastBroadcast?.startedAt;
 
-		this.live = $state(!!stream);
-		this.title = $state((stream ? stream.title : settings?.title) || "Untitled");
-		this.game = $state(game ? { slug: game.slug ?? "", name: game.displayName } : null);
-		this.startedAt = $state(startedAt ? new Date(startedAt) : null);
-
-		this.tags = $state(
-			stream?.freeformTags?.flatMap((tag) => (tag.name ? [tag.name] : [])) ?? [],
-		);
-
-		this.thumbnailUrl = $state(stream?.previewImageURL ?? null);
+		this.loaded = true;
+		this.live = !!stream;
+		this.title = (stream ? stream.title : settings?.title) || "Untitled";
+		this.game = game ? { slug: game.slug ?? "", name: game.displayName } : null;
+		this.startedAt = startedAt ? new Date(startedAt) : null;
+		this.tags = stream?.freeformTags?.flatMap((tag) => (tag.name ? [tag.name] : [])) ?? [];
+		this.thumbnailUrl = stream?.previewImageURL ?? null;
 		this.offlineImageUrl = data.offlineImageURL || null;
+		this.viewers = stream?.viewersCount ?? 0;
 
-		this.viewers = $state(stream?.viewersCount ?? 0);
+		this.guests.clear();
+
+		for (const { user } of data.channel?.guestStarSessionCall?.guests ?? []) {
+			if (user.id !== this.channelId) {
+				this.guests.set(user.id, {
+					...user,
+					viewers: user.stream?.viewersCount ?? null,
+				});
+			}
+		}
 	}
 
 	/**

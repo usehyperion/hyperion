@@ -25,6 +25,7 @@ import { channelEvents } from "#lib/plugins/registry.ts";
 import { settings } from "#lib/settings.ts";
 import { storage } from "#lib/shell/stores.ts";
 
+import type { StreamSource } from "./stream.svelte";
 import type { User } from "./user.svelte";
 import { Chat } from "./chat.svelte";
 import { Poll } from "./poll.svelte";
@@ -68,7 +69,7 @@ export class Channel implements Core.Channel {
 	/**
 	 * The channel's stream, which is offline and empty until it's loaded.
 	 */
-	public stream: Stream;
+	public readonly stream: Stream;
 
 	/**
 	 * The poll associated with the channel if one is currently active.
@@ -103,10 +104,10 @@ export class Channel implements Core.Channel {
 	public constructor(
 		public readonly client: TwitchClient,
 		public readonly user: User,
-		stream?: Stream,
+		stream?: StreamSource,
 	) {
 		this.id = user.id;
-		this.stream = $state(stream ?? Stream.empty(user.id));
+		this.stream = stream ? new Stream(user.id, stream) : Stream.empty(user.id);
 
 		this.chat = new Chat(this);
 		this.badges = new ChannelBadgeManager(this);
@@ -242,7 +243,7 @@ export class Channel implements Core.Channel {
 		const { user } = await this.client.gql(streamQuery, { id: this.id });
 
 		if (user) {
-			this.stream = Stream.from(this.id, user);
+			this.stream.update(user);
 		} else {
 			this.stream.end();
 		}

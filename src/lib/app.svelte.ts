@@ -293,7 +293,7 @@ class App {
 			const channel = this.channels.get(user.id);
 
 			if (channel) {
-				channel.stream = stream;
+				channel.stream.update(stream);
 			} else {
 				this.channels.add(user, stream);
 			}

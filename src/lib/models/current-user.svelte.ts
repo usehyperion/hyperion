@@ -16,13 +16,13 @@ import { log } from "#lib/log.ts";
 import { emoteProviders } from "#lib/plugins/registry.ts";
 import { latest, once } from "#lib/util/resource.ts";
 
-import { Stream } from "./stream.svelte";
+import type { StreamSource } from "./stream.svelte";
 import { User } from "./user.svelte";
 import { Whisper } from "./whisper.svelte";
 
 export interface Followed {
 	user: User;
-	stream: Stream;
+	stream: StreamSource;
 }
 
 async function fetchFollowing(client: TwitchClient, id: string) {
@@ -167,7 +167,7 @@ export class CurrentUser extends User {
 	#toFollowed(data: FollowedData): Followed[] {
 		return data.map((followed) => ({
 			user: this.client.users.from(followed),
-			stream: Stream.from(followed.id, followed),
+			stream: followed,
 		}));
 	}
 

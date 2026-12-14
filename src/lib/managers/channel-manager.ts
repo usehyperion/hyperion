@@ -1,10 +1,10 @@
 import { SvelteMap } from "svelte/reactivity";
 
+import type { StreamSource } from "#lib/models/stream.svelte.ts";
 import type { User } from "#lib/models/user.svelte.ts";
 import type { TwitchClient } from "#lib/twitch/client.ts";
 import { searchSuggestionsQuery, streamsQuery } from "#lib/graphql/twitch.ts";
 import { Channel } from "#lib/models/channel.svelte.ts";
-import { Stream } from "#lib/models/stream.svelte.ts";
 import { chunk } from "#lib/util/index.ts";
 
 export class ChannelManager extends SvelteMap<string, Channel> {
@@ -34,7 +34,7 @@ export class ChannelManager extends SvelteMap<string, Channel> {
 		return this.values().find((c) => c.user.username === login);
 	}
 
-	public add(user: User, stream?: Stream) {
+	public add(user: User, stream?: StreamSource) {
 		const channel = new Channel(this.client, user, stream);
 		this.set(channel.id, channel);
 
@@ -91,7 +91,7 @@ export class ChannelManager extends SvelteMap<string, Channel> {
 			const user = users.get(channel.id);
 
 			if (user) {
-				channel.stream = Stream.from(user.id, user);
+				channel.stream.update(user);
 			} else {
 				channel.stream.end();
 			}
