@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
+import type { LoadContext } from "#lib/util/load-map.ts";
 import { log } from "#lib/log.ts";
 
 import { DAY, HOUR } from "./util/time.ts";
@@ -89,6 +90,25 @@ export async function revalidate<T>(
 		});
 
 	return entry.data;
+}
+
+/**
+ * Loads the entries of a {@linkcode LoadMap} through the cache, updating the map when stale entries
+ * are refetched.
+ */
+export async function revalidateEntries<K, V, T>(
+	key: string,
+	ctx: LoadContext<K, V>,
+	fetcher: (signal: AbortSignal) => Promise<T>,
+	toEntries: (data: T) => Iterable<readonly [K, V]>,
+) {
+	const data = await revalidate(key, () => fetcher(ctx.signal), {
+		force: ctx.force,
+		signal: ctx.signal,
+		onRevalidate: (data) => ctx.update(toEntries(data)),
+	});
+
+	return toEntries(data);
 }
 
 function versioned(key: string) {

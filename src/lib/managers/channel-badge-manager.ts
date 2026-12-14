@@ -11,18 +11,13 @@ export class ChannelBadgeManager extends LoadMap<string, Badge> {
 		super();
 	}
 
-	protected async load(ctx: LoadContext<string, Badge>) {
-		const badges = await cache.revalidate(
+	protected load(ctx: LoadContext<string, Badge>) {
+		return cache.revalidateEntries(
 			`badges:${this.channel.id}`,
-			() => this.#fetch(ctx.signal),
-			{
-				force: ctx.force,
-				signal: ctx.signal,
-				onRevalidate: (badges) => ctx.update(toEntries(badges)),
-			},
+			ctx,
+			(signal) => this.#fetch(signal),
+			toEntries,
 		);
-
-		return toEntries(badges);
 	}
 
 	async #fetch(signal: AbortSignal) {

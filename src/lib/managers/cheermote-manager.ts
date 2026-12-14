@@ -13,18 +13,13 @@ export class CheermoteManager extends LoadMap<string, Cheermote> {
 		super();
 	}
 
-	protected async load(ctx: LoadContext<string, Cheermote>) {
-		const cheermotes = await cache.revalidate(
+	protected load(ctx: LoadContext<string, Cheermote>) {
+		return cache.revalidateEntries(
 			`cheermotes:${this.channel.id}`,
-			() => this.#fetch(ctx.signal),
-			{
-				force: ctx.force,
-				signal: ctx.signal,
-				onRevalidate: (cheermotes) => ctx.update(toEntries(cheermotes)),
-			},
+			ctx,
+			(signal) => this.#fetch(signal),
+			toEntries,
 		);
-
-		return toEntries(cheermotes);
 	}
 
 	async #fetch(signal: AbortSignal) {
