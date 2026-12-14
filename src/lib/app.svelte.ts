@@ -235,7 +235,7 @@ class App {
 	/**
 	 * Focuses the first pane and joins its active channel.
 	 */
-	public async restoreLayout() {
+	public async resumeLayout() {
 		// Only on launch; afterwards the layout is already live.
 		if (!this.splits.root || this.splits.focusedPaneId) {
 			return;

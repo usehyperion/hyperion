@@ -15,7 +15,7 @@
 
 	onMount(async () => {
 		await app.user?.loadEmoteSets();
-		await app.restoreLayout();
+		await app.resumeLayout();
 
 		loading = false;
 	});
