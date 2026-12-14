@@ -6,7 +6,7 @@ import { defineHandler } from "../helper";
 export default defineHandler("irc", {
 	name: "clearmsg",
 	handle(data) {
-		const channel = app.channels.getByLogin(data.channel_login);
+		const channel = app.channels.get(data.channel_id);
 
 		if (!channel) {
 			return;
