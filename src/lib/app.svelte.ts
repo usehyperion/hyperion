@@ -20,6 +20,7 @@ import { storage } from "./shell/stores";
 import { SplitController } from "./splits/controller.svelte";
 import { firstLeaf } from "./splits/tree";
 import { TwitchClient } from "./twitch/client";
+import { shared } from "./util/resource";
 
 /**
  * The account the backend signed in with after the user logged in on Twitch.
@@ -60,11 +61,13 @@ class App {
 	 */
 	public readonly badges = new BadgeManager(this.twitch);
 
+	public readonly connect = shared(() => this.#connectUntilReady());
+
 	public user = $state<CurrentUser | null>(null);
 
-	#ending: Promise<void> | null = null;
+	readonly #endSession = shared(() => this.#teardown());
+
 	#connected = false;
-	#connecting: Promise<void> | null = null;
 	#ready = Promise.withResolvers<void>();
 
 	/**
@@ -274,12 +277,6 @@ class App {
 		this.channels.delete(channel.id);
 	}
 
-	public connect() {
-		return (this.#connecting ??= this.#connectUntilReady().finally(() => {
-			this.#connecting = null;
-		}));
-	}
-
 	/**
 	 * Adds the followed channels that aren't known yet and updates whether the known ones are live.
 	 * Channels that are no longer followed are removed unless they're in use.
@@ -365,12 +362,6 @@ class App {
 		this.channels.clear();
 		this.emotes.clear();
 		this.badges.clear();
-	}
-
-	#endSession() {
-		return (this.#ending ??= this.#teardown().finally(() => {
-			this.#ending = null;
-		}));
 	}
 
 	async #teardown() {

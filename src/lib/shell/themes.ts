@@ -4,6 +4,8 @@ import * as fs from "@tauri-apps/plugin-fs";
 import { SvelteMap } from "svelte/reactivity";
 import * as v from "valibot";
 
+import { once } from "#lib/util/resource.ts";
+
 import { log } from "../log";
 
 const MANIFEST_FILE = "manifest.json";
@@ -69,8 +71,6 @@ function displayText(max: number) {
 	);
 }
 
-let themesDir: Promise<string> | undefined;
-
 async function loadThemesDir() {
 	const dir = await join(await appConfigDir(), "themes");
 
@@ -81,17 +81,8 @@ async function loadThemesDir() {
 	return dir;
 }
 
-export function getThemesDir() {
-	// Cache the promise rather than the value so concurrent callers share one
-	// mkdir instead of racing each other.
-	themesDir ??= loadThemesDir().catch((error) => {
-		themesDir = undefined;
-
-		throw error;
-	});
-
-	return themesDir;
-}
+// Shared so that concurrent callers don't race each other creating it.
+export const getThemesDir = once(loadThemesDir);
 
 async function inspect(path: string) {
 	const info = await fs.lstat(path);
