@@ -8,7 +8,7 @@
 	import { app } from "#lib/app.svelte.ts";
 	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.ts";
 	import { createChannelMenu } from "#lib/menus/channel-menu.ts";
-	import { useSidebar } from "#lib/shell/sidebar.svelte.ts";
+	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
 	import { openMenu } from "#lib/util/index.ts";
 
 	import GuestList from "../stream/GuestList.svelte";
@@ -26,8 +26,6 @@
 	}
 
 	const { channel, index }: Props = $props();
-
-	const sidebar = useSidebar();
 
 	const data = $derived({
 		kind: "channel",

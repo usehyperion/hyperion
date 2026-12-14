@@ -8,11 +8,9 @@
 		ScrollAreaViewport,
 	} from "@ui-sdk/svelte/scroll-area";
 
-	import { useSidebar } from "#lib/shell/sidebar.svelte.ts";
+	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
 
 	import ChannelList from "./channel/ChannelList.svelte";
-
-	const sidebar = useSidebar();
 
 	createHotkey("Mod+B", () => sidebar.toggle());
 </script>

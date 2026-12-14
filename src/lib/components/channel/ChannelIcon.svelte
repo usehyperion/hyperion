@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import { IconGuests } from "#lib/icons.ts";
-	import { useSidebar } from "#lib/shell/sidebar.svelte.ts";
+	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
 
 	import Avatar from "../ui/Avatar.svelte";
 
@@ -10,8 +10,6 @@
 	}
 
 	const { channel }: Props = $props();
-
-	const sidebar = useSidebar();
 </script>
 
 <div class="relative size-8 shrink-0">

@@ -17,8 +17,4 @@ class Sidebar {
 	}
 }
 
-let instance: Sidebar | undefined;
-
-export function useSidebar(): Sidebar {
-	return (instance ??= new Sidebar());
-}
+export const sidebar = new Sidebar();

@@ -10,7 +10,7 @@
 	import { app } from "#lib/app.svelte.ts";
 	import { IconSearch, IconSettings, IconSidebar, IconUpdate, IconWhispers } from "#lib/icons.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
-	import { useSidebar } from "#lib/shell/sidebar.svelte.ts";
+	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
 	import { updater } from "#lib/shell/updater.svelte.ts";
 	import { platform } from "#lib/util/index.ts";
 
@@ -22,7 +22,6 @@
 
 	type ControlType = "minimize" | "maximize" | "close";
 
-	const sidebar = useSidebar();
 	const currentWindow = getCurrentWindow();
 
 	let unlisten: UnlistenFn | undefined;
