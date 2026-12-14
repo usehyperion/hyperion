@@ -103,7 +103,9 @@ function createContext(plugin: InstalledPlugin, disposers: Dispose[]): PluginCon
 		},
 		async fetchUser(channel, userId) {
 			const known = app.channels.get(channel.id);
-			const viewer = await known?.viewers.fetch(userId).catch(() => null);
+			const viewer = await known?.viewers
+				.fetch(userId)
+				.catch(log.swallow(`Failed to fetch user ${userId}`, "warn"));
 
 			return viewer?.user ?? null;
 		},
