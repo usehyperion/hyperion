@@ -159,13 +159,6 @@ export class ChatterList {
 	}
 
 	#merge(roles: Map<string, ChatterRole> | null) {
-		// Index cached users once rather than scanning the cache per chatter.
-		const users = new Map<string, User>();
-
-		for (const user of this.channel.client.users.values()) {
-			users.set(user.username, user);
-		}
-
 		const merged = new Map<string, Chatter>();
 
 		if (roles) {
@@ -175,7 +168,7 @@ export class ChatterList {
 				merged.set(login, {
 					login,
 					role: roleOf(base, viewer),
-					user: viewer?.user ?? users.get(login),
+					user: viewer?.user ?? this.channel.client.users.getByLogin(login),
 					viewer,
 				});
 			}

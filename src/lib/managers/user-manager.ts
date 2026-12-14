@@ -1,5 +1,3 @@
-import { SvelteMap } from "svelte/reactivity";
-
 import type { User as ApiUser } from "#lib/graphql/twitch.ts";
 import type { TwitchClient } from "#lib/twitch/client.ts";
 import { ApiError } from "#lib/errors/api-error.ts";
@@ -16,7 +14,8 @@ export interface UserFetchOptions {
 	by?: "id" | "login";
 }
 
-export class UserManager extends SvelteMap<string, User> {
+export class UserManager extends Map<string, User> {
+	readonly #logins = new Map<string, User>();
 	readonly #avatarsInFlight = new Set<string>();
 
 	public constructor(public readonly client: TwitchClient) {
@@ -24,11 +23,17 @@ export class UserManager extends SvelteMap<string, User> {
 	}
 
 	public from(data: ApiUser) {
-		return this.getOrInsertComputed(data.id, () => new User(this.client, data));
+		const user = this.getOrInsertComputed(data.id, () => new User(this.client, data));
+		this.#logins.set(user.username, user);
+
+		return user;
 	}
 
 	public getByLogin(login: string) {
-		return this.values().find((user) => user.username === login);
+		const user = this.#logins.get(login);
+
+		// Indexed under the login they had when added, which may have changed.
+		return user?.username === login ? user : undefined;
 	}
 
 	/**
