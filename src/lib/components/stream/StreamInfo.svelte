@@ -23,7 +23,7 @@
 			return "Offline";
 		}
 
-		return `Last live ${dayjs(stream.startedAt).from(everyMinute.now)}`;
+		return `Last stream started ${dayjs(stream.startedAt).from(everyMinute.now)}`;
 	});
 </script>
 

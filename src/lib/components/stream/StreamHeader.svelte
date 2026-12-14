@@ -19,7 +19,7 @@
 	let header = $state<HTMLElement | null>(null);
 
 	const stream = $derived(channel.stream);
-	const lastLive = $derived(
+	const lastStarted = $derived(
 		stream.startedAt ? dayjs(stream.startedAt).from(everyMinute.now) : "",
 	);
 
@@ -79,12 +79,12 @@
 				>
 					<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
 
-					<span class="sr-only">Last live</span>
-					{lastLive}
+					<span class="sr-only">Last stream started</span>
+					{lastStarted}
 				</div>
 			{/snippet}
 
-			{dayjs(stream.startedAt).format("[Last live] LLL")}
+			{dayjs(stream.startedAt).format("[Last stream started] LLL")}
 		</Tooltip>
 	{/if}
 
