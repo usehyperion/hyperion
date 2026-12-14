@@ -46,8 +46,10 @@ export default defineHandler("pubsub", {
 
 		const { treatment, target_user_id, updated_by, ban_evasion_evaluation } = payload.data;
 
-		const viewer = await channel.viewers.fetch(target_user_id);
-		const moderator = await channel.viewers.fetch(updated_by.id);
+		const [viewer, moderator] = await Promise.all([
+			channel.viewers.fetch(target_user_id),
+			channel.viewers.fetch(updated_by.id),
+		]);
 
 		let previous: (typeof TREATMENT_NAMES)[keyof typeof TREATMENT_NAMES] = null;
 

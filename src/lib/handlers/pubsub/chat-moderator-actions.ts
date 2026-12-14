@@ -1,3 +1,4 @@
+import type { Channel } from "#lib/models/channel.svelte.ts";
 import { app } from "#lib/app.svelte.ts";
 import BanStatus from "#lib/components/message/events/BanStatus.svelte";
 import Clear from "#lib/components/message/events/Clear.svelte";
@@ -11,6 +12,10 @@ import Warn from "#lib/components/message/events/Warn.svelte";
 import WarnAck from "#lib/components/message/events/WarnAck.svelte";
 
 import { defineHandler } from "../helper";
+
+function fetchBoth(channel: Channel, targetId: string, moderatorId: string) {
+	return Promise.all([channel.viewers.fetch(targetId), channel.viewers.fetch(moderatorId)]);
+}
 
 function modeName(action: string) {
 	if (action.startsWith("emote")) {
@@ -50,10 +55,15 @@ export default defineHandler("pubsub", {
 			return;
 		}
 
-		const moderator = await channel.viewers.fetch(payload.data.created_by_user_id);
+		// Fetched within each case so that unhandled actions don't cost a lookup.
+		const moderatorId = payload.data.created_by_user_id;
 
 		if (payload.type === "moderator_added" || payload.type === "vip_added") {
-			const viewer = await channel.viewers.fetch(payload.data.target_user_id);
+			const [viewer, moderator] = await fetchBoth(
+				channel,
+				payload.data.target_user_id,
+				moderatorId,
+			);
 
 			if (payload.type === "moderator_added") {
 				viewer.moderator = true;
@@ -81,7 +91,7 @@ export default defineHandler("pubsub", {
 				chat.event(Mode, {
 					mode: modeName(action.moderation_action),
 					enabled: !action.moderation_action.includes("off"),
-					moderator,
+					moderator: await channel.viewers.fetch(moderatorId),
 				});
 
 				break;
@@ -93,7 +103,7 @@ export default defineHandler("pubsub", {
 					mode: "follower-only",
 					enabled: action.moderation_action === "followers",
 					seconds: action.args ? Number(action.args[0]) * 60 : undefined,
-					moderator,
+					moderator: await channel.viewers.fetch(moderatorId),
 				});
 
 				break;
@@ -105,7 +115,7 @@ export default defineHandler("pubsub", {
 					mode: "slow",
 					enabled: action.moderation_action === "slow",
 					seconds: action.args ? Number(action.args[0]) : undefined,
-					moderator,
+					moderator: await channel.viewers.fetch(moderatorId),
 				});
 
 				break;
@@ -113,13 +123,17 @@ export default defineHandler("pubsub", {
 
 			case "clear": {
 				chat.deleteMessages();
-				chat.event(Clear, { moderator });
+				chat.event(Clear, { moderator: await channel.viewers.fetch(moderatorId) });
 
 				break;
 			}
 
 			case "delete": {
-				const viewer = await channel.viewers.fetch(action.target_user_id);
+				const [viewer, moderator] = await fetchBoth(
+					channel,
+					action.target_user_id,
+					moderatorId,
+				);
 
 				chat.event(Delete, {
 					text: action.args[1],
@@ -131,7 +145,11 @@ export default defineHandler("pubsub", {
 			}
 
 			case "timeout": {
-				const viewer = await channel.viewers.fetch(action.target_user_id);
+				const [viewer, moderator] = await fetchBoth(
+					channel,
+					action.target_user_id,
+					moderatorId,
+				);
 
 				chat.deleteMessages(action.target_user_id);
 
@@ -146,7 +164,11 @@ export default defineHandler("pubsub", {
 			}
 
 			case "untimeout": {
-				const viewer = await channel.viewers.fetch(action.target_user_id);
+				const [viewer, moderator] = await fetchBoth(
+					channel,
+					action.target_user_id,
+					moderatorId,
+				);
 
 				chat.event(Untimeout, { viewer, moderator });
 
@@ -156,7 +178,11 @@ export default defineHandler("pubsub", {
 			case "ban":
 			case "unban": {
 				const banned = action.moderation_action === "ban";
-				const viewer = await channel.viewers.fetch(action.target_user_id);
+				const [viewer, moderator] = await fetchBoth(
+					channel,
+					action.target_user_id,
+					moderatorId,
+				);
 
 				if (banned) {
 					chat.deleteMessages(action.target_user_id);
@@ -173,7 +199,11 @@ export default defineHandler("pubsub", {
 			}
 
 			case "warn": {
-				const viewer = await channel.viewers.fetch(action.target_user_id);
+				const [viewer, moderator] = await fetchBoth(
+					channel,
+					action.target_user_id,
+					moderatorId,
+				);
 
 				chat.event(Warn, {
 					reasons: action.args.slice(1),
@@ -193,7 +223,11 @@ export default defineHandler("pubsub", {
 			}
 
 			case "unmod": {
-				const viewer = await channel.viewers.fetch(action.target_user_id);
+				const [viewer, moderator] = await fetchBoth(
+					channel,
+					action.target_user_id,
+					moderatorId,
+				);
 				viewer.moderator = false;
 
 				if (viewer.id === app.user?.id) {

@@ -30,8 +30,10 @@ export default defineHandler("pubsub", {
 				}
 			}
 
-			const viewer = await channel.viewers.fetch(message.sender.user_id);
-			const moderator = await channel.viewers.fetch(resolver_id);
+			const [viewer, moderator] = await Promise.all([
+				channel.viewers.fetch(message.sender.user_id),
+				channel.viewers.fetch(resolver_id),
+			]);
 
 			channel.chat.event(AutoMod, {
 				status: status.toLowerCase(),

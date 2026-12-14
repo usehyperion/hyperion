@@ -28,8 +28,10 @@ export default defineHandler("pubsub", {
 		}
 		announced.set(raid.id, state);
 
-		const moderator = await channel.viewers.fetch(raid.creator_id);
-		const user = await channel.client.users.fetch(raid.target_id);
+		const [moderator, user] = await Promise.all([
+			channel.viewers.fetch(raid.creator_id),
+			channel.client.users.fetch(raid.target_id),
+		]);
 
 		if (payload.type === "raid_cancel_v2") {
 			channel.chat.event(Unraid, { user, moderator });
