@@ -11,7 +11,7 @@
 				"schemas": [
 					{
 						"name": "twitch",
-						"schema": "https://twitch-gql-schema.up.railway.app/graphql",
+						"schema": "https://twinkle.usehyperion.app/gql",
 						"tadaOutputLocation": "./src/lib/graphql/gql-env.d.ts",
 						"tadaTurboLocation": "./src/lib/graphql/gql-cache.d.ts"
 					}
