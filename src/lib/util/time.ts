@@ -9,25 +9,25 @@ export function formatDuration(seconds: number) {
 
 	const parts: string[] = [];
 
-	const days = Math.floor(seconds / 86400);
+	const days = Math.floor(seconds / DAY);
 
 	if (days) {
 		parts.push(`${days}d`);
-		seconds %= 86400;
+		seconds %= DAY;
 	}
 
-	const hours = Math.floor(seconds / 3600);
+	const hours = Math.floor(seconds / HOUR);
 
 	if (hours) {
 		parts.push(`${hours}h`);
-		seconds %= 3600;
+		seconds %= HOUR;
 	}
 
-	const minutes = Math.floor(seconds / 60);
+	const minutes = Math.floor(seconds / MINUTE);
 
 	if (minutes) {
 		parts.push(`${minutes}m`);
-		seconds %= 60;
+		seconds %= MINUTE;
 	}
 
 	if (seconds) {
