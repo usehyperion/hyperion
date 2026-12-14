@@ -4,7 +4,7 @@
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 	import type { User } from "#lib/models/user.svelte.ts";
 
-	import UserCard from "./UserCard.svelte";
+	import UserCard, { openUserCardPopout } from "./UserCard.svelte";
 
 	interface Props {
 		message: UserMessage;
@@ -20,8 +20,6 @@
 
 	const controller = createPopoverController();
 
-	let card = $state<UserCard>();
-
 	const user = $derived(mention ?? message.author);
 	const defaultProps = $derived({
 		class: "font-semibold wrap-break-word disabled:cursor-default",
@@ -31,12 +29,12 @@
 	});
 
 	function onclick(event: MouseEvent) {
-		if (!event.shiftKey || !card) {
+		if (!event.shiftKey) {
 			return;
 		}
 
 		event.preventDefault();
-		card.popOut(user, message.channel);
+		openUserCardPopout(user, message.channel);
 	}
 </script>
 
@@ -59,5 +57,5 @@
 {/if}
 
 {#if !nested}
-	<UserCard {controller} {user} channel={message.channel} bind:this={card} />
+	<UserCard {controller} {user} channel={message.channel} />
 {/if}
