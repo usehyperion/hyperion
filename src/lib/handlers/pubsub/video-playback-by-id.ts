@@ -13,6 +13,12 @@ export default defineChannelHandler("pubsub", {
 				return;
 			}
 
+			case "viewcount": {
+				channel.stream.viewers = data.viewers ?? channel.stream.viewers;
+
+				return;
+			}
+
 			case "stream-down": {
 				channel.stream.end();
 				channel.chat.setPin(null);
