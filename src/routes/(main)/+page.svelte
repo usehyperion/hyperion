@@ -10,7 +10,6 @@
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconChat, IconLoading } from "#lib/icons.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
-	import { createPane } from "#lib/splits/tree.ts";
 
 	let loading = $state(true);
 
@@ -21,13 +20,7 @@
 		loading = false;
 	});
 
-	createHotkey("Mod+T", () => {
-		if (app.splits.focused) {
-			app.splits.split(app.splits.focused.id, "right");
-		} else {
-			app.splits.root = createPane();
-		}
-	});
+	createHotkey("Mod+T", () => app.splits.split(null, "right"));
 
 	createHotkey("Mod+W", async () => {
 		const pane = app.splits.focused;
