@@ -108,7 +108,7 @@
 		>
 			<IconViewers class="text-fg-faint" aria-hidden="true" />
 
-			<NumberFlow value={channel.stream?.viewers ?? 0} />
+			<NumberFlow value={channel.stream.viewers} />
 			<span class="sr-only">viewers</span>
 		</Button>
 	{/snippet}

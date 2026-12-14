@@ -30,9 +30,7 @@
 </script>
 
 <div class="channel flex h-full flex-col" data-channel={channel.user.username}>
-	{#if channel.stream}
-		<StreamHeader {channel} stream={channel.stream} />
-	{/if}
+	<StreamHeader {channel} />
 
 	<div class="chat-container relative grow">
 		<LiveNotices {chat} />

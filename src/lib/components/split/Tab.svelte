@@ -61,7 +61,7 @@
 >
 	{#if channel}
 		<img
-			class={["tab-avatar size-4 shrink-0 rounded-full", !channel.stream && "grayscale"]}
+			class={["tab-avatar size-4 shrink-0 rounded-full", !channel.stream.live && "grayscale"]}
 			src={channel.user.avatarUrl}
 			alt=""
 			width="150"

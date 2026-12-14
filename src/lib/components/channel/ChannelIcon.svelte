@@ -19,7 +19,7 @@
 		class={[
 			"channel-icon ease size-8 transition-opacity duration-200",
 			sidebar.collapsed && "opacity-0",
-			!channel.stream && "grayscale",
+			!channel.stream.live && "grayscale",
 		]}
 		src={channel.user.avatarUrl}
 		alt={channel.user.displayName}
@@ -28,7 +28,7 @@
 		draggable="false"
 	/>
 
-	{#if !sidebar.collapsed && channel.stream?.guests.size}
+	{#if !sidebar.collapsed && channel.stream.guests.size}
 		<div
 			class="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line"
 		>

@@ -14,8 +14,7 @@
 
 	const { tooltip = false, channel }: Props = $props();
 
-	// Only rendered for channels that are live.
-	const stream = $derived(channel.stream!);
+	const stream = $derived(channel.stream);
 	const guests = $derived([...stream.guests.values()]);
 </script>
 

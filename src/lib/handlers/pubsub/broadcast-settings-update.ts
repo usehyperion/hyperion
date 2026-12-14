@@ -27,12 +27,8 @@ export default defineHandler("pubsub", {
 			channel.chat.notice(`The stream game has been updated to "${data.game}"`);
 		}
 
-		if (!channel.stream) {
-			return;
-		}
-
 		channel.stream.title = data.status;
-		channel.stream.game = { slug: "", name: data.game };
+		channel.stream.game = data.game ? { slug: "", name: data.game } : null;
 
 		// Update any data that the event doesn't send
 		await channel

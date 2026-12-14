@@ -22,7 +22,7 @@ import { Whisper } from "./whisper.svelte";
 
 export interface Followed {
 	user: User;
-	stream: Stream | null;
+	stream: Stream;
 }
 
 async function fetchFollowing(client: TwitchClient, id: string) {
@@ -167,9 +167,7 @@ export class CurrentUser extends User {
 	#toFollowed(data: FollowedData): Followed[] {
 		return data.map((followed) => ({
 			user: this.client.users.from(followed),
-			stream: followed.stream
-				? Stream.from(followed.id, followed.stream, followed.channel)
-				: null,
+			stream: Stream.from(followed.id, followed),
 		}));
 	}
 

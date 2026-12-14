@@ -35,7 +35,7 @@ export default command({
 		VOD_NOT_READY: "The broadcast's VOD is not ready yet.",
 	}),
 	async exec(args, channel) {
-		if (!channel.stream) {
+		if (!channel.stream.live) {
 			throw new CommandError(CommandError.CHANNEL_MUST_BE_LIVE);
 		}
 

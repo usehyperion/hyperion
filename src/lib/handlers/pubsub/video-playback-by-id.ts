@@ -21,7 +21,7 @@ export default defineHandler("pubsub", {
 			}
 
 			case "stream-down": {
-				channel.stream = null;
+				channel.stream.end();
 				channel.chat.setPin(null);
 				channel.chat.event(StreamStatus, { channel, online: false });
 

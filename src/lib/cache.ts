@@ -4,7 +4,7 @@ import { log } from "#lib/log.ts";
 
 import { DAY, HOUR } from "./util/time.ts";
 
-const VERSION = 1;
+const VERSION = 2;
 
 export const DEFAULT_TTL = 30 * DAY;
 

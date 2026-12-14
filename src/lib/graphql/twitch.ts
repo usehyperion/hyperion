@@ -23,6 +23,22 @@ const badgeDetailsFragment = gql(`
 	}
 `);
 
+const broadcastDetailsFragment = gql(`
+	fragment BroadcastDetails on User {
+		broadcastSettings {
+			title
+			game {
+				slug
+				displayName
+			}
+		}
+		lastBroadcast {
+			startedAt
+		}
+		offlineImageURL
+	}
+`);
+
 const cheermoteDetailsFragment = gql(`
 	fragment CheermoteDetails on Cheermote {
 		id
@@ -257,6 +273,7 @@ export const followsQuery = gql(
 				edges {
 					node {
 						...UserDetails
+						...BroadcastDetails
 						channel {
 							...GuestStarDetails
 						}
@@ -272,7 +289,12 @@ export const followsQuery = gql(
 			}
 		}
 	}`,
-	[userDetailsFragment, guestStarDetailsFragment, streamDetailsFragment],
+	[
+		userDetailsFragment,
+		broadcastDetailsFragment,
+		guestStarDetailsFragment,
+		streamDetailsFragment,
+	],
 );
 
 export const foundersQuery = gql(`
@@ -517,6 +539,7 @@ export const searchSuggestionsQuery = gql(`
 export const streamQuery = gql(
 	`query GetStream($id: ID!) {
 		user(id: $id) {
+			...BroadcastDetails
 			stream {
 				...StreamDetails
 			}
@@ -525,13 +548,14 @@ export const streamQuery = gql(
 			}
 		}
 	}`,
-	[streamDetailsFragment, guestStarDetailsFragment],
+	[broadcastDetailsFragment, streamDetailsFragment, guestStarDetailsFragment],
 );
 
 export const streamsQuery = gql(
 	`query GetStreams($ids: [ID!]!) {
 		users(ids: $ids) {
 			id
+			...BroadcastDetails
 			stream {
 				...StreamDetails
 			}
@@ -540,7 +564,7 @@ export const streamsQuery = gql(
 			}
 		}
 	}`,
-	[streamDetailsFragment, guestStarDetailsFragment],
+	[broadcastDetailsFragment, streamDetailsFragment, guestStarDetailsFragment],
 );
 
 export const userQuery = gql(
@@ -948,6 +972,7 @@ export const warnUserMutation = gql(`
 `);
 
 export type Badge = FragmentOf<typeof badgeDetailsFragment>;
+export type BroadcastDetails = FragmentOf<typeof broadcastDetailsFragment>;
 export type Cheermote = FragmentOf<typeof cheermoteDetailsFragment>;
 export type CheermoteTier = Cheermote["tiers"][number];
 export type GuestStarDetails = FragmentOf<typeof guestStarDetailsFragment>;

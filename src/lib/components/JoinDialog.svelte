@@ -135,8 +135,8 @@
 			login: channel.user.username,
 			displayName: channel.user.displayName,
 			profileImageURL: channel.user.avatarUrl,
-			isLive: !!channel.stream,
-			streamTitle: channel.stream?.title ?? null,
+			isLive: channel.stream.live,
+			streamTitle: channel.stream.live ? channel.stream.title : null,
 		};
 
 		const recents = storage.state.recentSearches.filter((r) => r.id !== entry.id);

@@ -14,7 +14,7 @@ export default command({
 	],
 	errors: () => ({ OFFLINE_BROADCASTER: CommandError.CHANNEL_MUST_BE_LIVE }),
 	async exec(args, channel) {
-		if (!channel.stream) {
+		if (!channel.stream.live) {
 			throw new CommandError(CommandError.CHANNEL_MUST_BE_LIVE);
 		}
 

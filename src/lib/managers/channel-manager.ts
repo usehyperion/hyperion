@@ -24,7 +24,7 @@ export class ChannelManager extends SvelteMap<string, Channel> {
 		return this.values().find((c) => c.user.username === login);
 	}
 
-	public add(user: User, stream: Stream | null = null) {
+	public add(user: User, stream?: Stream) {
 		const channel = new Channel(this.client, user, stream);
 		this.set(channel.id, channel);
 
@@ -71,15 +71,20 @@ export class ChannelManager extends SvelteMap<string, Channel> {
 			chunk(this.keys().toArray(), 100).map((ids) => this.client.gql(streamsQuery, { ids })),
 		);
 
-		const live = new Map(
+		const users = new Map(
 			pages.flatMap(({ users }) =>
-				(users ?? []).flatMap((user) => (user?.stream ? [[user.id, user] as const] : [])),
+				(users ?? []).flatMap((user) => (user ? [[user.id, user] as const] : [])),
 			),
 		);
 
 		for (const channel of this.values()) {
-			const user = live.get(channel.id);
-			channel.stream = user?.stream ? Stream.from(user.id, user.stream, user.channel) : null;
+			const user = users.get(channel.id);
+
+			if (user) {
+				channel.stream = Stream.from(user.id, user);
+			} else {
+				channel.stream.end();
+			}
 		}
 	}
 

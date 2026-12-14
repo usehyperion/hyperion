@@ -14,16 +14,12 @@
 			.values()
 			.toArray()
 			.toSorted((a, b) => {
-				if (a.stream && b.stream) {
+				if (a.stream.live !== b.stream.live) {
+					return a.stream.live ? -1 : 1;
+				}
+
+				if (a.stream.live) {
 					return b.stream.viewers - a.stream.viewers;
-				}
-
-				if (a.stream && !b.stream) {
-					return -1;
-				}
-
-				if (!a.stream && b.stream) {
-					return 1;
 				}
 
 				return a.user.username.localeCompare(b.user.username);
@@ -47,7 +43,7 @@
 				pinned.channels.push(channel);
 			} else if (channel.ephemeral) {
 				ephemeral.channels.push(channel);
-			} else if (channel.stream) {
+			} else if (channel.stream.live) {
 				online.channels.push(channel);
 			} else {
 				offline.channels.push(channel);
