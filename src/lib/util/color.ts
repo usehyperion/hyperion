@@ -1,3 +1,4 @@
+import type { Colord } from "colord";
 import { colord, extend } from "colord";
 import a11yPlugin from "colord/plugins/a11y";
 import oklchPlugin from "colord/plugins/oklch";
@@ -5,17 +6,50 @@ import { createSubscriber } from "svelte/reactivity";
 
 extend([a11yPlugin, oklchPlugin]);
 
+interface Background {
+	css: string;
+	color: Colord;
+}
+
 const colorCache = new Map<string, string>();
 
+let background: Background | null = null;
+let observing = false;
+
 const subscribeBackground = createSubscriber((update) => {
-	const observer = new MutationObserver(update);
+	observing = true;
+
+	const observer = new MutationObserver(() => {
+		background = null;
+		update();
+	});
 
 	observer.observe(document.documentElement, {
 		attributeFilter: ["class", "style"],
 	});
 
-	return () => observer.disconnect();
+	return () => {
+		observing = false;
+		background = null;
+		observer.disconnect();
+	};
 });
+
+function currentBackground() {
+	if (background) {
+		return background;
+	}
+
+	const css = getComputedStyle(document.body).backgroundColor;
+	const value = { css, color: colord(css) };
+
+	// Nothing clears it when the theme changes unless it's being observed.
+	if (observing) {
+		background = value;
+	}
+
+	return value;
+}
 
 export function makeReadable(foreground: string) {
 	if (foreground === "inherit") {
@@ -24,8 +58,8 @@ export function makeReadable(foreground: string) {
 
 	subscribeBackground();
 
-	const background = getComputedStyle(document.body).backgroundColor;
-	const key = `${foreground}:${background}`;
+	const { css, color: bg } = currentBackground();
+	const key = `${foreground}:${css}`;
 
 	const seen = colorCache.get(key);
 
@@ -33,10 +67,7 @@ export function makeReadable(foreground: string) {
 		return seen;
 	}
 
-	const [l, c, h] = (background.match(/[\d.]+/g) ?? []).map(Number);
-
 	let fg = colord(foreground);
-	const bg = colord({ l, c, h, ok: true });
 	let contrast = fg.contrast(bg);
 
 	if (contrast >= 4.5) {
