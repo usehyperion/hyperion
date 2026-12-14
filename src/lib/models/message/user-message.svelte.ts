@@ -352,15 +352,8 @@ export class UserMessage extends Message {
 	}
 
 	#externalBadges() {
-		const enabled = new Set(
-			badgeProviders
-				.values()
-				.filter((provider) => provider.enabled())
-				.map((provider) => provider.setId),
-		);
-
 		return (app.badges.users.get(this.author.id) ?? [])
-			.filter((badge) => enabled.has(badge.setId))
+			.filter((badge) => badgeProviders.get(badge.setId)?.enabled())
 			.toSorted((a, b) => b.setId.localeCompare(a.setId));
 	}
 
