@@ -32,11 +32,6 @@
 		},
 	});
 
-	function trackElement(node: HTMLElement) {
-		app.splits.registerPaneElement(pane.id, node);
-		return () => app.splits.unregisterPaneElement(pane.id, node);
-	}
-
 	const activeZone = $derived(
 		app.splits.dropTarget?.paneId === pane.id ? app.splits.dropTarget.zone : null,
 	);
@@ -47,9 +42,9 @@
 				return "top-0 left-0 w-1/2 h-full";
 			case "right":
 				return "top-0 left-1/2 w-1/2 h-full";
-			case "top":
+			case "up":
 				return "top-0 left-0 w-full h-1/2";
-			case "bottom":
+			case "down":
 				return "top-1/2 left-0 w-full h-1/2";
 			case "center":
 				return "inset-0 size-full";
@@ -90,7 +85,6 @@
 		<div
 			class="pointer-events-none absolute inset-0 z-10"
 			{@attach droppable.attach}
-			{@attach trackElement}
 			aria-hidden="true"
 		></div>
 
