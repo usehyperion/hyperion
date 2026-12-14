@@ -2,7 +2,7 @@
 	import dayjs from "dayjs";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
-	import { IconUptime } from "#lib/icons.ts";
+	import { IconLoading, IconUptime } from "#lib/icons.ts";
 	import { everyMinute, everySecond } from "#lib/util/clock.ts";
 
 	import Tooltip from "../ui/Tooltip.svelte";
@@ -48,45 +48,52 @@
 	data-live={stream.live}
 	bind:this={header}
 >
-	<StreamInfo {channel} anchor={header} />
+	{#if !stream.loaded}
+		<div class="stream-loading flex h-6 items-center gap-1.5 px-1.5 text-fg-muted">
+			<IconLoading class="size-3.5 animate-spin text-fg-faint" aria-hidden="true" />
+			Loading stream...
+		</div>
+	{:else}
+		<StreamInfo {channel} anchor={header} />
 
-	{#if stream.live}
-		{#if stream.guests.size}
-			<GuestList {channel} />
+		{#if stream.live}
+			{#if stream.guests.size}
+				<GuestList {channel} />
+			{/if}
+
+			<Tooltip type="description" side="bottom">
+				{#snippet trigger(props)}
+					<div
+						{...props}
+						class="stream-uptime hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted tabular-nums @2xs:flex"
+					>
+						<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
+
+						<span class="sr-only">Uptime</span>
+						{uptime}
+					</div>
+				{/snippet}
+
+				{started}
+			</Tooltip>
+		{:else if stream.startedAt}
+			<Tooltip type="description" side="bottom">
+				{#snippet trigger(props)}
+					<div
+						{...props}
+						class="stream-last-live hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted @2xs:flex"
+					>
+						<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
+
+						<span class="sr-only">Last stream started</span>
+						{lastStarted}
+					</div>
+				{/snippet}
+
+				{dayjs(stream.startedAt).format("[Last stream started] LLL")}
+			</Tooltip>
 		{/if}
 
-		<Tooltip type="description" side="bottom">
-			{#snippet trigger(props)}
-				<div
-					{...props}
-					class="stream-uptime hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted tabular-nums @2xs:flex"
-				>
-					<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
-
-					<span class="sr-only">Uptime</span>
-					{uptime}
-				</div>
-			{/snippet}
-
-			{started}
-		</Tooltip>
-	{:else if stream.startedAt}
-		<Tooltip type="description" side="bottom">
-			{#snippet trigger(props)}
-				<div
-					{...props}
-					class="stream-last-live hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted @2xs:flex"
-				>
-					<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
-
-					<span class="sr-only">Last stream started</span>
-					{lastStarted}
-				</div>
-			{/snippet}
-
-			{dayjs(stream.startedAt).format("[Last stream started] LLL")}
-		</Tooltip>
+		<ViewerList {channel} />
 	{/if}
-
-	<ViewerList {channel} />
 </header>

@@ -20,18 +20,18 @@ export interface Guest {
 	viewers: number | null;
 }
 
-export type StreamSource = Partial<BroadcastDetails> & {
+export interface StreamSource extends Partial<BroadcastDetails> {
 	stream?: ApiStream | null;
 	channel?: GuestStarDetails | null;
-};
+}
 
 export class Stream {
 	/**
-	 * Creates a stream for a channel that hasn't been loaded yet, which is offline with no title.
+	 * Creates a placeholder stream for a channel that hasn't been loaded yet.
 	 */
 	public static empty(channelId: string) {
 		const stream = new Stream(channelId, {});
-		stream.title = "";
+		stream.loaded = false;
 
 		return stream;
 	}
@@ -66,6 +66,8 @@ export class Stream {
 	 * while offline.
 	 */
 	public readonly guests = new SvelteMap<string, Guest>();
+
+	public loaded = $state(true);
 
 	public live: boolean;
 	public title: string;
@@ -125,6 +127,7 @@ export class Stream {
 	 * and category carry over, as they stay set for the next stream.
 	 */
 	public end() {
+		this.loaded = true;
 		this.live = false;
 		this.tags = [];
 		this.thumbnailUrl = null;
