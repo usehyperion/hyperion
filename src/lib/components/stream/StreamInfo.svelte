@@ -43,9 +43,9 @@
 			type="button"
 			aria-label="Stream info: {stream.title}"
 		>
-			<span class={["truncate", stream.live ? "text-fg" : "text-fg-muted"]}
-				>{stream.title}</span
-			>
+			<span class={["truncate", stream.live ? "text-fg" : "text-fg-muted"]}>
+				{stream.title}
+			</span>
 
 			<IconExpand class="ms-auto size-3 shrink-0 text-fg-faint" aria-hidden="true" />
 		</button>
