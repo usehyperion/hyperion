@@ -24,7 +24,7 @@
 	let mode = $derived(pin.duration === null ? "stream" : "duration");
 	let duration = $derived(clamp(MIN_DURATION, pin.duration ?? 1200, MAX_DURATION));
 
-	const dialogId = $derived(dialogs.pinDuration(pin.message.id));
+	const dialogId = $derived(dialogs.pinDuration(pin.message.channel.id));
 
 	async function save() {
 		error = null;

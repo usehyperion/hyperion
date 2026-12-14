@@ -34,7 +34,7 @@
 				<NoticeAction
 					icon={IconPinDuration}
 					tooltip="Change duration"
-					dialog={dialogController(dialogs.pinDuration(pin.message.id))}
+					dialog={dialogController(dialogs.pinDuration(pin.message.channel.id))}
 				/>
 
 				<NoticeAction icon={IconUnpin} tooltip="Unpin" onclick={() => pin.unpin()} />

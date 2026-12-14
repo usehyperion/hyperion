@@ -8,20 +8,13 @@ export const dialogs = {
 	plugin: (pluginId: string) => `plugin-dialog-${pluginId}`,
 	poll: (channelId: string) => `poll-dialog-${channelId}`,
 	prediction: (channelId: string) => `prediction-dialog-${channelId}`,
-	pinDuration: (messageId: string) => `pin-duration-dialog-${messageId}`,
+	pinDuration: (channelId: string) => `pin-duration-dialog-${channelId}`,
 } as const;
 
 const controllers = new Map<string, DialogController>();
 
 export function dialogController(id: string) {
-	let controller = controllers.get(id);
-
-	if (!controller) {
-		controller = createDialogController();
-		controllers.set(id, controller);
-	}
-
-	return controller;
+	return controllers.getOrInsertComputed(id, createDialogController);
 }
 
 export function openDialog(id: string) {
