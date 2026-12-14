@@ -1,6 +1,6 @@
 import { ofetch } from "ofetch";
 
-import { ApiError } from "../errors/api-error";
+import { ApiError, isAbortError } from "#lib/errors/api-error.ts";
 
 const TIMEOUT = 15_000;
 
@@ -40,12 +40,4 @@ export async function fetchJson<T>(url: string, options: RequestOptions<T> = {})
 
 		throw apiError;
 	}
-}
-
-function isAbortError(error: unknown) {
-	return (
-		error instanceof Error &&
-		(error.name === "AbortError" ||
-			(error.cause instanceof Error && error.cause.name === "AbortError"))
-	);
 }

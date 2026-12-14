@@ -1,13 +1,17 @@
-interface HttpErrorLike {
-	status?: number;
-	statusCode?: number;
-	statusText?: string;
-	data?: unknown;
-	response?: { status: number };
-}
+import { FetchError } from "ofetch";
 
-function isAbort(error: unknown): boolean {
-	return error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+/**
+ * Whether a request was cancelled or timed out. ofetch wraps those errors in a `FetchError` with
+ * the original as its cause.
+ */
+export function isAbortError(error: unknown): boolean {
+	if (!(error instanceof Error)) {
+		return false;
+	}
+
+	return (
+		error.name === "AbortError" || error.name === "TimeoutError" || isAbortError(error.cause)
+	);
 }
 
 export class ApiError extends Error {
@@ -16,26 +20,14 @@ export class ApiError extends Error {
 			return error;
 		}
 
-		// ofetch wraps an aborted/timed-out request in a FetchError and hangs the
-		// original error off its `cause`, so check both
-		if (error instanceof Error && (isAbort(error) || isAbort(error.cause))) {
+		if (isAbortError(error)) {
 			return new ApiError(408, "Request timed out");
 		}
 
-		if (
-			error instanceof Error &&
-			("status" in error || "statusCode" in error || "response" in error)
-		) {
-			// oxlint-disable-next-line typescript/no-unsafe-type-assertion - duck typing
-			const http = error as Error & HttpErrorLike;
-			const status = http.status ?? http.statusCode ?? http.response?.status ?? 0;
+		if (error instanceof FetchError && error.status) {
+			const message = ApiError.#messageFrom(error.data) ?? error.statusText ?? error.message;
 
-			if (status) {
-				const message =
-					ApiError.#messageFrom(http.data) ?? http.statusText ?? error.message;
-
-				return new ApiError(status, message);
-			}
+			return new ApiError(error.status, message);
 		}
 
 		return new ApiError(0, error instanceof Error ? error.message : "Network request failed");
