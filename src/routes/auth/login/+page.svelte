@@ -14,7 +14,7 @@
 	onMount(() => {
 		const unlistenError = listen<string>("twitch-auth-error", ({ payload }) => {
 			error = "Could not complete sign in. Please try again.";
-			log.error(`Failed to sign in: ${payload}`);
+			log.error("Failed to sign in", payload);
 		});
 
 		const unlistenSuccess = listen<Account>("twitch-auth-success", async ({ payload }) => {
@@ -22,7 +22,7 @@
 				await app.completeLogin(payload);
 			} catch (err) {
 				error = "Could not complete sign in. Please try again.";
-				log.error(`Failed to complete login: ${err}`);
+				log.error("Failed to complete login", err);
 			}
 		});
 

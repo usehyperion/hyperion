@@ -61,11 +61,11 @@
 	}
 
 	function onRejection(event: PromiseRejectionEvent) {
-		log.error(`Unhandled promise rejection: ${event.reason}`);
+		log.error("Unhandled promise rejection", event.reason);
 
 		if (event.reason instanceof AggregateError) {
 			for (const error of event.reason.errors) {
-				log.error(`\t- ${error.message}`);
+				log.error("Caused by", error);
 			}
 		}
 	}
