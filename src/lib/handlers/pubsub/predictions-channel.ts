@@ -1,17 +1,10 @@
-import { app } from "#lib/app.svelte.ts";
 import { Prediction } from "#lib/models/prediction.svelte.ts";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "predictions-channel-v1",
-	async handle(data) {
-		const channel = app.channels.get(data.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		const { event } = data.data;
 
 		if (data.type === "event-updated" && channel.prediction?.id === event.id) {

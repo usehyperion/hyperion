@@ -1,17 +1,10 @@
-import { app } from "#lib/app.svelte.ts";
 import StreamStatus from "#lib/components/message/events/StreamStatus.svelte";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "video-playback-by-id",
-	async handle(data) {
-		const channel = app.channels.get(data.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		switch (data.type) {
 			case "stream-up": {
 				await channel.fetchStream();

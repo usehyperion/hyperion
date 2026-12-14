@@ -3,17 +3,11 @@ import { notifyMention } from "#lib/chat/notifications.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 import { mentions } from "#lib/util/index.ts";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("irc", {
+export default defineChannelHandler("irc", {
 	name: "privmsg",
-	async handle(data) {
-		const channel = app.channels.get(data.channel_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		const message = await UserMessage.fromIrc(channel, data);
 		channel.chat.add(message);
 

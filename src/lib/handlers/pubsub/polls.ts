@@ -1,17 +1,10 @@
-import { app } from "#lib/app.svelte.ts";
 import { Poll } from "#lib/models/poll.svelte.ts";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "polls",
-	async handle(data) {
-		const channel = app.channels.get(data.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		const { poll } = data.data;
 
 		if (channel.poll?.id === poll.poll_id) {

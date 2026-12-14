@@ -1,6 +1,8 @@
+import type { IrcMessage } from "#lib/twitch/irc.ts";
+import type { PubSubMessage } from "#lib/twitch/pubsub.ts";
 import { log } from "#lib/log.ts";
 
-import type { Handler, Source } from "./helper";
+import type { Handler } from "./helper";
 
 const handlers = new Map<string, Handler>();
 
@@ -15,9 +17,23 @@ for (const handler of Object.values(imports)) {
 
 log.info(`Registered ${handlers.size} handlers`);
 
+type Incoming = ["irc", IrcMessage] | ["pubsub", PubSubMessage];
+
 /**
- * Hands a message from the backend to the handler registered for its source and key.
+ * Hands a message from the backend to the handler registered for its kind.
  */
-export async function dispatch(source: Source, key: string, payload: any) {
-	await handlers.get(`${source}:${key}`)?.handle(payload);
+export async function dispatch(...[source, message]: Incoming) {
+	const [key, payload] =
+		source === "irc"
+			? [message.type, message]
+			: [message.topic, { ...message.message, target_id: message.target_id }];
+
+	const handler = handlers.get(`${source}:${key}`);
+
+	if (!handler) {
+		void log.debug(`No handler for ${source}:${key}`);
+		return;
+	}
+
+	await handler.handle(payload);
 }

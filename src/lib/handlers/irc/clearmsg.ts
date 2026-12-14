@@ -1,17 +1,10 @@
-import { app } from "#lib/app.svelte.ts";
 import Delete from "#lib/components/message/events/Delete.svelte";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("irc", {
+export default defineChannelHandler("irc", {
 	name: "clearmsg",
-	handle(data) {
-		const channel = app.channels.get(data.channel_id);
-
-		if (!channel) {
-			return;
-		}
-
+	handle(data, channel) {
 		const message = channel.chat.messages.find((m) => m.id === data.message_id);
 
 		if (!message?.isUser()) {

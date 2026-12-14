@@ -1,23 +1,16 @@
-import { app } from "#lib/app.svelte.ts";
 import Raid from "#lib/components/message/events/Raid.svelte";
 import Unraid from "#lib/components/message/events/Unraid.svelte";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
 // Only the first `update` of a raid is announced, and `cancel` events are
 // sent multiple times, so each raid's last announced state is tracked per raid
 // id. Raid ids are unique, so this never needs clearing.
 const announced = new Map<string, "started" | "canceled">();
 
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "raid",
-	async handle(payload) {
-		const channel = app.channels.get(payload.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(payload, channel) {
 		const { raid } = payload;
 
 		const state = payload.type === "raid_cancel_v2" ? "canceled" : "started";

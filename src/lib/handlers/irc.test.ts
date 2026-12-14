@@ -85,7 +85,7 @@ function fixture(name: string) {
 
 async function receive(name: string) {
 	const parsed = fixture(name);
-	await dispatch("irc", parsed.type, parsed);
+	await dispatch("irc", parsed);
 }
 
 describe("IRC handlers", () => {

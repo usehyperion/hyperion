@@ -1,21 +1,14 @@
 import { tick } from "svelte";
 
-import { app } from "#lib/app.svelte.ts";
 import AutoMod from "#lib/components/message/events/AutoMod.svelte";
 import { fromPubSubFragments } from "#lib/models/message/fragment.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "automod-queue",
-	async handle(payload) {
-		const channel = app.channels.get(payload.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(payload, channel) {
 		const { message, status, resolver_id } = payload.data;
 
 		if (status !== "PENDING") {

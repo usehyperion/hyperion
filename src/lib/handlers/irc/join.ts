@@ -3,16 +3,14 @@ import Join from "#lib/components/message/events/Join.svelte";
 import { log } from "#lib/log.ts";
 import { channelEvents } from "#lib/plugins/registry.ts";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("irc", {
+export default defineChannelHandler("irc", {
 	name: "join",
-	async handle(data) {
+	async handle(data, channel) {
 		// Twitch only sends the user's own joins, since membership isn't
 		// requested.
-		const channel = app.channels.getByLogin(data.channel_login);
-
-		if (!channel || data.user_login !== app.user?.username) {
+		if (data.user_login !== app.user?.username) {
 			return;
 		}
 

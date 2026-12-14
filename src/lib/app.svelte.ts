@@ -332,14 +332,11 @@ class App {
 
 	async #connect() {
 		const irc = new IpcChannel<IrcMessage>(async (message) => {
-			await dispatch("irc", message.type, message);
+			await dispatch("irc", message);
 		});
 
 		const pubsub = new IpcChannel<PubSubMessage>(async (message) => {
-			await dispatch("pubsub", message.topic, {
-				...message.message,
-				target_id: message.target_id,
-			});
+			await dispatch("pubsub", message);
 		});
 
 		await Promise.all([

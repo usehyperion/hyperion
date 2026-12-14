@@ -1,13 +1,9 @@
-import { app } from "#lib/app.svelte.ts";
+import { defineChannelHandler } from "../helper";
 
-import { defineHandler } from "../helper";
-
-export default defineHandler("irc", {
+export default defineChannelHandler("irc", {
 	name: "roomstate",
-	handle(data) {
-		const channel = app.channels.get(data.channel_id);
-
-		if (!channel || data.is_recent) {
+	handle(data, channel) {
+		if (data.is_recent) {
 			return;
 		}
 

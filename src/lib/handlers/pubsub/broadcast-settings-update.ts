@@ -1,17 +1,10 @@
-import { app } from "#lib/app.svelte.ts";
 import { log } from "#lib/log.ts";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "broadcast-settings-update",
-	async handle(data) {
-		const channel = app.channels.get(data.channel_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		const titleChanged = data.old_status !== data.status;
 		const gameChanged = data.old_game_id !== data.game_id;
 

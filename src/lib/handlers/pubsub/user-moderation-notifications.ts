@@ -1,16 +1,8 @@
-import { app } from "#lib/app.svelte.ts";
+import { defineChannelHandler } from "../helper";
 
-import { defineHandler } from "../helper";
-
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "user-moderation-notifications",
-	handle(payload) {
-		const channel = app.channels.get(payload.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	handle(payload, channel) {
 		const { status } = payload.data;
 
 		// Sending already reported that the message is held.

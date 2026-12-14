@@ -1,9 +1,10 @@
-import { app } from "#lib/app.svelte.ts";
+import type { Viewer } from "#lib/models/viewer.svelte.ts";
+import type { BanEvasionEvaluation, LowTrustTreatment } from "#lib/twitch/pubsub.ts";
 import SuspicionStatus from "#lib/components/message/events/SuspicionStatus.svelte";
 import { fromPubSubFragments } from "#lib/models/message/fragment.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
 const TREATMENT_NAMES = {
 	ACTIVE_MONITORING: "monitoring",
@@ -11,15 +12,19 @@ const TREATMENT_NAMES = {
 	NO_TREATMENT: null,
 } as const;
 
-export default defineHandler("pubsub", {
+function applyTreatment(
+	viewer: Viewer,
+	treatment: LowTrustTreatment,
+	evaluation: BanEvasionEvaluation,
+) {
+	viewer.monitored = treatment === "ACTIVE_MONITORING";
+	viewer.restricted = treatment === "RESTRICTED";
+	viewer.possibleBanEvader = evaluation !== "UNLIKELY_EVADER";
+}
+
+export default defineChannelHandler("pubsub", {
 	name: "low-trust-users",
-	async handle(payload) {
-		const channel = app.channels.get(payload.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(payload, channel) {
 		if (payload.type === "low_trust_user_new_message") {
 			const { low_trust_user: user, message_content: content } = payload.data;
 
@@ -35,9 +40,7 @@ export default defineHandler("pubsub", {
 				color: user.sender.chat_color ?? null,
 			});
 
-			message.viewer.monitored = user.treatment === "ACTIVE_MONITORING";
-			message.viewer.restricted = user.treatment === "RESTRICTED";
-			message.viewer.possibleBanEvader = user.ban_evasion_evaluation !== "UNLIKELY_EVADER";
+			applyTreatment(message.viewer, user.treatment, user.ban_evasion_evaluation);
 
 			channel.chat.add(message);
 
@@ -61,9 +64,7 @@ export default defineHandler("pubsub", {
 
 		const current = TREATMENT_NAMES[treatment];
 
-		viewer.possibleBanEvader = ban_evasion_evaluation !== "UNLIKELY_EVADER";
-		viewer.monitored = treatment === "ACTIVE_MONITORING";
-		viewer.restricted = treatment === "RESTRICTED";
+		applyTreatment(viewer, treatment, ban_evasion_evaluation);
 
 		// A removed treatment can't be described without knowing what it was.
 		const described = current ?? previous;

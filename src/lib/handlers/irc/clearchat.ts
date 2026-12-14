@@ -4,17 +4,11 @@ import BanStatus from "#lib/components/message/events/BanStatus.svelte";
 import Clear from "#lib/components/message/events/Clear.svelte";
 import Timeout from "#lib/components/message/events/Timeout.svelte";
 
-import { defineHandler, reportedByPubSub } from "../helper";
+import { defineChannelHandler, reportedByPubSub } from "../helper";
 
-export default defineHandler("irc", {
+export default defineChannelHandler("irc", {
 	name: "clearchat",
-	async handle(data) {
-		const channel = app.channels.get(data.channel_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		const meta = {
 			recent: data.is_recent,
 			timestamp: data.server_timestamp,

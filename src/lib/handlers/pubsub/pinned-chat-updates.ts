@@ -1,16 +1,8 @@
-import { app } from "#lib/app.svelte.ts";
+import { defineChannelHandler } from "../helper";
 
-import { defineHandler } from "../helper";
-
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "pinned-chat-updates-v1",
-	async handle(data) {
-		const channel = app.channels.get(data.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		if (data.type === "pin-message" || data.type === "update-message") {
 			await channel.chat.fetchPinned();
 		} else if (data.type === "unpin-message") {

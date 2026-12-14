@@ -11,7 +11,7 @@ import Untimeout from "#lib/components/message/events/Untimeout.svelte";
 import Warn from "#lib/components/message/events/Warn.svelte";
 import WarnAck from "#lib/components/message/events/WarnAck.svelte";
 
-import { defineHandler } from "../helper";
+import { defineChannelHandler } from "../helper";
 
 function fetchBoth(channel: Channel, targetId: string, moderatorId: string) {
 	return Promise.all([channel.viewers.fetch(targetId), channel.viewers.fetch(moderatorId)]);
@@ -29,15 +29,9 @@ function modeName(action: string) {
 	return "subscriber-only";
 }
 
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "chat_moderator_actions",
-	async handle(payload) {
-		const channel = app.channels.get(payload.target_id);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(payload, channel) {
 		const { chat } = channel;
 
 		if (payload.type === "channel_terms_action") {

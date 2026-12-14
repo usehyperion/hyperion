@@ -1,17 +1,10 @@
-import { app } from "#lib/app.svelte.ts";
 import Banned from "#lib/components/message/events/Banned.svelte";
 
-import { defineHandler, reportedByPubSub } from "../helper";
+import { defineChannelHandler, reportedByPubSub } from "../helper";
 
-export default defineHandler("irc", {
+export default defineChannelHandler("irc", {
 	name: "notice",
-	async handle(data) {
-		const channel = data.channel_login && app.channels.getByLogin(data.channel_login);
-
-		if (!channel) {
-			return;
-		}
-
+	async handle(data, channel) {
 		const meta = {
 			deleted: data.deleted,
 			recent: data.is_recent,

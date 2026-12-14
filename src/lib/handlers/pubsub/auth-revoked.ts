@@ -1,13 +1,11 @@
-import { app } from "#lib/app.svelte.ts";
+import { defineChannelHandler } from "../helper";
 
-import { defineHandler } from "../helper";
-
-export default defineHandler("pubsub", {
+export default defineChannelHandler("pubsub", {
 	name: "auth_revoked",
-	handle(data) {
+	handle(data, channel) {
 		// Twitch revokes moderator topics when the user is unmodded.
 		if (data.topic === "chat_moderator_actions") {
-			void app.channels.get(data.target_id)?.setModerated(false);
+			void channel.setModerated(false);
 		}
 	},
 });

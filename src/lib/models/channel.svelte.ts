@@ -473,7 +473,7 @@ export class Channel implements Core.Channel {
 			for (const message of messages) {
 				// Needs to be sequential
 				// oxlint-disable-next-line no-await-in-loop
-				await dispatch("irc", message.type, message);
+				await dispatch("irc", message);
 			}
 		} catch (error) {
 			log.error(`Failed to load recent messages for ${this.user.username}`, error);
