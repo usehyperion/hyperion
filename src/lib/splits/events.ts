@@ -1,4 +1,4 @@
-import type { DragEndEvent, DragMoveEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/abstract";
+import type { DragEndEvent, DragMoveEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/dom";
 import { move } from "@dnd-kit/helpers";
 
 import { app } from "#lib/app.svelte.ts";
@@ -11,8 +11,12 @@ function dropData(target: DragOverEvent["operation"]["target"]): DropData | null
 	return target ? (target.data as DropData) : null;
 }
 
-function point(event: DragOverEvent | DragMoveEvent | DragEndEvent) {
-	return event.operation.position?.current;
+function updateDropTarget({ operation }: DragOverEvent | DragMoveEvent) {
+	app.splits.updateDropTarget(
+		dropData(operation.target),
+		operation.position?.current,
+		operation.target?.element,
+	);
 }
 
 export function onDragStart(event: DragStartEvent) {
@@ -35,7 +39,7 @@ export function onDragOver(event: DragOverEvent) {
 		return;
 	}
 
-	app.splits.updateDropTarget(dropData(target), point(event));
+	updateDropTarget(event);
 }
 
 export function onDragMove(event: DragMoveEvent) {
@@ -45,14 +49,9 @@ export function onDragMove(event: DragMoveEvent) {
 		return;
 	}
 
-	app.splits.updateDropTarget(dropData(event.operation.target), point(event));
+	updateDropTarget(event);
 }
 
 export function onDragEnd(event: DragEndEvent) {
-	if (event.operation.canceled) {
-		app.splits.endDrag(null, undefined);
-		return;
-	}
-
-	app.splits.endDrag(dropData(event.operation.target), point(event));
+	app.splits.endDrag(event.operation.canceled ? null : dropData(event.operation.target));
 }

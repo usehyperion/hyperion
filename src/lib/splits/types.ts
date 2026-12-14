@@ -2,9 +2,7 @@ export type SplitAxis = "horizontal" | "vertical";
 
 export type SplitDirection = "up" | "down" | "left" | "right";
 
-export type SplitDropPosition = "top" | "right" | "bottom" | "left" | "center";
-
-export type SplitEdge = Exclude<SplitDropPosition, "center">;
+export type SplitDropPosition = SplitDirection | "center";
 
 interface Node {
 	id: string;
@@ -79,12 +77,6 @@ export interface Rect {
 	y: number;
 	width: number;
 	height: number;
-}
-
-export interface DragState {
-	channelId: string;
-	sourcePaneId: string | null;
-	ephemeral: boolean;
 }
 
 export interface DropTarget {

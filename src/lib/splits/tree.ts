@@ -1,12 +1,5 @@
-import type { Layout, Pane, SplitAxis, SplitDirection, SplitEdge, SplitNode, Tab } from "./types";
+import type { Layout, Pane, Split, SplitAxis, SplitDirection, SplitNode, Tab } from "./types";
 import { LAYOUT_VERSION } from "./types";
-
-const EDGE_DIRECTION: Record<SplitEdge, SplitDirection> = {
-	top: "up",
-	bottom: "down",
-	left: "left",
-	right: "right",
-};
 
 function uid(type: string) {
 	return `${type}-${crypto.randomUUID()}`;
@@ -38,16 +31,40 @@ export function firstLeaf(node: SplitNode): Pane {
 	return isLeaf(node) ? node : firstLeaf(node.before);
 }
 
-export function findLeaf(node: SplitNode, predicate: (pane: Pane) => boolean): Pane | null {
-	if (isLeaf(node)) {
-		return predicate(node) ? node : null;
+function findNode<T extends SplitNode>(
+	node: SplitNode,
+	predicate: (node: SplitNode) => node is T,
+): T | null {
+	if (predicate(node)) {
+		return node;
 	}
 
-	return findLeaf(node.before, predicate) ?? findLeaf(node.after, predicate);
+	return isLeaf(node)
+		? null
+		: (findNode(node.before, predicate) ?? findNode(node.after, predicate));
 }
 
-export function edgeToDirection(edge: SplitEdge): SplitDirection {
-	return EDGE_DIRECTION[edge];
+export function findLeaf(node: SplitNode, predicate: (pane: Pane) => boolean) {
+	return findNode(node, (n): n is Pane => isLeaf(n) && predicate(n));
+}
+
+export function findSplit(node: SplitNode, id: string) {
+	return findNode(node, (n): n is Split => !isLeaf(n) && n.id === id);
+}
+
+/**
+ * The tab to show once some tabs are removed: the active one if it remains, otherwise the next
+ * remaining tab after it, or else the last.
+ */
+export function nextActive(tabs: Tab[], remaining: Tab[], active: string | null) {
+	if (remaining.some((tab) => tab.id === active)) {
+		return active;
+	}
+
+	const index = tabs.findIndex((tab) => tab.id === active);
+	const next = tabs.slice(index + 1).find((tab) => remaining.includes(tab));
+
+	return (next ?? remaining.at(-1))?.id ?? null;
 }
 
 function directionAxis(direction: SplitDirection): SplitAxis {
@@ -96,83 +113,52 @@ export function splitLeaf(
 }
 
 /**
- * Removes every tab matching `predicate`, closing any pane the removal leaves empty and collapsing
- * its parent split. Panes that were already empty are kept.
+ * Replaces every pane with what `transform` returns for it, removing the panes it returns `null`
+ * for and collapsing their parent splits so the sibling takes the split's slot.
  */
-function removeTabs(root: SplitNode, predicate: (tab: Tab) => boolean): SplitNode | null {
-	if (isLeaf(root)) {
-		const tabs = root.tabs.filter((tab) => !predicate(tab));
-
-		if (tabs.length === root.tabs.length) {
-			return root;
-		}
-
-		if (!tabs.length) {
-			return null;
-		}
-
-		let active = root.active;
-
-		if (!tabs.some((tab) => tab.id === active)) {
-			const index = root.tabs.findIndex((tab) => tab.id === active);
-			const next = root.tabs.slice(index + 1).find((tab) => tabs.includes(tab));
-
-			active = (next ?? tabs.at(-1))?.id ?? null;
-		}
-
-		return { ...root, tabs, active };
+function mapLeaves(node: SplitNode, transform: (pane: Pane) => Pane | null): SplitNode | null {
+	if (isLeaf(node)) {
+		return transform(node);
 	}
 
-	const before = removeTabs(root.before, predicate);
-	const after = removeTabs(root.after, predicate);
+	const before = mapLeaves(node.before, transform);
+	const after = mapLeaves(node.after, transform);
 
-	if (!before) {
-		return after && { ...after, size: root.size };
+	if (before && after) {
+		return { ...node, before, after };
 	}
 
-	if (!after) {
-		return { ...before, size: root.size };
-	}
-
-	return { ...root, before, after };
+	const remaining = before ?? after;
+	return remaining && { ...remaining, size: node.size };
 }
 
 /**
  * Removes the pane `paneId`, collapsing its parent split so the sibling takes the split's slot.
  */
-export function removeLeaf(root: SplitNode, paneId: string): SplitNode | null {
-	if (isLeaf(root)) {
-		return root.id === paneId ? null : root;
-	}
-
-	function transform(node: SplitNode): SplitNode {
-		if (isLeaf(node)) {
-			return node;
-		}
-
-		if (isLeaf(node.before) && node.before.id === paneId) {
-			return { ...node.after, size: node.size };
-		}
-
-		if (isLeaf(node.after) && node.after.id === paneId) {
-			return { ...node.before, size: node.size };
-		}
-
-		return {
-			...node,
-			before: transform(node.before),
-			after: transform(node.after),
-		};
-	}
-
-	return transform(root);
+export function removeLeaf(root: SplitNode, paneId: string) {
+	return mapLeaves(root, (pane) => (pane.id === paneId ? null : pane));
 }
 
+/**
+ * Removes ephemeral tabs from a saved layout, closing any pane that leaves empty. Panes that were
+ * already empty are kept.
+ */
 export function restoreLayout(layout: Layout | null): Layout | null {
 	if (layout?.version !== LAYOUT_VERSION || !layout.root) {
 		return null;
 	}
 
-	const root = removeTabs(layout.root, (tab) => !!tab.ephemeral);
+	const root = mapLeaves(layout.root, (pane) => {
+		const tabs = pane.tabs.filter((tab) => !tab.ephemeral);
+
+		if (tabs.length === pane.tabs.length) {
+			return pane;
+		}
+
+		return tabs.length
+			? { ...pane, tabs, active: nextActive(pane.tabs, tabs, pane.active) }
+			: null;
+	});
+
 	return root ? { ...layout, root } : null;
 }
