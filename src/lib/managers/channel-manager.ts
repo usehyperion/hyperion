@@ -15,7 +15,17 @@ export class ChannelManager extends SvelteMap<string, Channel> {
 		super();
 	}
 
+	public override delete(id: string) {
+		this.get(id)?.dispose();
+
+		return super.delete(id);
+	}
+
 	public override clear() {
+		for (const channel of this.values()) {
+			channel.dispose();
+		}
+
 		this.#unlisted.clear();
 		super.clear();
 	}

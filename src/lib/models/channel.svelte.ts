@@ -321,6 +321,13 @@ export class Channel implements Core.Channel {
 		});
 	}
 
+	/**
+	 * Cancels the pending cache expiry so a removed channel can be garbage collected.
+	 */
+	public dispose() {
+		clearTimeout(this.#ttlTimeout);
+	}
+
 	async #join() {
 		const attempt = {};
 		this.#attempt = attempt;
