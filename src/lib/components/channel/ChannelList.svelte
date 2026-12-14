@@ -5,9 +5,8 @@
 	import { app } from "#lib/app.svelte.ts";
 	import { storage } from "#lib/shell/stores.ts";
 
-	import Draggable from "../Draggable.svelte";
-	import Sortable from "../Sortable.svelte";
 	import Separator from "../ui/Separator.svelte";
+	import ChannelListItem from "./ChannelListItem.svelte";
 
 	const sorted = $derived(
 		app.channels
@@ -60,7 +59,7 @@
 
 {#if userChannel}
 	<div class="py-1">
-		<Draggable channel={userChannel} />
+		<ChannelListItem channel={userChannel} />
 	</div>
 {/if}
 
@@ -70,12 +69,12 @@
 	<div class="py-1">
 		{#if group.type === "Pinned"}
 			{#each group.channels as channel, i (channel.user.id)}
-				<Sortable {channel} index={i} />
+				<ChannelListItem {channel} index={i} />
 			{/each}
 		{:else}
 			{#each group.channels as channel (channel.user.id)}
 				<div animate:flip={{ duration: 500 }}>
-					<Draggable {channel} />
+					<ChannelListItem {channel} />
 				</div>
 			{/each}
 		{/if}
