@@ -12,7 +12,7 @@ import {
 	sendPinnedMessageMutation,
 	shieldModeMutation,
 	updateChatSettingsMutation,
-	updateChatSubOnlyMode,
+	updateChatSubOnlyModeMutation,
 } from "#lib/graphql/twitch.ts";
 import { log } from "#lib/log.ts";
 import { channelEvents } from "#lib/plugins/registry.ts";
@@ -287,7 +287,7 @@ export class Chat {
 	}
 
 	public async setSubOnly(subOnly: boolean) {
-		await this.channel.client.gql(updateChatSubOnlyMode, {
+		await this.channel.client.gql(updateChatSubOnlyModeMutation, {
 			channel: this.channel.id,
 			subOnly,
 		});

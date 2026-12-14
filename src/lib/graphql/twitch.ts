@@ -947,7 +947,7 @@ export const updateChatSettingsMutation = gql(`
 	}
 `);
 
-export const updateChatSubOnlyMode = gql(`
+export const updateChatSubOnlyModeMutation = gql(`
 	mutation UpdateChatSubOnlyMode($channel: ID!, $subOnly: Boolean!) {
 		updateSubscriptionProduct(input: { id: $channel, targetUserID: $channel, hasSubOnlyChat: $subOnly }) {
 			__typename
