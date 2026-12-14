@@ -19,12 +19,12 @@ import { log } from "#lib/log.ts";
 import { badgeProviders } from "#lib/plugins/registry.ts";
 
 import type { Channel } from "../channel.svelte";
+import type { Viewer } from "../viewer.svelte";
 import type { MessageFragment } from "./fragment";
 import type { MessageInit } from "./message.svelte";
 import type { Node } from "./parse";
 import { Badge } from "../badge";
 import { User } from "../user.svelte";
-import { Viewer } from "../viewer.svelte";
 import { extractEmotes } from "./fragment";
 import { Message } from "./message.svelte";
 import { parse } from "./parse";
@@ -36,18 +36,10 @@ const MOD_ACTION_WINDOW = 6 * 60 * 60 * 1000; // 6 hours
  * been seen yet.
  */
 function senderOf(channel: Channel, sender: BasicUser, color: string | null) {
-	const known = channel.viewers.get(sender.id);
-
-	if (known) {
-		return known;
-	}
-
-	const user = User.partial(channel.client, sender, color);
-
-	const viewer = new Viewer(channel, user);
-	channel.viewers.set(user.id, viewer);
-
-	return viewer;
+	return (
+		channel.viewers.get(sender.id) ??
+		channel.viewers.from(User.partial(channel.client, sender, color))
+	);
 }
 
 interface UserMessageInit extends MessageInit {

@@ -1,6 +1,7 @@
 import { SvelteMap } from "svelte/reactivity";
 
 import type { Channel } from "#lib/models/channel.svelte.ts";
+import type { User } from "#lib/models/user.svelte.ts";
 import { Viewer } from "#lib/models/viewer.svelte.ts";
 
 export class ViewerManager extends SvelteMap<string, Viewer> {
@@ -36,6 +37,10 @@ export class ViewerManager extends SvelteMap<string, Viewer> {
 		return this.#logins.get(login);
 	}
 
+	public from(user: User) {
+		return this.getOrInsertComputed(user.id, () => new Viewer(this.channel, user));
+	}
+
 	public async fetch(id: string) {
 		const cached = this.get(id);
 
@@ -44,10 +49,7 @@ export class ViewerManager extends SvelteMap<string, Viewer> {
 		}
 
 		const user = await this.channel.client.users.fetch(id);
-		const viewer = new Viewer(this.channel, user);
-
-		this.set(id, viewer);
-		return viewer;
+		return this.from(user);
 	}
 
 	public async fetchByLogin(login: string) {
@@ -58,16 +60,6 @@ export class ViewerManager extends SvelteMap<string, Viewer> {
 		}
 
 		const user = await this.channel.client.users.fetch(login, { by: "login" });
-
-		const existing = this.get(user.id);
-
-		if (existing) {
-			return existing;
-		}
-
-		const viewer = new Viewer(this.channel, user);
-
-		this.set(user.id, viewer);
-		return viewer;
+		return this.from(user);
 	}
 }

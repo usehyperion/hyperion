@@ -30,7 +30,6 @@ import { Chat } from "./chat.svelte";
 import { Poll } from "./poll.svelte";
 import { duelColor, Prediction } from "./prediction.svelte";
 import { Stream } from "./stream.svelte";
-import { Viewer } from "./viewer.svelte";
 
 export interface PollOptions {
 	title: string;
@@ -337,9 +336,7 @@ export class Channel implements Core.Channel {
 		clearTimeout(this.#ttlTimeout);
 		this.#status = "joining";
 
-		if (!this.viewers.has(this.id)) {
-			this.viewers.set(this.id, new Viewer(this, this.user));
-		}
+		this.viewers.from(this.user);
 
 		// Only the stream is needed to show the channel; everything else is
 		// shown once it loads, if it does.
