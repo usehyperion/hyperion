@@ -158,6 +158,10 @@ export function compilePattern(config: KeywordHighlightConfig) {
 	}
 }
 
+const patterns = new Map<string, RegExp | null>();
+
 export function matchesKeyword(text: string, config: KeywordHighlightConfig) {
-	return compilePattern(config)?.test(text) ?? false;
+	const key = JSON.stringify([config.pattern, config.regex, config.wholeWord, config.matchCase]);
+
+	return patterns.getOrInsertComputed(key, () => compilePattern(config))?.test(text) ?? false;
 }
