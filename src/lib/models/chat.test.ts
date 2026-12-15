@@ -5,7 +5,7 @@ import type { settings } from "#lib/settings.ts";
 
 import type { Channel } from "./channel.svelte.ts";
 import type { Message } from "./message/message.svelte.ts";
-import { Chat, MAX_MESSAGES } from "./chat.svelte.ts";
+import { Chat, MAX_MESSAGES, MAX_PAUSED_MESSAGES } from "./chat.svelte.ts";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("@tauri-apps/api/core"));
@@ -72,6 +72,17 @@ describe("Chat", () => {
 		chat.paused = false;
 
 		expect(chat.messages.length).toBeLessThanOrEqual(MAX_MESSAGES);
+		expect(chat.get(oldest.id)).toBeUndefined();
+	});
+
+	it("drops the oldest messages while paused once over the paused limit", () => {
+		const chat = createChat();
+		chat.paused = true;
+
+		const [oldest] = fill(chat, MAX_PAUSED_MESSAGES + 1);
+
+		expect(chat.messages.length).toBeLessThanOrEqual(MAX_PAUSED_MESSAGES);
+		expect(chat.messages.length).toBeGreaterThan(MAX_MESSAGES);
 		expect(chat.get(oldest.id)).toBeUndefined();
 	});
 

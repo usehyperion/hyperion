@@ -30,6 +30,9 @@ import { Pin } from "./pin.svelte";
 
 export const MAX_MESSAGES = 2000;
 
+// Chats left scrolled up and unattended would otherwise grow forever.
+export const MAX_PAUSED_MESSAGES = MAX_MESSAGES + 1000;
+
 // Removing from the start shifts every message after it, so trimming leaves
 // some room to avoid doing it for every new message.
 const TRIM_BATCH = 100;
@@ -90,8 +93,8 @@ export class Chat {
 	public messages = $state<Message[]>([]);
 
 	/**
-	 * How many messages are kept. The oldest are dropped as new ones arrive unless
-	 * {@linkcode paused}.
+	 * How many messages are kept. The oldest are dropped as new ones arrive, up to
+	 * {@linkcode MAX_PAUSED_MESSAGES} while {@linkcode paused}.
 	 */
 	public maxMessages = MAX_MESSAGES;
 
@@ -138,8 +141,8 @@ export class Chat {
 	}
 
 	/**
-	 * Whether the user has scrolled up. Messages aren't trimmed meanwhile so that the ones being
-	 * read stay in place.
+	 * Whether the user has scrolled up. Messages are only trimmed past
+	 * {@linkcode MAX_PAUSED_MESSAGES} meanwhile so that the ones being read stay in place.
 	 */
 	public get paused() {
 		return this.#paused;
@@ -363,14 +366,13 @@ export class Chat {
 	}
 
 	#trim() {
-		if (this.#paused || this.messages.length <= this.maxMessages) {
+		const limit = this.#paused ? MAX_PAUSED_MESSAGES : this.maxMessages;
+
+		if (this.messages.length <= limit) {
 			return;
 		}
 
-		const removed = this.messages.splice(
-			0,
-			this.messages.length - this.maxMessages + TRIM_BATCH,
-		);
+		const removed = this.messages.splice(0, this.messages.length - limit + TRIM_BATCH);
 
 		for (const message of removed) {
 			this.#messages.delete(message.id);
