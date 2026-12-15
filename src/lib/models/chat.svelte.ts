@@ -27,7 +27,7 @@ import type { UserMessage } from "./message/user-message.svelte";
 import { EventMessage } from "./message/event-message";
 import { Pin } from "./pin.svelte";
 
-export const MAX_MESSAGES = 1000;
+export const MAX_MESSAGES = 2000;
 
 // Removing from the start shifts every message after it, so trimming leaves
 // some room to avoid doing it for every new message.
