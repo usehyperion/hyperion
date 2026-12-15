@@ -52,7 +52,7 @@ const message = {
 };
 
 const chat = {
-	messages: [message],
+	get: (id: string) => (id === message.id ? message : undefined),
 	mode: {},
 	deleteMessages: vi.fn(),
 	event: vi.fn(),

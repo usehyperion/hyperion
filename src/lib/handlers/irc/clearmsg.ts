@@ -4,7 +4,7 @@ import { defineChannelHandler } from "#lib/handlers/helper.ts";
 export default defineChannelHandler("irc", {
 	name: "clearmsg",
 	handle(data, channel) {
-		const message = channel.chat.messages.find((m) => m.id === data.message_id);
+		const message = channel.chat.get(data.message_id);
 
 		if (!message?.isUser()) {
 			return;

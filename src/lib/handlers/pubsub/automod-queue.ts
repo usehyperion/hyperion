@@ -11,7 +11,7 @@ export default defineChannelHandler("pubsub", {
 		const { message, status, resolver_id } = payload.data;
 
 		if (status !== "PENDING") {
-			const held = channel.chat.messages.find((m) => m.id === message.id);
+			const held = channel.chat.get(message.id);
 
 			if (held) {
 				held.deleted = true;

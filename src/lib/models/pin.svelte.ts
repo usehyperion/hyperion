@@ -30,7 +30,7 @@ export class Pin extends Notice {
 			return null;
 		}
 
-		const existing = chat.messages.find((m) => m.id === node.pinnedMessage.id);
+		const existing = chat.get(node.pinnedMessage.id);
 		let message: UserMessage;
 
 		if (existing?.isUser()) {

@@ -27,6 +27,12 @@ import type { UserMessage } from "./message/user-message.svelte";
 import { EventMessage } from "./message/event-message";
 import { Pin } from "./pin.svelte";
 
+export const MAX_MESSAGES = 1000;
+
+// Removing from the start shifts every message after it, so trimming leaves
+// some room to avoid doing it for every new message.
+const TRIM_BATCH = 100;
+
 const RATE_LIMIT_WINDOW = 30 * 1000;
 const RATE_LIMIT_GRACE = 1000;
 
@@ -101,7 +107,8 @@ export class Chat {
 	 */
 	public jumpTarget = $state.raw<{ id: string } | null>(null);
 
-	#ids = new Set<string>();
+	#messages = new Map<string, Message>();
+	#paused = false;
 	#jumpTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	#bypassNext = false;
@@ -123,12 +130,25 @@ export class Chat {
 		});
 	}
 
+	/**
+	 * Whether the user has scrolled up. Messages aren't trimmed meanwhile so that the ones being
+	 * read stay in place.
+	 */
+	public get paused() {
+		return this.#paused;
+	}
+
+	public set paused(value: boolean) {
+		this.#paused = value;
+		this.#trim();
+	}
+
 	public add(message: Message) {
-		if (this.#ids.has(message.id)) {
+		if (this.#messages.has(message.id)) {
 			return this;
 		}
 
-		this.#ids.add(message.id);
+		this.#messages.set(message.id, message);
 
 		if (message.recent) {
 			if (this.#lastRecentAt === null) {
@@ -142,21 +162,27 @@ export class Chat {
 			this.messages.push(message);
 		}
 
+		this.#trim();
+
 		return this;
+	}
+
+	public get(id: string) {
+		return this.#messages.get(id);
 	}
 
 	/**
 	 * Whether a message with the given id is in the chat.
 	 */
 	public has(id: string) {
-		return this.#ids.has(id);
+		return this.#messages.has(id);
 	}
 
 	/**
 	 * Scrolls to and briefly highlights the message with the given id if it's in the chat.
 	 */
 	public jumpTo(id: string) {
-		if (!this.#ids.has(id)) {
+		if (!this.#messages.has(id)) {
 			return false;
 		}
 
@@ -229,7 +255,7 @@ export class Chat {
 		this.messages = [];
 		this.history = [];
 
-		this.#ids.clear();
+		this.#messages.clear();
 
 		this.setPin(null);
 
@@ -326,6 +352,26 @@ export class Chat {
 		} catch (error) {
 			log.error(`Failed to send message in ${this.channel.user.username}`, error);
 			throw new CommandError("Your message could not be sent.");
+		}
+	}
+
+	#trim() {
+		if (this.#paused || this.messages.length <= MAX_MESSAGES) {
+			return;
+		}
+
+		const removed = this.messages.splice(0, this.messages.length - MAX_MESSAGES + TRIM_BATCH);
+
+		for (const message of removed) {
+			this.#messages.delete(message.id);
+		}
+
+		if (this.#lastRecentAt !== null) {
+			this.#lastRecentAt -= removed.length;
+
+			if (this.#lastRecentAt < 0) {
+				this.#lastRecentAt = null;
+			}
 		}
 	}
 
