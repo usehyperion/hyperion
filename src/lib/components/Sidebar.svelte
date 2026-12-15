@@ -24,7 +24,7 @@
 >
 	<ScrollAreaViewport class="size-full">
 		<ScrollAreaContent>
-			<nav aria-label="Channels">
+			<nav aria-label="Channels" inert={sidebar.collapsed}>
 				<ChannelList />
 			</nav>
 		</ScrollAreaContent>
