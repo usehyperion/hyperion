@@ -103,6 +103,7 @@ test.for([1000, 2000, 5000, 10_000])("render at %i messages", async (cap, { benc
 	fill(chat, cap);
 	await frame();
 	await wait(200);
+
 	await bench.compare(
 		bench("add", async () => {
 			fill(chat, 1);
@@ -177,6 +178,7 @@ test.skipIf(!globalThis.gc)("heap per message", async () => {
 
 	messages.length = 0;
 	gc!();
+
 	const after = process.memoryUsage().heapUsed;
 
 	console.log(
