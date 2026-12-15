@@ -29,7 +29,7 @@ vi.mock(import("#lib/app.svelte.ts"), () => ({
 }));
 
 // Generated from raw IRC lines by the backend's tests in src-tauri/src/irc/message/fixtures.rs.
-const fixtures = import.meta.glob<IrcMessage>("../../../fixtures/irc/*.json", {
+const fixtures = import.meta.glob<IrcMessage>("#test/fixtures/irc/*.json", {
 	eager: true,
 	import: "parsed",
 });
@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 
 function fixture(name: string) {
-	const parsed = fixtures[`../../../fixtures/irc/${name}.json`];
+	const parsed = fixtures[`/test/fixtures/irc/${name}.json`];
 
 	if (!parsed) {
 		throw new Error(`No fixture named ${name}`);

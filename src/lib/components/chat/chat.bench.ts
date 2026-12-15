@@ -29,7 +29,7 @@ vi.mock(import("#lib/app.svelte.ts"), () => ({
 }));
 
 const fixtures = Object.values(
-	import.meta.glob<PrivmsgMessage>("../../../../fixtures/irc/privmsg-*.json", {
+	import.meta.glob<PrivmsgMessage>("#test/fixtures/irc/privmsg-*.json", {
 		eager: true,
 		import: "parsed",
 	}),

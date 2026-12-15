@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "src-tauri/**"
-      - "fixtures/**"
+      - "test/fixtures/**"
       - ".github/workflows/rust.yml"
   pull_request:
     types:
@@ -16,7 +16,7 @@ on:
       - ready_for_review
     paths:
       - "src-tauri/**"
-      - "fixtures/**"
+      - "test/fixtures/**"
       - ".github/workflows/rust.yml"
 
 jobs:
