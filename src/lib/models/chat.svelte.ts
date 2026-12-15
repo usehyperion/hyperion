@@ -89,6 +89,12 @@ export class Chat {
 	public messages = $state<Message[]>([]);
 
 	/**
+	 * How many messages are kept. The oldest are dropped as new ones arrive unless
+	 * {@linkcode paused}.
+	 */
+	public maxMessages = MAX_MESSAGES;
+
+	/**
 	 * What the current user has entered in the chat.
 	 */
 	public history: string[] = [];
@@ -356,11 +362,14 @@ export class Chat {
 	}
 
 	#trim() {
-		if (this.#paused || this.messages.length <= MAX_MESSAGES) {
+		if (this.#paused || this.messages.length <= this.maxMessages) {
 			return;
 		}
 
-		const removed = this.messages.splice(0, this.messages.length - MAX_MESSAGES + TRIM_BATCH);
+		const removed = this.messages.splice(
+			0,
+			this.messages.length - this.maxMessages + TRIM_BATCH,
+		);
 
 		for (const message of removed) {
 			this.#messages.delete(message.id);
