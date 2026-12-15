@@ -61,8 +61,25 @@ export default defineConfig({
 		"*.{ts,svelte,json}": "vp check --fix",
 	},
 	test: {
-		include: ["src/**/*.test.ts"],
 		restoreMocks: true,
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: "unit",
+					include: ["src/**/*.test.ts"],
+				},
+			},
+			{
+				extends: true,
+				test: {
+					name: "integration",
+					include: ["test/integration/**/*.test.ts"],
+					environment: "happy-dom",
+					setupFiles: ["test/setup/integration.ts"],
+				},
+			},
+		],
 	},
 	fmt: oxfmt(
 		{ svelte: true },

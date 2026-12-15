@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { app } from "#lib/app.svelte.ts";
 import type { Channel } from "#lib/models/channel.svelte.ts";
-import type { settings } from "#lib/settings.ts";
 import { MutationError } from "#lib/errors/mutation-error.ts";
 
 import { execute } from "./index";
@@ -16,10 +15,7 @@ vi.mock(import("#lib/app.svelte.ts"), () => ({
 }));
 
 // The real store syncs with the backend as soon as it's imported.
-vi.mock(import("#lib/settings.ts"), () => ({
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	settings: { state: {} } as unknown as typeof settings,
-}));
+vi.mock(import("#lib/settings.ts"), () => import("#test/mocks/settings.ts"));
 
 const viewer = {
 	displayName: "Spammer",

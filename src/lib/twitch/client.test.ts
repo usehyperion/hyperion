@@ -1,7 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { settings } from "#lib/settings.ts";
 import { ApiError } from "#lib/errors/api-error.ts";
 import { MutationError } from "#lib/errors/mutation-error.ts";
 import { cheermoteQuery, deleteMessageMutation, followsQuery } from "#lib/graphql/twitch.ts";
@@ -12,10 +11,7 @@ vi.mock(import("@tauri-apps/api/core"));
 vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("#lib/log.ts"));
 
-vi.mock(import("#lib/settings.ts"), () => ({
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	settings: { state: {} } as unknown as typeof settings,
-}));
+vi.mock(import("#lib/settings.ts"), () => import("#test/mocks/settings.ts"));
 
 const fetch = vi.fn<typeof globalThis.fetch>();
 vi.stubGlobal("fetch", fetch);

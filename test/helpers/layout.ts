@@ -1,6 +1,4 @@
-/**
- * Row and viewport heights reported by {@linkcode fakeLayout}.
- */
+// Row and viewport heights reported by {@linkcode fakeLayout}.
 export const ROW_HEIGHT = 24;
 export const VIEWPORT_HEIGHT = 600;
 
@@ -83,7 +81,6 @@ export function fakeLayout() {
 
 	Element.prototype.animate = function (this: Element, ...args: Parameters<Element["animate"]>) {
 		const animation = animate.apply(this, args);
-
 		animation.finished.catch(() => {});
 
 		return animation;

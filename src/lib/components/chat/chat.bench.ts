@@ -5,11 +5,10 @@ import { test, vi } from "vite-plus/test";
 import type { app } from "#lib/app.svelte.ts";
 import type { Channel } from "#lib/models/channel.svelte.ts";
 import type { Message } from "#lib/models/message/message.svelte.ts";
-import type { settings } from "#lib/settings.ts";
 import type { PrivmsgMessage } from "#lib/twitch/irc.ts";
 import { Chat } from "#lib/models/chat.svelte.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
-import { fakeLayout } from "#lib/test/layout.ts";
+import { fakeLayout } from "#test/helpers/layout.ts";
 
 import ChatView from "./Chat.svelte";
 
@@ -17,14 +16,9 @@ vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("@tauri-apps/api/core"));
 vi.mock(import("#lib/log.ts"));
 
-vi.mock(import("#lib/shell/popout.ts"), () => ({
-	openPopout: vi.fn(),
-}));
+vi.mock(import("#lib/shell/popout.ts"), () => import("#test/mocks/popout.ts"));
 
-vi.mock(import("#lib/settings.ts"), () => ({
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	settings: { state: {} } as unknown as typeof settings,
-}));
+vi.mock(import("#lib/settings.ts"), () => import("#test/mocks/settings.ts"));
 
 vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
