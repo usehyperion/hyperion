@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
 	import type { Snippet } from "svelte";
-	import { tick } from "svelte";
+	import { tick, untrack } from "svelte";
 	import { prefersReducedMotion } from "svelte/motion";
 	import { fly } from "svelte/transition";
 	import { VList } from "virtua/svelte";
@@ -20,6 +20,11 @@
 		lazy?: boolean;
 		getKey: (item: T, index: number) => string | number;
 		onloadmore?: () => Promise<unknown>;
+
+		/**
+		 * Called when scrolling away from or back to the bottom, and with `false` when unmounted.
+		 */
+		onpause?: (paused: boolean) => void;
 		children: Snippet<[item: T, index: number]>;
 	}
 
@@ -37,6 +42,7 @@
 		lazy = false,
 		getKey,
 		onloadmore,
+		onpause,
 		children,
 	}: Props = $props();
 
@@ -73,6 +79,15 @@
 		if (data.length && !scrollingPaused) {
 			scrollToEnd();
 		}
+	});
+
+	$effect(() => {
+		const paused = scrollingPaused;
+
+		// Only pausing should rerun this, not whatever the callback reads.
+		untrack(() => onpause?.(paused));
+
+		return () => onpause?.(false);
 	});
 
 	export function scrollToIndex(index: number) {

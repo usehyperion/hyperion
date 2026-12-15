@@ -53,6 +53,7 @@
 	class="chat text-body"
 	data={chat.messages}
 	getKey={(message) => message.id}
+	onpause={(paused) => (chat.paused = paused)}
 	bind:this={scroller}
 >
 	{#snippet children(message, i)}
