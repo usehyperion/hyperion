@@ -1,4 +1,5 @@
-import type { Channel } from "../channel.svelte";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+
 import type { EventMessage } from "./event-message";
 import type { UserMessage } from "./user-message.svelte";
 

@@ -3,9 +3,8 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
 
+import { log } from "#lib/log.ts";
 import { platform } from "#lib/util/index.ts";
-
-import { log } from "../log.ts";
 
 class Updater {
 	/**

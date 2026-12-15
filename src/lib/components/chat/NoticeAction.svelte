@@ -8,11 +8,11 @@
 	import type { HTMLButtonAttributes } from "svelte/elements";
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
 
+	import { buttonVariants } from "#lib/components/ui/Button.svelte";
+	import Tooltip from "#lib/components/ui/Tooltip.svelte";
 	import { IconCollapse, IconExpand, IconHide } from "#lib/icons.ts";
 	import { cn } from "#lib/util/styles.ts";
 
-	import { buttonVariants } from "../ui/Button.svelte";
-	import Tooltip from "../ui/Tooltip.svelte";
 	import NoticeAction from "./NoticeAction.svelte";
 
 	interface Props extends HTMLButtonAttributes {

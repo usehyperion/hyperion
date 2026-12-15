@@ -1,6 +1,5 @@
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { log } from "#lib/log.ts";
-
-import { defineChannelHandler } from "../helper";
 
 export default defineChannelHandler("pubsub", {
 	name: "broadcast-settings-update",

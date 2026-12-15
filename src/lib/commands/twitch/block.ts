@@ -1,7 +1,6 @@
 import { app } from "#lib/app.svelte.ts";
+import { command } from "#lib/commands/define.ts";
 import BlockStatus from "#lib/components/message/events/BlockStatus.svelte";
-
-import { command } from "../define";
 
 function block(name: string, description: string, blocked: boolean) {
 	return command({

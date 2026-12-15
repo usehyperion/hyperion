@@ -1,8 +1,7 @@
 import type { Channel } from "#lib/models/channel.svelte.ts";
+import { command } from "#lib/commands/define.ts";
 import { nodes } from "#lib/graphql/index.ts";
 import { foundersQuery, modsQuery, vipsQuery } from "#lib/graphql/twitch.ts";
-
-import { command } from "../define";
 
 function list(name: string, noun: string, fetch: (channel: Channel) => Promise<string[]>) {
 	return command({

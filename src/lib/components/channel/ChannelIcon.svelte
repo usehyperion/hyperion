@@ -1,9 +1,8 @@
 <script lang="ts">
 	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import Avatar from "#lib/components/ui/Avatar.svelte";
 	import { IconGuests } from "#lib/icons.ts";
 	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
-
-	import Avatar from "../ui/Avatar.svelte";
 
 	interface Props {
 		channel: Channel;

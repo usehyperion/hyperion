@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { EmoteGroup } from "#lib/emotes.ts";
-
-	import Avatar from "../ui/Avatar.svelte";
+	import Avatar from "#lib/components/ui/Avatar.svelte";
 
 	interface Props {
 		groups: EmoteGroup[];

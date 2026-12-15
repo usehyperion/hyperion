@@ -1,7 +1,6 @@
 import Raid from "#lib/components/message/events/Raid.svelte";
 import Unraid from "#lib/components/message/events/Unraid.svelte";
-
-import { defineChannelHandler } from "../helper";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 
 // Only the first `update` of a raid is announced, and `cancel` events are
 // sent multiple times, so each raid's last announced state is tracked per raid

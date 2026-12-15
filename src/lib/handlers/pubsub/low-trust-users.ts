@@ -1,10 +1,9 @@
 import type { Viewer } from "#lib/models/viewer.svelte.ts";
 import type { BanEvasionEvaluation, LowTrustTreatment } from "#lib/twitch/pubsub.ts";
 import SuspicionStatus from "#lib/components/message/events/SuspicionStatus.svelte";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { fromPubSubFragments } from "#lib/models/message/fragment.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
-
-import { defineChannelHandler } from "../helper";
 
 const TREATMENT_NAMES = {
 	ACTIVE_MONITORING: "monitoring",

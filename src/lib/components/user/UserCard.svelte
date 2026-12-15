@@ -22,9 +22,9 @@
 <script lang="ts">
 	import type { PopoverController } from "@ui-sdk/svelte/popover";
 
+	import Popover from "#lib/components/ui/Popover.svelte";
 	import { MessageHistory } from "#lib/models/message-history.svelte.ts";
 
-	import Popover from "../ui/Popover.svelte";
 	import UserCardBody from "./UserCardBody.svelte";
 
 	interface Props {

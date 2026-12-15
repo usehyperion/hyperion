@@ -1,10 +1,9 @@
 import { tick } from "svelte";
 
 import AutoMod from "#lib/components/message/events/AutoMod.svelte";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { fromPubSubFragments } from "#lib/models/message/fragment.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
-
-import { defineChannelHandler } from "../helper";
 
 export default defineChannelHandler("pubsub", {
 	name: "automod-queue",

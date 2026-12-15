@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { Guest } from "#lib/models/stream.svelte.ts";
+	import Avatar from "#lib/components/ui/Avatar.svelte";
+	import Button from "#lib/components/ui/Button.svelte";
+	import Popover from "#lib/components/ui/Popover.svelte";
 	import { IconViewers } from "#lib/icons.ts";
-
-	import Avatar from "../ui/Avatar.svelte";
-	import Button from "../ui/Button.svelte";
-	import Popover from "../ui/Popover.svelte";
 
 	interface Props {
 		tooltip?: boolean;

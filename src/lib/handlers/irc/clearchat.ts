@@ -3,8 +3,7 @@ import Banned from "#lib/components/message/events/Banned.svelte";
 import BanStatus from "#lib/components/message/events/BanStatus.svelte";
 import Clear from "#lib/components/message/events/Clear.svelte";
 import Timeout from "#lib/components/message/events/Timeout.svelte";
-
-import { defineChannelHandler, reportedByPubSub } from "../helper";
+import { defineChannelHandler, reportedByPubSub } from "#lib/handlers/helper.ts";
 
 export default defineChannelHandler("irc", {
 	name: "clearchat",

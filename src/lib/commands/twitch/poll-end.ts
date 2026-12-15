@@ -1,6 +1,5 @@
+import { command } from "#lib/commands/define.ts";
 import { CommandError } from "#lib/errors/command-error.ts";
-
-import { command } from "../define";
 
 export default command({
 	name: "poll-end",

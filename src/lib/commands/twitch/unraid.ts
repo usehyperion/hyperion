@@ -1,4 +1,4 @@
-import { command } from "../define";
+import { command } from "#lib/commands/define.ts";
 
 const NO_PENDING_RAID = "The channel does not have a pending raid to cancel.";
 

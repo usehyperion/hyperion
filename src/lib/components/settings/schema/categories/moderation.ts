@@ -1,7 +1,6 @@
+import type { SettingsCategory } from "#lib/components/settings/schema/types.ts";
 import { timeoutPresets } from "#lib/chat/moderation.ts";
 import { IconModeration } from "#lib/icons.ts";
-
-import type { SettingsCategory } from "../types";
 
 export default {
 	order: 40,

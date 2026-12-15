@@ -15,15 +15,15 @@
 	import type { ClassValue } from "#lib/util/styles.ts";
 	import { Completer } from "#lib/chat/completer.ts";
 	import { chatCodec, findEmote, plainText, typedToken } from "#lib/chat/tokens.ts";
+	import EmotePicker from "#lib/components/emote-picker/EmotePicker.svelte";
+	import EmoteLayers from "#lib/components/emote/EmoteLayers.svelte";
+	import Suggestions from "#lib/components/Suggestions.svelte";
+	import Button from "#lib/components/ui/Button.svelte";
 	import { CommandError } from "#lib/errors/command-error.ts";
 	import { IconPoll, IconPrediction } from "#lib/icons.ts";
 	import { settings } from "#lib/settings.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
 
-	import EmotePicker from "../emote-picker/EmotePicker.svelte";
-	import EmoteLayers from "../emote/EmoteLayers.svelte";
-	import Suggestions from "../Suggestions.svelte";
-	import Button from "../ui/Button.svelte";
 	import ChatError from "./ChatError.svelte";
 	import ChatReply from "./ChatReply.svelte";
 	import Restrictions from "./Restrictions.svelte";

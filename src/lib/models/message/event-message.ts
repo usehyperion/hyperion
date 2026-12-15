@@ -1,6 +1,7 @@
 import type { Component, ComponentProps } from "svelte";
 
-import type { Channel } from "../channel.svelte";
+import type { Channel } from "#lib/models/channel.svelte.ts";
+
 import { Message } from "./message.svelte";
 
 export interface EventMeta {

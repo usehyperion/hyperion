@@ -1,8 +1,7 @@
 <script lang="ts">
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import Message from "#lib/components/message/Message.svelte";
 	import { IconCancelReply } from "#lib/icons.ts";
-
-	import Message from "../message/Message.svelte";
 
 	interface Props {
 		target: UserMessage;

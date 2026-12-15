@@ -1,6 +1,5 @@
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
-
-import { defineChannelHandler } from "../helper";
 
 export default defineChannelHandler("irc", {
 	name: "usernotice",

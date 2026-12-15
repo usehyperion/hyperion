@@ -3,13 +3,13 @@
 
 	import type { Chat } from "#lib/models/chat.svelte.ts";
 	import type { Message } from "#lib/models/message/message.svelte.ts";
+	import AutoMod from "#lib/components/message/AutoMod.svelte";
+	import Event from "#lib/components/message/Event.svelte";
+	import Notification from "#lib/components/message/Notification.svelte";
+	import UserMessage from "#lib/components/message/UserMessage.svelte";
+	import ReverseScroll from "#lib/components/ReverseScroll.svelte";
 	import { settings } from "#lib/settings.ts";
 
-	import AutoMod from "../message/AutoMod.svelte";
-	import Event from "../message/Event.svelte";
-	import Notification from "../message/Notification.svelte";
-	import UserMessage from "../message/UserMessage.svelte";
-	import ReverseScroll from "../ReverseScroll.svelte";
 	import ChatSeparator from "./ChatSeparator.svelte";
 
 	interface Props {

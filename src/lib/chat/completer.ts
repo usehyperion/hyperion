@@ -1,15 +1,16 @@
 import type { TextRange, Token, TokenInputController } from "@ui-sdk/core/token-input";
 
-import type { Command } from "../commands";
-import type { Emote } from "../emotes";
-import type { Chat } from "../models/chat.svelte";
-import type { User } from "../models/user.svelte";
-import type { Viewer } from "../models/viewer.svelte";
-import { app } from "../app.svelte";
-import { hasPermission, commands } from "../commands";
-import { emoteSources } from "../emotes";
-import { log } from "../log";
-import { debounce } from "../util/index.ts";
+import type { Command } from "#lib/commands/index.ts";
+import type { Emote } from "#lib/emotes.ts";
+import type { Chat } from "#lib/models/chat.svelte.ts";
+import type { User } from "#lib/models/user.svelte.ts";
+import type { Viewer } from "#lib/models/viewer.svelte.ts";
+import { app } from "#lib/app.svelte.ts";
+import { hasPermission, commands } from "#lib/commands/index.ts";
+import { emoteSources } from "#lib/emotes.ts";
+import { log } from "#lib/log.ts";
+import { debounce } from "#lib/util/index.ts";
+
 import { emoteContent, mentionToken, plainText } from "./tokens";
 
 interface BaseSuggestion {

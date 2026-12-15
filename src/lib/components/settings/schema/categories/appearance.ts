@@ -1,8 +1,7 @@
+import type { SettingsCategory } from "#lib/components/settings/schema/types.ts";
 import Custom from "#lib/components/settings/custom/theme/Custom.svelte";
 import Default from "#lib/components/settings/custom/theme/Default.svelte";
 import { IconAppearance } from "#lib/icons.ts";
-
-import type { SettingsCategory } from "../types";
 
 export default {
 	order: 10,

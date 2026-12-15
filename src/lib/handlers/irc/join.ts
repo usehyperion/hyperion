@@ -1,9 +1,8 @@
 import { app } from "#lib/app.svelte.ts";
 import Join from "#lib/components/message/events/Join.svelte";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { log } from "#lib/log.ts";
 import { channelEvents } from "#lib/plugins/registry.ts";
-
-import { defineChannelHandler } from "../helper";
 
 export default defineChannelHandler("irc", {
 	name: "join",

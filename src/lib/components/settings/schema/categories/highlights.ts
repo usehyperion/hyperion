@@ -1,8 +1,7 @@
+import type { SettingsCategory } from "#lib/components/settings/schema/types.ts";
 import Keyword from "#lib/components/settings/custom/highlights/Keyword.svelte";
 import Viewer from "#lib/components/settings/custom/highlights/Viewer.svelte";
 import { IconHighlights } from "#lib/icons.ts";
-
-import type { SettingsCategory } from "../types";
 
 export default {
 	order: 30,

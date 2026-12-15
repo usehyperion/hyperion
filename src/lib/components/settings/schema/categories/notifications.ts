@@ -1,6 +1,5 @@
+import type { SettingsCategory } from "#lib/components/settings/schema/types.ts";
 import { IconNotifications } from "#lib/icons.ts";
-
-import type { SettingsCategory } from "../types";
 
 export default {
 	order: 35,

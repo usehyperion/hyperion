@@ -1,6 +1,5 @@
 import StreamStatus from "#lib/components/message/events/StreamStatus.svelte";
-
-import { defineChannelHandler } from "../helper";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 
 export default defineChannelHandler("pubsub", {
 	name: "video-playback-by-id",

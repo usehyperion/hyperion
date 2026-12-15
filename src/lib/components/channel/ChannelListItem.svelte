@@ -6,13 +6,13 @@
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import { app } from "#lib/app.svelte.ts";
+	import GuestList from "#lib/components/stream/GuestList.svelte";
+	import Tooltip from "#lib/components/ui/Tooltip.svelte";
 	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.ts";
 	import { createChannelMenu } from "#lib/menus/channel-menu.ts";
 	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
 	import { openMenu } from "#lib/util/index.ts";
 
-	import GuestList from "../stream/GuestList.svelte";
-	import Tooltip from "../ui/Tooltip.svelte";
 	import ChannelIcon from "./ChannelIcon.svelte";
 
 	interface Props {

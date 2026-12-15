@@ -2,10 +2,9 @@
 	import dayjs from "dayjs";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import Popover from "#lib/components/ui/Popover.svelte";
 	import { IconCategory, IconChannels, IconExpand, IconPopout, IconUptime } from "#lib/icons.ts";
 	import { everyMinute } from "#lib/util/clock.ts";
-
-	import Popover from "../ui/Popover.svelte";
 
 	interface Props {
 		channel: Channel;

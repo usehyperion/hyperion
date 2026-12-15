@@ -2,8 +2,7 @@
 	import { TooltipTrigger } from "@ui-sdk/svelte/tooltip";
 
 	import type { Badge } from "#lib/models/badge.ts";
-
-	import { getHintTooltip } from "../ui/HintTooltip.svelte";
+	import { getHintTooltip } from "#lib/components/ui/HintTooltip.svelte";
 
 	interface Props {
 		badges: Badge[];

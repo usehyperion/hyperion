@@ -1,6 +1,5 @@
+import { command } from "#lib/commands/define.ts";
 import { loadThemes } from "#lib/shell/themes.ts";
-
-import { command } from "../define";
 
 export default command({
 	name: "reload-theme",

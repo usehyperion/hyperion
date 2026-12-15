@@ -8,10 +8,11 @@ import type { Emote } from "@usehyperion/types";
 import { toText } from "@ui-sdk/core/token-input";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { app } from "../app.svelte.ts";
-import type { Chat } from "../models/chat.svelte.ts";
-import type { Viewer } from "../models/viewer.svelte.ts";
-import type { settings } from "../settings.ts";
+import type { app } from "#lib/app.svelte.ts";
+import type { Chat } from "#lib/models/chat.svelte.ts";
+import type { Viewer } from "#lib/models/viewer.svelte.ts";
+import type { settings } from "#lib/settings.ts";
+
 import { Completer } from "./completer.ts";
 import { chatCodec } from "./tokens.ts";
 

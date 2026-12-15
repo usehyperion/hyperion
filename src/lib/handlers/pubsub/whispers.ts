@@ -1,9 +1,8 @@
 import { app } from "#lib/app.svelte.ts";
 import { notifyWhisper } from "#lib/chat/notifications.ts";
+import { defineHandler } from "#lib/handlers/helper.ts";
 import { Badge } from "#lib/models/badge.ts";
 import { Whisper } from "#lib/models/whisper.svelte.ts";
-
-import { defineHandler } from "../helper";
 
 export default defineHandler("pubsub", {
 	name: "whispers",

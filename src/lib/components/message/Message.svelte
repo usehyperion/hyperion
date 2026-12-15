@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import Timestamp from "#lib/components/Timestamp.svelte";
+	import User from "#lib/components/user/User.svelte";
 	import { settings } from "#lib/settings.ts";
 
-	import Timestamp from "../Timestamp.svelte";
-	import User from "../user/User.svelte";
 	import Badges from "./Badges.svelte";
 	import Content from "./Content.svelte";
 	import Embed, { embedOf } from "./Embed.svelte";

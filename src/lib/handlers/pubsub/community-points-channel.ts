@@ -1,6 +1,5 @@
 import Redemption from "#lib/components/message/Redemption.svelte";
-
-import { defineChannelHandler } from "../helper";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 
 export default defineChannelHandler("pubsub", {
 	name: "community-points-channel-v1",

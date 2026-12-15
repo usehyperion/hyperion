@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import Field from "#lib/components/ui/Field.svelte";
+	import NumberInput from "#lib/components/ui/NumberInput.svelte";
+	import Switch from "#lib/components/ui/Switch.svelte";
 	import { dialogs } from "#lib/shell/dialog.ts";
 
-	import Field from "../ui/Field.svelte";
-	import NumberInput from "../ui/NumberInput.svelte";
-	import Switch from "../ui/Switch.svelte";
 	import NoticeDialog from "./NoticeDialog.svelte";
 
 	const POINTS_MAX = 1_000_000;

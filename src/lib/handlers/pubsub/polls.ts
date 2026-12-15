@@ -1,6 +1,5 @@
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { Poll } from "#lib/models/poll.svelte.ts";
-
-import { defineChannelHandler } from "../helper";
 
 export default defineChannelHandler("pubsub", {
 	name: "polls",

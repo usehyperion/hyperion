@@ -1,9 +1,8 @@
 import { app } from "#lib/app.svelte.ts";
 import { notifyMention } from "#lib/chat/notifications.ts";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 import { mentions } from "#lib/util/index.ts";
-
-import { defineChannelHandler } from "../helper";
 
 export default defineChannelHandler("irc", {
 	name: "privmsg",

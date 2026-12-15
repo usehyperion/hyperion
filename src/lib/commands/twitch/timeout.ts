@@ -1,7 +1,11 @@
+import { command } from "#lib/commands/define.ts";
+import {
+	DEFAULT_TIMEOUT,
+	durationRangeMessage,
+	MAX_TIMEOUT,
+	MIN_TIMEOUT,
+} from "#lib/commands/parse.ts";
 import { CommandError } from "#lib/errors/command-error.ts";
-
-import { command } from "../define";
-import { DEFAULT_TIMEOUT, durationRangeMessage, MAX_TIMEOUT, MIN_TIMEOUT } from "../parse";
 
 export default command({
 	name: "timeout",

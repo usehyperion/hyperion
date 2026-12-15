@@ -1,4 +1,4 @@
-import { command } from "../define";
+import { command } from "#lib/commands/define.ts";
 
 function unban(name: string, description: string) {
 	return command({

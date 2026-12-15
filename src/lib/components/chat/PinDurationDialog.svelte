@@ -1,14 +1,13 @@
 <script lang="ts">
 	import type { Pin } from "#lib/models/pin.svelte.ts";
+	import Button from "#lib/components/ui/Button.svelte";
+	import Dialog from "#lib/components/ui/Dialog.svelte";
+	import Field from "#lib/components/ui/Field.svelte";
+	import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
+	import Slider from "#lib/components/ui/Slider.svelte";
 	import { closeDialog, dialogs } from "#lib/shell/dialog.ts";
 	import { clamp } from "#lib/util/math.ts";
 	import { formatDuration } from "#lib/util/time.ts";
-
-	import Button from "../ui/Button.svelte";
-	import Dialog from "../ui/Dialog.svelte";
-	import Field from "../ui/Field.svelte";
-	import * as RadioGroup from "../ui/radio-group";
-	import Slider from "../ui/Slider.svelte";
 
 	const MIN_DURATION = 30;
 	const MAX_DURATION = 30 * 60;

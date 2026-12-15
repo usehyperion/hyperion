@@ -1,6 +1,5 @@
 import { app } from "#lib/app.svelte.ts";
-
-import { command } from "../define";
+import { command } from "#lib/commands/define.ts";
 
 export default command({
 	name: "reload-emotes",

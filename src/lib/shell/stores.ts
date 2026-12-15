@@ -1,8 +1,8 @@
 import { RuneStore } from "@tauri-store/svelte";
 
-import type { User } from "../graphql/twitch";
-import type { Layout } from "../splits/types";
-import { restoreLayout } from "../splits/tree";
+import type { User } from "#lib/graphql/twitch.ts";
+import type { Layout } from "#lib/splits/types.ts";
+import { restoreLayout } from "#lib/splits/tree.ts";
 
 export interface RecentSearch {
 	id: string;

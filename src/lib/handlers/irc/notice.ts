@@ -1,6 +1,5 @@
 import Banned from "#lib/components/message/events/Banned.svelte";
-
-import { defineChannelHandler, reportedByPubSub } from "../helper";
+import { defineChannelHandler, reportedByPubSub } from "#lib/handlers/helper.ts";
 
 export default defineChannelHandler("irc", {
 	name: "notice",

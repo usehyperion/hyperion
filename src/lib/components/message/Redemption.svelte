@@ -2,8 +2,8 @@
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 	import type { Viewer } from "#lib/models/viewer.svelte.ts";
 	import type { ChannelPointReward } from "#lib/twitch/pubsub.ts";
+	import Username from "#lib/components/user/Username.svelte";
 
-	import Username from "../user/Username.svelte";
 	import Callout from "./Callout.svelte";
 	import Message from "./Message.svelte";
 

@@ -3,12 +3,11 @@
 
 	import type { MessageAction } from "#lib/menus/message-actions.ts";
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
+	import Button from "#lib/components/ui/Button.svelte";
+	import { getHintTooltip } from "#lib/components/ui/HintTooltip.svelte";
+	import Separator from "#lib/components/ui/Separator.svelte";
 	import { messageActions as actions, runAction } from "#lib/menus/message-actions.ts";
 	import { settings } from "#lib/settings.ts";
-
-	import Button from "../ui/Button.svelte";
-	import { getHintTooltip } from "../ui/HintTooltip.svelte";
-	import Separator from "../ui/Separator.svelte";
 
 	interface Props {
 		class?: string;

@@ -10,8 +10,7 @@ import Timeout from "#lib/components/message/events/Timeout.svelte";
 import Untimeout from "#lib/components/message/events/Untimeout.svelte";
 import Warn from "#lib/components/message/events/Warn.svelte";
 import WarnAck from "#lib/components/message/events/WarnAck.svelte";
-
-import { defineChannelHandler } from "../helper";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 
 function fetchBoth(channel: Channel, targetId: string, moderatorId: string) {
 	return Promise.all([channel.viewers.fetch(targetId), channel.viewers.fetch(moderatorId)]);

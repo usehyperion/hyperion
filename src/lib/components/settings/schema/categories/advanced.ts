@@ -1,8 +1,7 @@
+import type { SettingsCategory } from "#lib/components/settings/schema/types.ts";
 import Cache from "#lib/components/settings/custom/Cache.svelte";
 import { IconAdvanced } from "#lib/icons.ts";
 import { LOG_LEVELS } from "#lib/log.ts";
-
-import type { SettingsCategory } from "../types";
 
 export default {
 	order: 9999,

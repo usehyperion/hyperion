@@ -6,9 +6,9 @@
 	import type { Pin as PinModel } from "#lib/models/pin.svelte.ts";
 	import type { Poll as PollModel } from "#lib/models/poll.svelte.ts";
 	import type { Prediction as PredictionModel } from "#lib/models/prediction.svelte.ts";
+	import Button from "#lib/components/ui/Button.svelte";
 	import { IconNext, IconPrevious } from "#lib/icons.ts";
 
-	import Button from "../ui/Button.svelte";
 	import Pin from "./Pin.svelte";
 	import Poll from "./Poll.svelte";
 	import Prediction from "./Prediction.svelte";

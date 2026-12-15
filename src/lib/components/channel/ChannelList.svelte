@@ -3,9 +3,9 @@
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import { app } from "#lib/app.svelte.ts";
+	import Separator from "#lib/components/ui/Separator.svelte";
 	import { storage } from "#lib/shell/stores.ts";
 
-	import Separator from "../ui/Separator.svelte";
 	import ChannelListItem from "./ChannelListItem.svelte";
 
 	const sorted = $derived(

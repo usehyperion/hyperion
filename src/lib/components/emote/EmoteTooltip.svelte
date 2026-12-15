@@ -22,10 +22,10 @@
 	import type { TooltipContentState } from "@ui-sdk/svelte/tooltip";
 	import { Tooltip, TooltipContent } from "@ui-sdk/svelte/tooltip";
 
+	import { tooltipContentClass } from "#lib/components/ui/Tooltip.svelte";
 	import { providerIcon } from "#lib/emotes.ts";
 	import { cn } from "#lib/util/styles.ts";
 
-	import { tooltipContentClass } from "../ui/Tooltip.svelte";
 	import EmoteLayers from "./EmoteLayers.svelte";
 
 	interface Props {

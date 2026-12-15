@@ -2,9 +2,9 @@
 	import { onDestroy, tick } from "svelte";
 
 	import type { EmoteGroup } from "#lib/emotes.ts";
+	import * as Accordion from "#lib/components/ui/accordion/index.ts";
+	import Avatar from "#lib/components/ui/Avatar.svelte";
 
-	import * as Accordion from "../ui/accordion";
-	import Avatar from "../ui/Avatar.svelte";
 	import EmoteGrid from "./EmoteGrid.svelte";
 	import ProviderRail from "./ProviderRail.svelte";
 

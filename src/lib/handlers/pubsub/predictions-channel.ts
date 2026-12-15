@@ -1,6 +1,5 @@
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 import { Prediction } from "#lib/models/prediction.svelte.ts";
-
-import { defineChannelHandler } from "../helper";
 
 export default defineChannelHandler("pubsub", {
 	name: "predictions-channel-v1",

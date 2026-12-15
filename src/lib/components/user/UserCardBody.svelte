@@ -5,6 +5,9 @@
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { MessageHistory } from "#lib/models/message-history.svelte.ts";
 	import type { User } from "#lib/models/user.svelte.ts";
+	import Message from "#lib/components/message/Message.svelte";
+	import ReverseScroll from "#lib/components/ReverseScroll.svelte";
+	import Avatar from "#lib/components/ui/Avatar.svelte";
 	import {
 		IconAvatarFallback,
 		IconCreated,
@@ -14,10 +17,6 @@
 	} from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { deletedAppearance } from "#lib/settings.ts";
-
-	import Message from "../message/Message.svelte";
-	import ReverseScroll from "../ReverseScroll.svelte";
-	import Avatar from "../ui/Avatar.svelte";
 
 	interface Props {
 		user: User;

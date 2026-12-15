@@ -5,14 +5,14 @@
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import { app } from "#lib/app.svelte.ts";
 	import { emoteContent } from "#lib/chat/tokens.ts";
+	import Button from "#lib/components/ui/Button.svelte";
+	import InputGroup from "#lib/components/ui/InputGroup.svelte";
+	import Popover from "#lib/components/ui/Popover.svelte";
+	import * as Tabs from "#lib/components/ui/tabs/index.ts";
 	import { globalSetMeta, groupEmoteSets, toProviderSets } from "#lib/emotes.ts";
 	import { IconEmotes, IconSearch } from "#lib/icons.ts";
 	import { emoteProviders } from "#lib/plugins/registry.ts";
 
-	import Button from "../ui/Button.svelte";
-	import InputGroup from "../ui/InputGroup.svelte";
-	import Popover from "../ui/Popover.svelte";
-	import * as Tabs from "../ui/tabs";
 	import Browser from "./Browser.svelte";
 	import Results from "./Results.svelte";
 

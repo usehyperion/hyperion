@@ -1,5 +1,8 @@
 <script lang="ts">
 	import type { Prediction } from "#lib/models/prediction.svelte.ts";
+	import Meter from "#lib/components/ui/Meter.svelte";
+	import Tooltip from "#lib/components/ui/Tooltip.svelte";
+	import Username from "#lib/components/user/Username.svelte";
 	import {
 		IconCancelPrediction,
 		IconLockPrediction,
@@ -11,9 +14,6 @@
 	import { percent } from "#lib/util/math.ts";
 	import { formatDuration } from "#lib/util/time.ts";
 
-	import Meter from "../ui/Meter.svelte";
-	import Tooltip from "../ui/Tooltip.svelte";
-	import Username from "../user/Username.svelte";
 	import NoticeAction, { details, hide } from "./NoticeAction.svelte";
 
 	interface Props {

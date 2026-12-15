@@ -1,7 +1,6 @@
+import { command } from "#lib/commands/define.ts";
 import { CommandError } from "#lib/errors/command-error.ts";
 import { dialogs, openDialog } from "#lib/shell/dialog.ts";
-
-import { command } from "../define";
 
 export default command({
 	name: "prediction",

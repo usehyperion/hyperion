@@ -9,9 +9,9 @@
 		SubMysteryGiftEvent,
 		SubOrResubEvent,
 	} from "#lib/twitch/irc.ts";
+	import Username from "#lib/components/user/Username.svelte";
 	import { IconGiftSub, IconSubscriber } from "#lib/icons.ts";
 
-	import Username from "../user/Username.svelte";
 	import Callout from "./Callout.svelte";
 	import Message from "./Message.svelte";
 

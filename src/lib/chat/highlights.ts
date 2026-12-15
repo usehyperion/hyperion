@@ -1,5 +1,6 @@
 import type { Component } from "svelte";
 
+import type { Viewer } from "#lib/models/viewer.svelte.ts";
 import {
 	IconBroadcaster,
 	IconFirstTimeChat,
@@ -11,9 +12,7 @@ import {
 	IconSuspiciousUser,
 	IconVip,
 } from "#lib/icons.ts";
-
-import type { Viewer } from "../models/viewer.svelte";
-import { mentions } from "../util/index.ts";
+import { mentions } from "#lib/util/index.ts";
 
 export interface HighlightConfig {
 	enabled: boolean;

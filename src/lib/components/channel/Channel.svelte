@@ -2,14 +2,13 @@
 	import { onMount } from "svelte";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import Chat from "#lib/components/chat/Chat.svelte";
+	import ChatInput from "#lib/components/chat/ChatInput.svelte";
+	import LiveNotices from "#lib/components/chat/LiveNotices.svelte";
+	import PollDialog from "#lib/components/chat/PollDialog.svelte";
+	import PredictionDialog from "#lib/components/chat/PredictionDialog.svelte";
+	import StreamHeader from "#lib/components/stream/StreamHeader.svelte";
 	import { log } from "#lib/log.ts";
-
-	import Chat from "../chat/Chat.svelte";
-	import ChatInput from "../chat/ChatInput.svelte";
-	import LiveNotices from "../chat/LiveNotices.svelte";
-	import PollDialog from "../chat/PollDialog.svelte";
-	import PredictionDialog from "../chat/PredictionDialog.svelte";
-	import StreamHeader from "../stream/StreamHeader.svelte";
 
 	interface Props {
 		channel: Channel;

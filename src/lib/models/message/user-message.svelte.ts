@@ -1,3 +1,5 @@
+import type { Channel } from "#lib/models/channel.svelte.ts";
+import type { Viewer } from "#lib/models/viewer.svelte.ts";
 import type {
 	BasicUser,
 	Badge as IrcBadge,
@@ -16,15 +18,13 @@ import {
 	denyHeldMessageMutation,
 } from "#lib/graphql/twitch.ts";
 import { log } from "#lib/log.ts";
+import { Badge } from "#lib/models/badge.ts";
+import { User } from "#lib/models/user.svelte.ts";
 import { badgeProviders } from "#lib/plugins/registry.ts";
 
-import type { Channel } from "../channel.svelte";
-import type { Viewer } from "../viewer.svelte";
 import type { MessageFragment } from "./fragment";
 import type { MessageInit } from "./message.svelte";
 import type { Node } from "./parse";
-import { Badge } from "../badge";
-import { User } from "../user.svelte";
 import { extractEmotes } from "./fragment";
 import { Message } from "./message.svelte";
 import { parse } from "./parse";

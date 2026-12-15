@@ -1,4 +1,4 @@
-import { defineChannelHandler } from "../helper";
+import { defineChannelHandler } from "#lib/handlers/helper.ts";
 
 export default defineChannelHandler("irc", {
 	name: "roomstate",

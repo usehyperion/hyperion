@@ -2,12 +2,12 @@ import { parse as parseTld } from "tldts";
 
 import type { Emote } from "#lib/emotes.ts";
 import type { CheermoteTier } from "#lib/graphql/twitch.ts";
+import type { User } from "#lib/models/user.svelte.ts";
 import type { Emote as IrcEmote } from "#lib/twitch/irc.ts";
 import { app } from "#lib/app.svelte.ts";
 import { fromProvider, transformTwitchEmote } from "#lib/emotes.ts";
 import { emoteProviders } from "#lib/plugins/registry.ts";
 
-import type { User } from "../user.svelte";
 import type { UserMessage } from "./user-message.svelte";
 
 interface BaseNode {

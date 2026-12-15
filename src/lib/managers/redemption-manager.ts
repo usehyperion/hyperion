@@ -1,6 +1,5 @@
+import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 import type { ChannelPointReward } from "#lib/twitch/pubsub.ts";
-
-import type { UserMessage } from "../models/message/user-message.svelte";
 
 const TTL = 15 * 1000;
 

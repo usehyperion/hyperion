@@ -1,6 +1,5 @@
+import { command } from "#lib/commands/define.ts";
 import { CommandError } from "#lib/errors/command-error.ts";
-
-import { command } from "../define";
 
 const DESCRIPTION_TOO_LONG = "Marker description must be 140 characters or less.";
 

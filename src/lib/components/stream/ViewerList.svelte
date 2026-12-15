@@ -12,15 +12,14 @@
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { Chatter, ChatterRole } from "#lib/models/chatter-list.svelte.ts";
 	import type { User } from "#lib/models/user.svelte.ts";
+	import Button from "#lib/components/ui/Button.svelte";
+	import Empty from "#lib/components/ui/Empty.svelte";
+	import InputGroup from "#lib/components/ui/InputGroup.svelte";
+	import Sheet from "#lib/components/ui/Sheet.svelte";
+	import UserCard from "#lib/components/user/UserCard.svelte";
 	import { IconClose, IconRefresh, IconSearch, IconViewers } from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { CHATTER_ROLES, ChatterList } from "#lib/models/chatter-list.svelte.ts";
-
-	import Button from "../ui/Button.svelte";
-	import Empty from "../ui/Empty.svelte";
-	import InputGroup from "../ui/InputGroup.svelte";
-	import Sheet from "../ui/Sheet.svelte";
-	import UserCard from "../user/UserCard.svelte";
 
 	interface Selection {
 		user: User;

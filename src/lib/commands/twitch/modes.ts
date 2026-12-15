@@ -1,6 +1,5 @@
 import type { Channel } from "#lib/models/channel.svelte.ts";
-
-import { command } from "../define";
+import { command } from "#lib/commands/define.ts";
 
 function toggle(
 	name: string,

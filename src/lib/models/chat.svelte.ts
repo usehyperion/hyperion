@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { app } from "#lib/app.svelte.ts";
 import { execute } from "#lib/commands/index.ts";
+import Notice from "#lib/components/message/events/Notice.svelte";
 import { CommandError } from "#lib/errors/command-error.ts";
 import {
 	pinMessageMutation,
@@ -15,6 +16,7 @@ import {
 	updateChatSubOnlyModeMutation,
 } from "#lib/graphql/twitch.ts";
 import { log } from "#lib/log.ts";
+import { RedemptionManager } from "#lib/managers/redemption-manager.ts";
 import { channelEvents } from "#lib/plugins/registry.ts";
 import { settings } from "#lib/settings.ts";
 
@@ -22,8 +24,6 @@ import type { Channel } from "./channel.svelte";
 import type { EventMeta } from "./message/event-message";
 import type { Message } from "./message/message.svelte";
 import type { UserMessage } from "./message/user-message.svelte";
-import Notice from "../components/message/events/Notice.svelte";
-import { RedemptionManager } from "../managers/redemption-manager";
 import { EventMessage } from "./message/event-message";
 import { Pin } from "./pin.svelte";
 

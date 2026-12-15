@@ -1,8 +1,8 @@
 <script lang="ts">
+	import Username from "#lib/components/user/Username.svelte";
 	import { IconAnnouncement, IconBitsBadge, IconCharity, IconWatchStreak } from "#lib/icons.ts";
 	import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 
-	import Username from "../user/Username.svelte";
 	import Callout from "./Callout.svelte";
 	import Message from "./Message.svelte";
 	import Sub from "./Sub.svelte";

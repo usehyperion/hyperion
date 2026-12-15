@@ -9,15 +9,14 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
+	import Button from "#lib/components/ui/Button.svelte";
+	import Dialog from "#lib/components/ui/Dialog.svelte";
+	import Field from "#lib/components/ui/Field.svelte";
+	import FieldSet from "#lib/components/ui/FieldSet.svelte";
+	import Input from "#lib/components/ui/Input.svelte";
+	import Select from "#lib/components/ui/Select.svelte";
 	import { IconAdd, IconRemove } from "#lib/icons.ts";
 	import { closeDialog } from "#lib/shell/dialog.ts";
-
-	import Button from "../ui/Button.svelte";
-	import Dialog from "../ui/Dialog.svelte";
-	import Field from "../ui/Field.svelte";
-	import FieldSet from "../ui/FieldSet.svelte";
-	import Input from "../ui/Input.svelte";
-	import Select from "../ui/Select.svelte";
 
 	const MIN_OPTIONS = 2;
 	const OPTION_MAX = 25;

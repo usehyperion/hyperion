@@ -3,10 +3,10 @@
 
 	import type { Pane } from "#lib/splits/types.ts";
 	import { app } from "#lib/app.svelte.ts";
+	import Channel from "#lib/components/channel/Channel.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconSplits } from "#lib/icons.ts";
 
-	import Channel from "../channel/Channel.svelte";
 	import TabBar from "./TabBar.svelte";
 
 	interface Props {

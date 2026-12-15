@@ -1,7 +1,7 @@
-import { DEFAULT_TIMEOUT, MAX_TIMEOUT, MIN_TIMEOUT, parseDuration } from "../commands/parse";
-import { settings } from "../settings";
-import { clamp } from "../util/math.ts";
-import { formatDuration } from "../util/time.ts";
+import { DEFAULT_TIMEOUT, MAX_TIMEOUT, MIN_TIMEOUT, parseDuration } from "#lib/commands/parse.ts";
+import { settings } from "#lib/settings.ts";
+import { clamp } from "#lib/util/math.ts";
+import { formatDuration } from "#lib/util/time.ts";
 
 export const timeoutPresets = [
 	{ label: "1 second", value: "1s" },

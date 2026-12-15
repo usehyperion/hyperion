@@ -1,6 +1,5 @@
+import { defineHandler } from "#lib/handlers/helper.ts";
 import { log } from "#lib/log.ts";
-
-import { defineHandler } from "../helper";
 
 export default defineHandler("irc", {
 	name: "part",

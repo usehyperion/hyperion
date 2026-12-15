@@ -1,12 +1,11 @@
 import type { PluginSetting } from "@usehyperion/plugin";
 
+import type { SettingsCategory, SettingsField } from "#lib/components/settings/schema/types.ts";
 import type { InstalledPlugin } from "#lib/plugins/internal.ts";
 import { IconPlugins } from "#lib/icons.ts";
 import { isPluginEnabled } from "#lib/plugins/host.svelte.ts";
 import { plugins } from "#lib/plugins/internal.ts";
 import { enabledKey, settingKey } from "#lib/plugins/settings.ts";
-
-import type { SettingsCategory, SettingsField } from "../types";
 
 function toField(plugin: InstalledPlugin, key: string, setting: PluginSetting): SettingsField {
 	return {

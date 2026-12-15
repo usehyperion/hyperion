@@ -1,9 +1,9 @@
 import type { Token, TokenCodec, TokenInputValue } from "@ui-sdk/core/token-input";
 
-import type { Emote } from "../emotes";
-import type { Chat } from "../models/chat.svelte";
-import { app } from "../app.svelte";
-import { settings } from "../settings";
+import type { Emote } from "#lib/emotes.ts";
+import type { Chat } from "#lib/models/chat.svelte.ts";
+import { app } from "#lib/app.svelte.ts";
+import { settings } from "#lib/settings.ts";
 
 export function findEmote(chat: Chat, name: string): Emote | undefined {
 	return (

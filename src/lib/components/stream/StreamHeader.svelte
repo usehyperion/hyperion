@@ -2,10 +2,10 @@
 	import dayjs from "dayjs";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
+	import Tooltip from "#lib/components/ui/Tooltip.svelte";
 	import { IconLoading, IconUptime } from "#lib/icons.ts";
 	import { everyMinute, everySecond } from "#lib/util/clock.ts";
 
-	import Tooltip from "../ui/Tooltip.svelte";
 	import GuestList from "./GuestList.svelte";
 	import StreamInfo from "./StreamInfo.svelte";
 	import ViewerList from "./ViewerList.svelte";

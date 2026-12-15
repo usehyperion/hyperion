@@ -98,6 +98,22 @@ export default defineConfig({
 			},
 			overrides: [
 				{
+					files: ["src/**"],
+					rules: {
+						"no-restricted-imports": [
+							"error",
+							{
+								patterns: [
+									{
+										group: ["../*"],
+										message: "Import from #lib/ instead.",
+									},
+								],
+							},
+						],
+					},
+				},
+				{
 					files: ["*.svelte"],
 					rules: {
 						"import/no-self-import": "allow",

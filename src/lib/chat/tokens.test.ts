@@ -1,9 +1,10 @@
 import { fromText, toText } from "@ui-sdk/core/token-input";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { app } from "../app.svelte.ts";
-import type { Chat } from "../models/chat.svelte.ts";
-import { settings } from "../settings.ts";
+import type { app } from "#lib/app.svelte.ts";
+import type { Chat } from "#lib/models/chat.svelte.ts";
+import { settings } from "#lib/settings.ts";
+
 import { chatCodec, typedToken } from "./tokens.ts";
 
 vi.mock(import("@tauri-apps/plugin-os"));
