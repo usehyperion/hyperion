@@ -1,33 +1,10 @@
-// @vitest-environment happy-dom
-import { flushSync, mount, unmount } from "svelte";
-import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-import type { app } from "#lib/app.svelte.ts";
 import type { Channel } from "#lib/models/channel.svelte.ts";
 import type { Message } from "#lib/models/message/message.svelte.ts";
-import type { settings } from "#lib/settings.ts";
+import ChatView from "#lib/components/chat/Chat.svelte";
 import { Chat, MAX_MESSAGES } from "#lib/models/chat.svelte.ts";
-import { fakeLayout } from "#lib/test/layout.ts";
-
-import ChatView from "./Chat.svelte";
-
-vi.mock(import("@tauri-apps/plugin-os"));
-vi.mock(import("@tauri-apps/api/core"));
-vi.mock(import("#lib/log.ts"));
-
-vi.mock(import("#lib/shell/popout.ts"), () => ({
-	openPopout: vi.fn(),
-}));
-
-vi.mock(import("#lib/settings.ts"), () => ({
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	settings: { state: {} } as unknown as typeof settings,
-}));
-
-vi.mock(import("#lib/app.svelte.ts"), () => ({
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	app: {} as unknown as typeof app,
-}));
+import { render, settle } from "#test/helpers/render.ts";
 
 let nextId = 0;
 
@@ -61,30 +38,14 @@ function fill(chat: Chat, count: number) {
 	return added;
 }
 
-// Lets virtua measure rows and finish scrolling.
-async function settle() {
-	for (let i = 0; i < 5; i++) {
-		flushSync();
-		// oxlint-disable-next-line no-await-in-loop - each round reacts to the previous one
-		await new Promise((resolve) => setTimeout(resolve, 0));
-	}
-
-	flushSync();
-}
-
-async function render() {
+async function renderChat() {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	const chat = new Chat({} as unknown as Channel);
-	const target = document.createElement("div");
-
-	document.body.append(target);
-
-	const component = mount(ChatView, { target, props: { chat } });
-	const viewport = target.querySelector<HTMLElement>(".chat")!;
+	const { target, unmount } = render(ChatView, { chat });
 
 	await settle();
 
-	return { chat, component, viewport };
+	return { chat, unmount, viewport: target.querySelector<HTMLElement>(".chat")! };
 }
 
 async function scroll(viewport: HTMLElement, top: number) {
@@ -95,13 +56,9 @@ async function scroll(viewport: HTMLElement, top: number) {
 	await settle();
 }
 
-beforeAll(() => {
-	fakeLayout();
-});
-
 describe("Chat", () => {
 	it("keeps messages while scrolled up and trims once back at the bottom", async () => {
-		const { chat, component, viewport } = await render();
+		const { chat, unmount, viewport } = await renderChat();
 		const [oldest] = fill(chat, MAX_MESSAGES);
 
 		await settle();
@@ -120,16 +77,16 @@ describe("Chat", () => {
 		expect(chat.paused).toBe(false);
 		expect(chat.messages.length).toBeLessThanOrEqual(MAX_MESSAGES);
 
-		await unmount(component);
+		await unmount();
 	});
 
 	it("trims again after being unmounted while scrolled up", async () => {
-		const { chat, component, viewport } = await render();
+		const { chat, unmount, viewport } = await renderChat();
 
 		fill(chat, MAX_MESSAGES);
 		await settle();
 		await scroll(viewport, 0);
-		await unmount(component);
+		await unmount();
 
 		fill(chat, 1);
 

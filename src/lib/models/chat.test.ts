@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { app } from "#lib/app.svelte.ts";
-import type { settings } from "#lib/settings.ts";
 
 import type { Channel } from "./channel.svelte.ts";
 import type { Message } from "./message/message.svelte.ts";
@@ -11,14 +10,9 @@ vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("@tauri-apps/api/core"));
 vi.mock(import("#lib/log.ts"));
 
-vi.mock(import("#lib/shell/popout.ts"), () => ({
-	openPopout: vi.fn(),
-}));
+vi.mock(import("#lib/shell/popout.ts"), () => import("#test/mocks/popout.ts"));
 
-vi.mock(import("#lib/settings.ts"), () => ({
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	settings: { state: {} } as unknown as typeof settings,
-}));
+vi.mock(import("#lib/settings.ts"), () => import("#test/mocks/settings.ts"));
 
 vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion

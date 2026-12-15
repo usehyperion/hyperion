@@ -13,7 +13,7 @@ use serde_json::ser::PrettyFormatter;
 
 use super::{IrcMessage, ServerMessage};
 
-const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures/irc");
+const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../test/fixtures/irc");
 
 fn parse(raw: &str) -> Value {
     let message = IrcMessage::parse(raw).expect("raw line should be valid IRC");
