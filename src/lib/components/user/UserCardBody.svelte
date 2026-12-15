@@ -4,19 +4,22 @@
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { MessageHistory } from "#lib/models/message-history.svelte.ts";
-	import type { User } from "#lib/models/user.svelte.ts";
+	import type { Relationship, User } from "#lib/models/user.svelte.ts";
 	import Message from "#lib/components/message/Message.svelte";
 	import ReverseScroll from "#lib/components/ReverseScroll.svelte";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
+	import Button from "#lib/components/ui/Button.svelte";
+	import Link from "#lib/components/ui/Link.svelte";
 	import {
 		IconAvatarFallback,
 		IconCreated,
 		IconFollowing,
 		IconPopout,
 		IconSubscriber,
+		IconTwitch,
 	} from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
-	import { deletedAppearance } from "#lib/settings.ts";
+	import { deletedAppearance, messageSpacing } from "#lib/settings.ts";
 
 	interface Props {
 		user: User;
@@ -35,6 +38,17 @@
 		onpopout?: () => void;
 	}
 
+	interface Fact {
+		label: string;
+		icon: typeof IconCreated;
+		value: string;
+		title?: string;
+		empty?: boolean;
+		filled?: boolean;
+	}
+
+	const BADGE_LIMIT = 10;
+
 	const { user, channel, history, fill = false, onpopout }: Props = $props();
 
 	let loading = $state(false);
@@ -43,6 +57,32 @@
 
 	const relationship = $derived(user.relationships.get(channel.id));
 	const messages = $derived(history?.messages ?? []);
+	const profileUrl = $derived(`https://www.twitch.tv/${user.username}`);
+
+	// A localized display name hides the login unless the name already includes it.
+	const showLogin = $derived(
+		user.localizedName !== null && !user.displayName.includes(user.username),
+	);
+
+	const facts = $derived<Fact[]>([
+		{
+			label: "Created",
+			icon: IconCreated,
+			...describeDate(user.createdAt, "Unknown"),
+		},
+		{
+			label: "Following",
+			icon: IconFollowing,
+			...(relationship
+				? describeDate(relationship.followedAt, "Not following")
+				: { value: "Unknown", empty: true }),
+		},
+		{
+			label: "Subscription",
+			icon: IconSubscriber,
+			...describeSubscription(relationship),
+		},
+	]);
 
 	// The body is only mounted while the card is shown
 	onMount(() => {
@@ -82,132 +122,205 @@
 			loadingHistory = false;
 		}
 	}
+
+	function describeDate(date: Date | null, fallback: string) {
+		if (!date) {
+			return { value: fallback, empty: true };
+		}
+
+		const day = dayjs(date);
+
+		return {
+			value: day.format("ll"),
+			title: `${day.format("LL")} (${day.fromNow()})`,
+		};
+	}
+
+	function describeSubscription(relationship: Relationship | undefined) {
+		if (!relationship) {
+			return { value: "Unknown", empty: true };
+		}
+
+		const { type, tier, months } = relationship.subscription;
+		const total = months ? `${months} month${months > 1 ? "s" : ""}` : null;
+
+		if (!tier) {
+			return total
+				? { value: `Lapsed · ${months} mo`, title: `Previously subscribed for ${total}` }
+				: { value: "Not subscribed", empty: true };
+		}
+
+		let plan = `Tier ${tier}`;
+
+		if (type === "prime") {
+			plan = "Prime";
+		} else if (type === "gift") {
+			plan = `Tier ${tier} gift`;
+		}
+
+		return total
+			? { value: `${plan} · ${months} mo`, title: `Subscribed for ${total}`, filled: true }
+			: { value: plan, filled: true };
+	}
 </script>
 
-<div class="user-card-banner relative h-18 shrink-0 bg-accent" style:background-color={user.color}>
-	{#if onpopout}
-		<button
-			class="absolute top-2 left-2 z-10 rounded bg-black/40 p-1 text-white/80 transition-colors hover:bg-black/60 hover:text-white"
-			type="button"
-			onclick={onpopout}
-			aria-label="Open {user.displayName} in a new window"
-		>
-			<IconPopout class="size-4" />
-		</button>
-	{/if}
-
-	{#if user.bannerUrl}
-		<img
-			class="size-full object-cover"
-			src={user.bannerUrl}
-			alt=""
-			loading="lazy"
-			decoding="async"
-		/>
-	{/if}
-</div>
-
-<div class="user-card-header relative shrink-0 border-t p-4">
-	<Avatar
-		class="user-card-avatar -mt-14 flex size-20 border-4 border-surface-1 ring-0 not-data-[loading-status=loaded]:bg-fg"
-		src={user.avatarUrl}
-		alt={user.displayName}
+<div class="relative isolate">
+	<div
+		class="user-card-banner pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 mask-[linear-gradient(to_bottom,black,transparent)] opacity-40"
+		style:background-color={user.color}
+		aria-hidden="true"
 	>
-		{#snippet fallback()}
-			<IconAvatarFallback class="size-10 text-fg-inverse" aria-hidden="true" />
-		{/snippet}
-	</Avatar>
-
-	<div class="user-card-stats absolute top-2 right-2 space-y-1 text-detail text-fg-muted">
-		<div class="flex items-center gap-1">
-			<IconCreated class="mr-1 size-3" />
-
-			{#if loading}
-				Loading...
-			{:else if user.createdAt}
-				<time datetime={user.createdAt.toISOString()}>
-					{dayjs(user.createdAt).format("LL")}
-				</time>
-			{:else}
-				Unknown
-			{/if}
-		</div>
-
-		<div class="flex items-center gap-1">
-			<IconFollowing class="mr-1 size-3" />
-
-			{#if loading}
-				Loading...
-			{:else if relationship?.followedAt}
-				<time datetime={relationship.followedAt.toISOString()}>
-					{dayjs(relationship.followedAt).format("LL")}
-				</time>
-			{:else}
-				Not following
-			{/if}
-		</div>
-
-		<div class="flex items-center gap-1">
-			<IconSubscriber
-				class={["mr-1 size-3", relationship?.subscription.tier && "*:fill-current"]}
+		{#if user.bannerUrl}
+			<img
+				class="size-full object-cover"
+				src={user.bannerUrl}
+				alt=""
+				loading="lazy"
+				decoding="async"
+				draggable="false"
 			/>
-
-			{#if loading}
-				Loading...
-			{:else if relationship?.subscription.months}
-				{@const { tier, type, months } = relationship.subscription}
-				{@const noun = `month${months > 1 ? "s" : ""}`}
-
-				{#if tier}
-					{type === "prime" ? "Prime" : `Tier ${tier}`} ({months} {noun})
-				{:else}
-					{months} {noun}
-				{/if}
-			{:else}
-				Subscription unknown
-			{/if}
-		</div>
+		{/if}
 	</div>
 
-	<div class="mt-1 flex flex-col gap-y-2">
-		<span class="user-card-name font-semibold" style={user.style}>{user.displayName}</span>
+	<div class="user-card-header flex items-start gap-3 p-3">
+		<a
+			class="shrink-0 rounded-full control-focus"
+			href={profileUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			tabindex="-1"
+			aria-hidden="true"
+			draggable="false"
+			data-bare
+		>
+			<Avatar
+				class="user-card-avatar size-12 not-data-[loading-status=loaded]:bg-fg"
+				src={user.avatarUrl}
+				alt=""
+				draggable="false"
+			>
+				{#snippet fallback()}
+					<IconAvatarFallback class="size-6 text-fg-inverse" />
+				{/snippet}
+			</Avatar>
+		</a>
 
-		{#if relationship?.badges.length}
-			{@const badges = showAllBadges ? relationship.badges : relationship.badges.slice(0, 10)}
+		<div class="min-w-0 flex-1 space-y-1">
+			<div class="min-w-0">
+				<a
+					class="user-card-name block w-fit max-w-full truncate text-body font-semibold hover:underline"
+					style={user.style}
+					href={profileUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					title="Open {user.username} on Twitch"
+					data-bare
+				>
+					{user.displayName}
+				</a>
 
-			<div class="user-card-badges flex flex-wrap items-center gap-1">
-				{#each badges as badge (badge.id)}
-					<img
-						class="size-4"
-						title={badge.title}
-						src={badge.imageUrl}
-						alt={badge.description}
-					/>
-				{/each}
-
-				{#if !showAllBadges && relationship.badges.length > 10}
-					<button
-						class="ml-1 text-detail text-accent transition-colors hover:text-fg"
-						type="button"
-						onclick={() => (showAllBadges = true)}
-						aria-label="Show {relationship.badges.length - 10} more badges"
-					>
-						+{relationship.badges.length - 10} more
-					</button>
+				{#if showLogin}
+					<p class="truncate text-detail text-fg-muted">{user.username}</p>
 				{/if}
 			</div>
-		{/if}
 
-		{#if user.bio}
-			<p class="user-card-bio text-detail text-fg-muted">{user.bio}</p>
-		{/if}
+			{#if relationship?.badges.length}
+				{@const hidden = relationship.badges.length - BADGE_LIMIT}
+				{@const badges =
+					showAllBadges || hidden <= 0
+						? relationship.badges
+						: relationship.badges.slice(0, BADGE_LIMIT)}
+
+				<div class="user-card-badges flex flex-wrap items-center gap-1">
+					{#each badges as badge (badge.id)}
+						<img
+							class="size-4"
+							title={badge.title}
+							src={badge.imageUrl}
+							alt={badge.description}
+						/>
+					{/each}
+
+					{#if !showAllBadges && hidden > 0}
+						<button
+							class="rounded-xs px-0.5 text-caption text-fg-muted control-focus transition-colors hover:text-fg"
+							type="button"
+							onclick={() => (showAllBadges = true)}
+							aria-label="Show {hidden} more badges"
+						>
+							+{hidden}
+						</button>
+					{/if}
+				</div>
+			{/if}
+		</div>
+
+		<div class="-mt-1 -mr-1 flex shrink-0 items-center gap-0.5">
+			<Link
+				href={profileUrl}
+				size="icon-sm"
+				variant="ghost"
+				title="Open on Twitch"
+				aria-label="Open {user.username} on Twitch"
+			>
+				<IconTwitch />
+			</Link>
+
+			{#if onpopout}
+				<Button
+					size="icon-sm"
+					variant="ghost"
+					title="Open in new window"
+					aria-label="Open {user.displayName} in a new window"
+					onclick={onpopout}
+				>
+					<IconPopout />
+				</Button>
+			{/if}
+		</div>
 	</div>
+
+	{#if user.bio}
+		<p class="user-card-bio -mt-1 px-3 pb-3 text-detail wrap-break-word text-fg-muted">
+			{user.bio}
+		</p>
+	{/if}
 </div>
 
+<dl class="user-card-stats grid shrink-0 grid-cols-3 divide-x border-t">
+	{#each facts as fact (fact.label)}
+		<div class="min-w-0 px-3 py-2">
+			<dt class="flex items-center gap-1 text-caption text-fg-faint">
+				<fact.icon
+					class={["size-3 shrink-0", fact.filled && "*:fill-current"]}
+					aria-hidden="true"
+				/>
+				{fact.label}
+			</dt>
+
+			<dd class="mt-0.5 h-4 text-detail">
+				{#if loading}
+					<span class="sr-only">Loading</span>
+					<span
+						class="mt-0.5 block h-3 w-16 animate-pulse rounded-xs bg-surface-3"
+						aria-hidden="true"
+					></span>
+				{:else}
+					<span
+						class={["block truncate", fact.empty ? "text-fg-muted" : "text-fg"]}
+						title={fact.title}
+					>
+						{fact.value}
+					</span>
+				{/if}
+			</dd>
+		</div>
+	{/each}
+</dl>
+
 {#if history && messages.length}
-	<div class={["user-card-history border-t", fill ? "min-h-24 grow" : "h-24"]}>
+	<div class={["user-card-history border-t", fill ? "min-h-24 grow" : "h-48"]}>
 		<ReverseScroll
-			class="px-4"
 			data={messages}
 			showJumpButton={false}
 			getKey={(message) => message.id}
@@ -215,12 +328,15 @@
 			onloadmore={() => history.loadOlder()}
 		>
 			{#snippet children(message)}
-				<div class="origin-left scale-80" data-deleted={deletedAppearance(message)}>
+				<div
+					class={["px-3 hover:bg-tint", messageSpacing()]}
+					data-deleted={deletedAppearance(message)}
+				>
 					<Message {message} nested />
 				</div>
 			{/snippet}
 		</ReverseScroll>
 	</div>
 {:else if loadingHistory}
-	<p class="border-t px-4 py-2 text-detail text-fg-muted">Loading message history...</p>
+	<p class="border-t px-3 py-2 text-detail text-fg-muted">Loading messages...</p>
 {/if}

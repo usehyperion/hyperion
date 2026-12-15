@@ -60,6 +60,7 @@ export { default as IconChannels } from "~icons/hugeicons/live-streaming-02";
 export { default as IconEphemeral } from "~icons/hugeicons/timer-02";
 export { default as IconGuests } from "~icons/hugeicons/user-multiple";
 export { default as IconRecent } from "~icons/hugeicons/time-quarter-pass";
+export { default as IconTwitch } from "~icons/hugeicons/twitch";
 export { default as IconUptime } from "~icons/hugeicons/clock-01";
 export { default as IconViewers } from "~icons/hugeicons/user-group";
 
