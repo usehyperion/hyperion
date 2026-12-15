@@ -1,6 +1,7 @@
 import type { TokenInputController } from "@ui-sdk/core/token-input";
 import type { Component, ComponentProps } from "svelte";
 import { invoke } from "@tauri-apps/api/core";
+import { SvelteMap } from "svelte/reactivity";
 
 import { app } from "#lib/app.svelte.ts";
 import { execute } from "#lib/commands/index.ts";
@@ -113,7 +114,7 @@ export class Chat {
 	 */
 	public jumpTarget = $state.raw<{ id: string } | null>(null);
 
-	#messages = new Map<string, Message>();
+	#messages = new SvelteMap<string, Message>();
 	#paused = false;
 	#jumpTimeout: ReturnType<typeof setTimeout> | undefined;
 
