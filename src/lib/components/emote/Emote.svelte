@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { TooltipTrigger } from "@ui-sdk/svelte/tooltip";
-
 	import type { Emote } from "#lib/emotes.ts";
 	import { settings } from "#lib/settings.ts";
 
 	import EmoteLayers from "./EmoteLayers.svelte";
-	import { getEmoteTooltip } from "./EmoteTooltip.svelte";
+	import { getEmoteTooltip, hideEmoteTooltip, showEmoteTooltip } from "./EmoteTooltip.svelte";
 
 	interface Props {
 		emote: Emote;
@@ -15,21 +13,28 @@
 	const { emote, layers = [] }: Props = $props();
 
 	const tooltip = getEmoteTooltip();
-	const payload = $derived({ emote, layers });
+
+	// Moving between an emote's layers also fires pointerover and pointerout.
+	function within(element: Element, target: EventTarget | null) {
+		return target instanceof Node && element.contains(target);
+	}
 </script>
 
-<TooltipTrigger controller={tooltip} {payload}>
-	{#snippet render({ props })}
-		<!-- Exactly one line tall to fit within a row's height; taller emotes
-		overflow evenly into the surrounding padding. -->
-		<button
-			class="emote inline-grid h-lh grid-rows-[1lh] place-items-center align-top"
-			type="button"
-			data-provider={emote.provider}
-			style:padding-inline="{settings.state['chat.emotes.padding']}px"
-			{...props}
-		>
-			<EmoteLayers {emote} {layers} size="display" />
-		</button>
-	{/snippet}
-</TooltipTrigger>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<span
+	class="emote inline-grid h-lh grid-rows-[1lh] place-items-center align-top"
+	data-provider={emote.provider}
+	style:padding-inline="{settings.state['chat.emotes.padding']}px"
+	onpointerover={(event) => {
+		if (!within(event.currentTarget, event.relatedTarget)) {
+			showEmoteTooltip(tooltip, event.currentTarget, { emote, layers });
+		}
+	}}
+	onpointerout={(event) => {
+		if (!within(event.currentTarget, event.relatedTarget)) {
+			hideEmoteTooltip(tooltip);
+		}
+	}}
+>
+	<EmoteLayers {emote} {layers} size="display" />
+</span>
