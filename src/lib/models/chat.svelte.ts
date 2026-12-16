@@ -121,6 +121,8 @@ export class Chat {
 	#paused = false;
 	#jumpTimeout: ReturnType<typeof setTimeout> | undefined;
 
+	#heldRecent: Message[] | null = null;
+
 	#bypassNext = false;
 
 	#lastSent: string | null = null;
@@ -160,21 +162,31 @@ export class Chat {
 
 		this.#messages.set(message.id, message);
 
-		if (message.recent) {
-			if (this.#lastRecentAt === null) {
-				this.messages.unshift(message);
-				this.#lastRecentAt = 0;
-			} else {
-				this.messages.splice(this.#lastRecentAt + 1, 0, message);
-				this.#lastRecentAt++;
-			}
+		if (message.recent && this.#heldRecent) {
+			this.#heldRecent.push(message);
+		} else if (message.recent) {
+			this.#insertRecent([message]);
 		} else {
 			this.messages.push(message);
+			this.#trim();
 		}
 
-		this.#trim();
-
 		return this;
+	}
+
+	public async batchRecent(load: () => Promise<void>) {
+		const held: Message[] = [];
+		this.#heldRecent = held;
+
+		try {
+			await load();
+		} finally {
+			// A reset meanwhile already discarded them.
+			if (this.#heldRecent === held) {
+				this.#heldRecent = null;
+				this.#insertRecent(held);
+			}
+		}
 	}
 
 	public get(id: string) {
@@ -242,7 +254,7 @@ export class Chat {
 	}
 
 	public deleteMessages(id?: string) {
-		for (const message of this.messages) {
+		for (const message of [this.messages, this.#heldRecent ?? []].flat()) {
 			if (message.isUser() && (!id || message.author.id === id)) {
 				message.deleted = true;
 			}
@@ -260,6 +272,7 @@ export class Chat {
 		this.#bypassNext = false;
 		this.#lastSent = null;
 		this.#lastRecentAt = null;
+		this.#heldRecent = null;
 		this.replyTarget = null;
 		this.jumpTarget = null;
 		this.messages = [];
@@ -363,6 +376,19 @@ export class Chat {
 			log.error(`Failed to send message in ${this.channel.user.username}`, error);
 			throw new CommandError("Your message could not be sent.");
 		}
+	}
+
+	#insertRecent(messages: Message[]) {
+		if (!messages.length) {
+			return;
+		}
+
+		const at = this.#lastRecentAt === null ? 0 : this.#lastRecentAt + 1;
+
+		this.messages.splice(at, 0, ...messages);
+		this.#lastRecentAt = at + messages.length - 1;
+
+		this.#trim();
 	}
 
 	#trim() {

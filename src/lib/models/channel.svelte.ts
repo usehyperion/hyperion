@@ -470,11 +470,13 @@ export class Channel implements Core.Channel {
 				limit: settings.state["chat.messages.history.limit"],
 			});
 
-			for (const message of messages) {
-				// Needs to be sequential
-				// oxlint-disable-next-line no-await-in-loop
-				await dispatch("irc", message);
-			}
+			await this.chat.batchRecent(async () => {
+				for (const message of messages) {
+					// Needs to be sequential
+					// oxlint-disable-next-line no-await-in-loop
+					await dispatch("irc", message);
+				}
+			});
 		} catch (error) {
 			log.error(`Failed to load recent messages for ${this.user.username}`, error);
 		}
