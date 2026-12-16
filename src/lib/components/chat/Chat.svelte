@@ -11,6 +11,7 @@
 	import { settings } from "#lib/settings.ts";
 
 	import ChatSeparator from "./ChatSeparator.svelte";
+	import DateSeparator from "./DateSeparator.svelte";
 
 	interface Props {
 		chat: Chat;
@@ -62,13 +63,7 @@
 			prev && prev.timestamp.toDateString() !== message.timestamp.toDateString()}
 
 		{#if isNewDay}
-			<ChatSeparator class="date-separator">
-				<time datetime={message.timestamp.toISOString()}>
-					{message.timestamp.toLocaleDateString(navigator.languages, {
-						dateStyle: "long",
-					})}
-				</time>
-			</ChatSeparator>
+			<DateSeparator date={message.timestamp} />
 		{/if}
 
 		{#if message.isEvent()}

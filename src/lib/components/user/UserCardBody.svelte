@@ -5,6 +5,7 @@
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { MessageHistory } from "#lib/models/message-history.svelte.ts";
 	import type { Relationship, User } from "#lib/models/user.svelte.ts";
+	import DateSeparator from "#lib/components/chat/DateSeparator.svelte";
 	import Message from "#lib/components/message/Message.svelte";
 	import ReverseScroll from "#lib/components/ReverseScroll.svelte";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
@@ -327,7 +328,13 @@
 			lazy={history.hasOlder}
 			onloadmore={() => history.loadOlder()}
 		>
-			{#snippet children(message)}
+			{#snippet children(message, i)}
+				{@const prev = messages[i - 1]}
+
+				{#if !prev || prev.timestamp.toDateString() !== message.timestamp.toDateString()}
+					<DateSeparator class="my-1" date={message.timestamp} />
+				{/if}
+
 				<div
 					class={["px-3 hover:bg-tint", messageSpacing()]}
 					data-deleted={deletedAppearance(message)}
