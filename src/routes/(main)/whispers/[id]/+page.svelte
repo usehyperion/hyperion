@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { KeyboardEventHandler } from "svelte/elements";
 
-	import ChatSeparator from "#lib/components/chat/ChatSeparator.svelte";
+	import DateSeparator from "#lib/components/chat/DateSeparator.svelte";
 	import ReverseScroll from "#lib/components/ReverseScroll.svelte";
 	import Timestamp from "#lib/components/Timestamp.svelte";
 	import Avatar from "#lib/components/ui/Avatar.svelte";
@@ -68,13 +68,7 @@
 						!prev || prev.createdAt.toDateString() !== message.createdAt.toDateString()}
 
 					{#if isNewDay}
-						<ChatSeparator class="date-separator my-3">
-							<time datetime={message.createdAt.toISOString()}>
-								{message.createdAt.toLocaleDateString(navigator.languages, {
-									dateStyle: "long",
-								})}
-							</time>
-						</ChatSeparator>
+						<DateSeparator class="my-3" date={message.createdAt} />
 					{/if}
 
 					<div
