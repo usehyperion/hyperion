@@ -24,8 +24,6 @@ export interface TimeoutOptions {
 
 export class Viewer {
 	public readonly id: string;
-	public readonly username: string;
-	public readonly displayName: string;
 
 	public subscriber = $state(false);
 	public vip = $state(false);
@@ -63,8 +61,14 @@ export class Viewer {
 		public readonly user: User,
 	) {
 		this.id = user.id;
-		this.username = user.username;
-		this.displayName = user.displayName;
+	}
+
+	public get username() {
+		return this.user.username;
+	}
+
+	public get displayName() {
+		return this.user.displayName;
 	}
 
 	public get broadcaster() {

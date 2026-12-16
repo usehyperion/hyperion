@@ -34,7 +34,9 @@ export class ViewerManager extends SvelteMap<string, Viewer> {
 	}
 
 	public getByLogin(login: string) {
-		return this.#logins.get(login);
+		const viewer = this.#logins.get(login);
+
+		return viewer?.username === login ? viewer : undefined;
 	}
 
 	public from(user: User) {

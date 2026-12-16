@@ -110,8 +110,13 @@ export class UserMessage extends Message {
 		const { author, viewer } = message;
 
 		author.color = data.name_color;
-		author.username = data.sender.login;
 		author.displayName = data.sender.name;
+
+		if (author.username !== data.sender.login) {
+			author.username = data.sender.login;
+			// Re-indexes the viewer under their new login.
+			channel.viewers.set(viewer.id, viewer);
+		}
 
 		if (!notice) {
 			viewer.moderator = data.is_mod;
