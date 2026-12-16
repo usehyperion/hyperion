@@ -1,3 +1,8 @@
+import type { Component } from "svelte";
+import type { SVGAttributes } from "svelte/elements";
+
+export type SvgComponent = Component<SVGAttributes<SVGSVGElement>>;
+
 // General actions
 export { default as IconAdd } from "~icons/hugeicons/add-01";
 export { default as IconClear } from "~icons/hugeicons/cancel-01";

@@ -3,6 +3,7 @@
 	import { onMount } from "svelte";
 	import IconTwitch from "~icons/local/twitch";
 
+	import type { SvgComponent } from "#lib/icons.ts";
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { MessageHistory } from "#lib/models/message-history.svelte.ts";
 	import type { Relationship, User } from "#lib/models/user.svelte.ts";
@@ -41,7 +42,7 @@
 
 	interface Fact {
 		label: string;
-		icon: typeof IconCreated;
+		icon: SvgComponent;
 		value: string;
 		title?: string;
 		empty?: boolean;
