@@ -131,13 +131,12 @@
 
 <Tooltip class="max-w-64 px-2 py-1.5 text-detail" delay={0} side="right" sideOffset={4}>
 	{#snippet trigger(props)}
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div
+		<button
 			class={[
-				"channel-list-item group/item relative flex cursor-pointer items-center justify-center py-1.5",
+				"channel-list-item group/item relative flex w-full cursor-pointer items-center justify-center py-1.5",
 				dnd.isDragging && "opacity-70",
 			]}
+			aria-label={channel.user.displayName}
 			data-live={channel.stream.live}
 			data-pinned={channel.pinned || undefined}
 			data-ephemeral={channel.ephemeral || undefined}
@@ -156,7 +155,7 @@
 			></span>
 
 			<ChannelIcon {channel} />
-		</div>
+		</button>
 	{/snippet}
 
 	{@render details()}
