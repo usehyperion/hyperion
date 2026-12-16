@@ -58,10 +58,14 @@ export class Stream {
 	public game = $state<Game | null>(null);
 
 	/**
-	 * The date the current stream started, or the most recent one while offline; `null` if the
-	 * channel has never streamed.
+	 * The date the current stream started; `null` if the channel is offline.
 	 */
 	public startedAt = $state<Date | null>(null);
+
+	/**
+	 * The date the channel was last seen live; `null` if the channel has never been live.
+	 */
+	public lastSeenAt = $state<Date | null>(null);
 
 	/**
 	 * Always empty while offline.
@@ -89,13 +93,13 @@ export class Stream {
 		const { stream, broadcastSettings: settings } = data;
 
 		const game = stream ? stream.game : settings?.game;
-		const startedAt = stream?.createdAt ?? data.lastBroadcast?.startedAt;
 
 		this.loaded = true;
 		this.live = !!stream;
 		this.title = (stream ? stream.title : settings?.title) || "Untitled";
 		this.game = game ? { slug: game.slug ?? "", name: game.displayName } : null;
-		this.startedAt = startedAt ? new Date(startedAt) : null;
+		this.startedAt = stream?.createdAt ? new Date(stream.createdAt) : null;
+		this.lastSeenAt = data.lastBroadcast?.seenAt ? new Date(data.lastBroadcast.seenAt) : null;
 		this.tags = stream?.freeformTags?.flatMap((tag) => (tag.name ? [tag.name] : [])) ?? [];
 		this.thumbnailUrl = stream?.previewImageURL ?? null;
 		this.offlineImageUrl = data.offlineImageURL || null;

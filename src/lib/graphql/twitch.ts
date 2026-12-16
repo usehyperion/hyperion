@@ -33,7 +33,7 @@ const broadcastDetailsFragment = gql(`
 			}
 		}
 		lastBroadcast {
-			startedAt
+			seenAt: startedAt
 		}
 		offlineImageURL
 	}

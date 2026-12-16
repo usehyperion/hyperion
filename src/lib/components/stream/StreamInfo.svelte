@@ -17,12 +17,12 @@
 	const username = $derived(channel.user.username);
 	const imageUrl = $derived(stream.live ? stream.thumbnailUrl : stream.offlineImageUrl);
 
-	const lastLive = $derived.by(() => {
-		if (!stream.startedAt) {
+	const lastSeen = $derived.by(() => {
+		if (!stream.lastSeenAt) {
 			return "Offline";
 		}
 
-		return `Last stream started ${dayjs(stream.startedAt).from(everyMinute.now)}`;
+		return `Last seen ${dayjs(stream.lastSeenAt).from(everyMinute.now)}`;
 	});
 </script>
 
@@ -120,11 +120,11 @@
 						<IconUptime class="shrink-0 text-fg-faint" aria-hidden="true" />
 
 						<span
-							title={stream.startedAt
-								? dayjs(stream.startedAt).format("LLL")
+							title={stream.lastSeenAt
+								? dayjs(stream.lastSeenAt).format("LLL")
 								: undefined}
 						>
-							{lastLive}
+							{lastSeen}
 						</span>
 					</div>
 				{/if}

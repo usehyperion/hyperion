@@ -19,8 +19,8 @@
 	let header = $state<HTMLElement | null>(null);
 
 	const stream = $derived(channel.stream);
-	const lastStarted = $derived(
-		stream.startedAt ? dayjs(stream.startedAt).from(everyMinute.now) : "",
+	const lastSeen = $derived(
+		stream.lastSeenAt ? dayjs(stream.lastSeenAt).from(everyMinute.now) : "",
 	);
 
 	const uptime = $derived.by(() => {
@@ -76,21 +76,21 @@
 
 				{started}
 			</Tooltip>
-		{:else if stream.startedAt}
+		{:else if stream.lastSeenAt}
 			<Tooltip type="description" side="bottom">
 				{#snippet trigger(props)}
 					<div
 						{...props}
-						class="stream-last-live hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted @2xs:flex"
+						class="stream-last-seen hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted @2xs:flex"
 					>
 						<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
 
-						<span class="sr-only">Last stream started</span>
-						{lastStarted}
+						<span class="sr-only">Last seen</span>
+						{lastSeen}
 					</div>
 				{/snippet}
 
-				{dayjs(stream.startedAt).format("[Last stream started] LLL")}
+				{dayjs(stream.lastSeenAt).format("[Last seen] LLL")}
 			</Tooltip>
 		{/if}
 
