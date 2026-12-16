@@ -19,8 +19,8 @@
 		channel: Channel;
 
 		/**
-		 * Position within the pinned group. When set, the item can only be reordered among other
-		 * pinned channels instead of dragged into splits.
+		 * Position within the pinned group. When set, the item can also be reordered among other
+		 * pinned channels.
 		 */
 		index?: number;
 	}

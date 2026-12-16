@@ -25,7 +25,7 @@
 			return "pane";
 		},
 		get accept() {
-			return ["tab", "channel"];
+			return ["tab", "channel", "pinned"];
 		},
 		get data() {
 			return { kind: "pane", paneId: pane.id };

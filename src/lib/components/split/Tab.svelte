@@ -27,7 +27,7 @@
 
 	const droppable = createDroppable({
 		type: "tab",
-		accept: ["tab", "channel"],
+		accept: ["tab", "channel", "pinned"],
 		get id() {
 			return `tabdrop:${id}`;
 		},

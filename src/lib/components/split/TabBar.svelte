@@ -39,7 +39,7 @@
 
 	const droppable = createDroppable({
 		type: "tab-bar",
-		accept: ["tab", "channel"],
+		accept: ["tab", "channel", "pinned"],
 		get id() {
 			return `tab-bar:${pane.id}`;
 		},
