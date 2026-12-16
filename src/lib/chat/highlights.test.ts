@@ -1,13 +1,45 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import type { Viewer } from "#lib/models/viewer.svelte.ts";
+
 import type { KeywordHighlightConfig } from "./highlights.ts";
-import { KEYWORD_HIGHLIGHT, matchesKeyword } from "./highlights.ts";
+import { defaultHighlights, highlightOf, KEYWORD_HIGHLIGHT, matchesKeyword } from "./highlights.ts";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 
 function keyword(pattern: string, options: Partial<KeywordHighlightConfig> = {}) {
 	return { ...KEYWORD_HIGHLIGHT.defaults, pattern, ...options };
 }
+
+function viewer(roles: Partial<Viewer>) {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	return roles as unknown as Viewer;
+}
+
+describe("highlightOf", () => {
+	it("skips a disabled highlight for an enabled one the viewer also has", () => {
+		const configs = defaultHighlights();
+		configs.vip.enabled = false;
+		configs.subscriber.enabled = true;
+
+		expect(highlightOf("hi", viewer({ vip: true, subscriber: true }), "me", configs)).toBe(
+			"subscriber",
+		);
+	});
+
+	it("prefers a mention over the sender's roles", () => {
+		const configs = defaultHighlights();
+		configs.moderator.enabled = true;
+
+		expect(highlightOf("hi @me", viewer({ moderator: true }), "me", configs)).toBe("mention");
+	});
+
+	it("has no highlight when every one the viewer has is disabled", () => {
+		expect(
+			highlightOf("hi", viewer({ moderator: true }), "me", defaultHighlights()),
+		).toBeNull();
+	});
+});
 
 describe("matchesKeyword", () => {
 	it("matches plain patterns literally", () => {

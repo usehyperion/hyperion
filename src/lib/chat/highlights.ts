@@ -31,48 +31,58 @@ interface HighlightKind {
 	label: string;
 	icon: Component;
 	defaults: HighlightConfig;
+	matches: (viewer: Viewer, text: string, username: string | undefined) => boolean;
 }
 
+// Ordered by priority
 export const HIGHLIGHTS = {
 	mention: {
 		label: "Mention",
 		icon: IconMention,
 		defaults: { enabled: true, color: "#adadb8", style: "background" },
+		matches: (_viewer, text, username) => mentions(text, username),
 	},
 	new: {
 		label: "First Time Chat",
 		icon: IconFirstTimeChat,
 		defaults: { enabled: true, color: "#ff75e6", style: "default" },
+		matches: (viewer) => viewer.new,
 	},
 	returning: {
 		label: "Returning Chatter",
 		icon: IconReturningChatter,
 		defaults: { enabled: true, color: "#00a3a3", style: "default" },
-	},
-	suspicious: {
-		label: "Suspicious User",
-		icon: IconSuspiciousUser,
-		defaults: { enabled: true, color: "#ff8280", style: "default" },
+		matches: (viewer) => viewer.returning,
 	},
 	broadcaster: {
 		label: "Broadcaster",
 		icon: IconBroadcaster,
 		defaults: { enabled: false, color: "#fc3430", style: "default" },
+		matches: (viewer) => viewer.broadcaster,
 	},
 	moderator: {
 		label: "Moderator",
 		icon: IconModerator,
 		defaults: { enabled: false, color: "#00a865", style: "default" },
+		matches: (viewer) => viewer.moderator,
 	},
-	subscriber: {
-		label: "Subscriber",
-		icon: IconSubscriber,
-		defaults: { enabled: false, color: "#528bff", style: "default" },
+	suspicious: {
+		label: "Suspicious User",
+		icon: IconSuspiciousUser,
+		defaults: { enabled: true, color: "#ff8280", style: "default" },
+		matches: (viewer) => viewer.suspicious,
 	},
 	vip: {
 		label: "VIP",
 		icon: IconVip,
 		defaults: { enabled: false, color: "#db00b3", style: "default" },
+		matches: (viewer) => viewer.vip,
+	},
+	subscriber: {
+		label: "Subscriber",
+		icon: IconSubscriber,
+		defaults: { enabled: false, color: "#528bff", style: "default" },
+		matches: (viewer) => viewer.subscriber,
 	},
 } as const satisfies Record<string, HighlightKind>;
 
@@ -90,7 +100,7 @@ export const KEYWORD_HIGHLIGHT = {
 		wholeWord: false,
 		matchCase: false,
 	},
-} as const satisfies Omit<HighlightKind, "defaults"> & {
+} as const satisfies Omit<HighlightKind, "defaults" | "matches"> & {
 	defaults: KeywordHighlightConfig;
 };
 
@@ -101,40 +111,20 @@ export function defaultHighlights() {
 	) as Record<HighlightType, HighlightConfig>;
 }
 
-export function highlightOf(text: string, viewer: Viewer, username: string | undefined) {
-	if (mentions(text, username)) {
-		return "mention";
-	}
+export function highlightOf(
+	text: string,
+	viewer: Viewer,
+	username: string | undefined,
+	configs: Record<HighlightType, HighlightConfig>,
+) {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+	const types = Object.keys(HIGHLIGHTS) as HighlightType[];
 
-	if (viewer.new) {
-		return "new";
-	}
-
-	if (viewer.returning) {
-		return "returning";
-	}
-
-	if (viewer.broadcaster) {
-		return "broadcaster";
-	}
-
-	if (viewer.moderator) {
-		return "moderator";
-	}
-
-	if (viewer.suspicious) {
-		return "suspicious";
-	}
-
-	if (viewer.vip) {
-		return "vip";
-	}
-
-	if (viewer.subscriber) {
-		return "subscriber";
-	}
-
-	return null;
+	return (
+		types.find(
+			(type) => configs[type].enabled && HIGHLIGHTS[type].matches(viewer, text, username),
+		) ?? null
+	);
 }
 
 export function compilePattern(config: KeywordHighlightConfig) {

@@ -25,7 +25,15 @@
 		),
 	);
 
-	const hlType = $derived(highlightOf(message.text, message.viewer, app.user?.username));
+	const hlType = $derived(
+		highlightOf(
+			message.text,
+			message.viewer,
+			app.user?.username,
+			settings.state["highlights.viewers"],
+		),
+	);
+
 	const jumpedTo = $derived(message.channel.chat.jumpTarget?.id === message.id);
 
 	function getSuspicionInfo() {
@@ -68,10 +76,10 @@
 			<Message {message} />
 		</Callout>
 	{:else if settings.state["highlights.enabled"]}
-		{@const config = hlType ? settings.state["highlights.viewers"][hlType] : null}
+		{#if hlType}
+			{@const config = settings.state["highlights.viewers"][hlType]}
 
-		{#if config && config.enabled}
-			<Highlight type={hlType!} info={getSuspicionInfo()} {config}>
+			<Highlight type={hlType} info={getSuspicionInfo()} {config}>
 				{@render content(config.style !== "background")}
 			</Highlight>
 		{:else if customMatched && message.author.id !== app.user?.id}
