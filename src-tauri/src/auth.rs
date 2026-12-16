@@ -269,14 +269,12 @@ async fn eval_value(window: &WebviewWindow, js: impl Into<String>) -> Option<Str
     rx.await.ok()
 }
 
-async fn fetch_integrity(window: &WebviewWindow, access_token: &str) -> Option<Integrity> {
-    let client_id_header = serde_json::to_string(&format!("Client-Id {CLIENT_ID}")).ok()?;
+fn integrity_script(access_token: &str) -> Option<String> {
+    let client_id_header = serde_json::to_string(CLIENT_ID).ok()?;
     let auth_header = serde_json::to_string(&format!("OAuth {access_token}")).ok()?;
 
-    eval_value(
-        window,
-        format!(
-            r#"(() => {{
+    Some(format!(
+        r#"(() => {{
                 window.__hyperionIntegrity = null;
 
                 (async () => {{
@@ -311,9 +309,11 @@ async fn fetch_integrity(window: &WebviewWindow, access_token: &str) -> Option<I
                     }}
                 }})();
             }})();"#
-        ),
-    )
-    .await?;
+    ))
+}
+
+async fn fetch_integrity(window: &WebviewWindow, access_token: &str) -> Option<Integrity> {
+    eval_value(window, integrity_script(access_token)?).await?;
 
     let poll = async {
         loop {
