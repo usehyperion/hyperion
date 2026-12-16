@@ -1,6 +1,7 @@
 <script lang="ts">
 	import dayjs from "dayjs";
 	import { onMount } from "svelte";
+	import IconTwitch from "~icons/local/twitch";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { MessageHistory } from "#lib/models/message-history.svelte.ts";
@@ -17,7 +18,6 @@
 		IconFollowing,
 		IconPopout,
 		IconSubscriber,
-		IconTwitch,
 	} from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { deletedAppearance, messageSpacing } from "#lib/settings.ts";
@@ -190,8 +190,8 @@
 			target="_blank"
 			rel="noopener noreferrer"
 			tabindex="-1"
-			aria-hidden="true"
 			draggable="false"
+			aria-hidden="true"
 			data-bare
 		>
 			<Avatar
@@ -210,12 +210,12 @@
 			<div class="min-w-0">
 				<a
 					class="user-card-name block w-fit max-w-full truncate text-body font-semibold hover:underline"
-					style={user.style}
+					title="Open {user.username} on Twitch"
 					href={profileUrl}
 					target="_blank"
 					rel="noopener noreferrer"
-					title="Open {user.username} on Twitch"
 					data-bare
+					style={user.style}
 				>
 					{user.displayName}
 				</a>
@@ -258,20 +258,20 @@
 
 		<div class="-mt-1 -mr-1 flex shrink-0 items-center gap-0.5">
 			<Link
+				title="Open on Twitch"
 				href={profileUrl}
 				size="icon-sm"
 				variant="ghost"
-				title="Open on Twitch"
 				aria-label="Open {user.username} on Twitch"
 			>
-				<IconTwitch />
+				<IconTwitch class="fill-current" />
 			</Link>
 
 			{#if onpopout}
 				<Button
+					title="Open in new window"
 					size="icon-sm"
 					variant="ghost"
-					title="Open in new window"
 					aria-label="Open {user.displayName} in a new window"
 					onclick={onpopout}
 				>
