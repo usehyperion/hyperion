@@ -19,9 +19,6 @@ log.info(`Registered ${handlers.size} handlers`);
 
 type Incoming = ["irc", IrcMessage] | ["pubsub", PubSubMessage];
 
-/**
- * Hands a message from the backend to the handler registered for its kind.
- */
 export async function dispatch(...[source, message]: Incoming) {
 	const [key, payload] =
 		source === "irc"
@@ -35,5 +32,9 @@ export async function dispatch(...[source, message]: Incoming) {
 		return;
 	}
 
-	await handler.handle(payload);
+	try {
+		await handler.handle(payload);
+	} catch (error) {
+		log.error(`Handler for ${source}:${key} failed`, error);
+	}
 }
