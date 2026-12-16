@@ -59,10 +59,8 @@
 >
 	{#snippet children(message, i)}
 		{@const prev = chat.messages[i - 1]}
-		{@const isNewDay =
-			prev && prev.timestamp.toDateString() !== message.timestamp.toDateString()}
 
-		{#if isNewDay}
+		{#if prev && prev.timestamp.toDateString() !== message.timestamp.toDateString()}
 			<DateSeparator date={message.timestamp} />
 		{/if}
 

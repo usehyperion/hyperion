@@ -8,7 +8,7 @@
 		date: Date;
 	}
 
-	const { date, class: className }: Props = $props();
+	const { class: className, date }: Props = $props();
 </script>
 
 <ChatSeparator class={cn("date-separator", className)}>
