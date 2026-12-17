@@ -16,7 +16,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          node-version: 24
+          node-version: lts
           cache: true
       - name: GQL checks
         run: |
@@ -36,7 +36,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          node-version: 24
+          node-version: lts
           cache: true
       - name: Generate GQL types
         run: |
@@ -68,7 +68,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          node-version: 24
+          node-version: lts
           cache: true
       - name: Build
         run: vp build
