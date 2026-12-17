@@ -1,4 +1,4 @@
-import { parse as parseTld } from "tldts";
+import { parse as parseTld } from "tldts-icann";
 
 import type { Emote } from "#lib/emotes.ts";
 import type { CheermoteTier } from "#lib/graphql/twitch.ts";
