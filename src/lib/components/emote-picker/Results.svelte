@@ -2,7 +2,7 @@
 	import type { Emote } from "#lib/emotes.ts";
 	import { IconNoResults } from "#lib/icons.ts";
 
-	import EmoteGrid from "./EmoteGrid.svelte";
+	import EmoteGrid, { toEmoteRows } from "./EmoteGrid.svelte";
 
 	interface Props {
 		emotes: Emote[];
@@ -10,12 +10,12 @@
 	}
 
 	const { emotes, onpick }: Props = $props();
+
+	const rows = $derived(toEmoteRows(emotes));
 </script>
 
 {#if emotes.length}
-	<div class="emote-results grid grid-cols-9 content-start gap-1.5 overflow-y-auto p-2">
-		<EmoteGrid {emotes} {onpick} />
-	</div>
+	<EmoteGrid class="emote-results min-h-0 flex-1" {rows} {onpick} />
 {:else}
 	<div
 		class="emote-results-empty flex h-full flex-col items-center justify-center p-4 text-center text-body text-fg-muted"

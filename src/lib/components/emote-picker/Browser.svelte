@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { onDestroy, tick } from "svelte";
+	import { tick } from "svelte";
 
 	import type { EmoteGroup } from "#lib/emotes.ts";
-	import * as Accordion from "#lib/components/ui/accordion/index.ts";
-	import Avatar from "#lib/components/ui/Avatar.svelte";
 
-	import EmoteGrid from "./EmoteGrid.svelte";
+	import type { EmoteRow } from "./EmoteGrid.svelte";
+	import EmoteGrid, { toEmoteRows } from "./EmoteGrid.svelte";
 	import ProviderRail from "./ProviderRail.svelte";
 
 	interface Props {
@@ -16,37 +15,41 @@
 
 	const { groups, channelId, onpick }: Props = $props();
 
-	let activeGroup = $state("");
+	let grid = $state<EmoteGrid>();
+	let topRow = $state(0);
 
 	let open = $derived(
 		groups.filter((group) => group.owner.id === channelId).map((group) => group.id),
 	);
 
-	const visibleGroups = new Set<string>();
-
-	const observer = new IntersectionObserver((entries) => {
-		for (const entry of entries) {
-			if (entry.isIntersecting) {
-				visibleGroups.add(entry.target.id);
-			} else {
-				visibleGroups.delete(entry.target.id);
-			}
-		}
+	const rows = $derived.by(() => {
+		const result: EmoteRow[] = [];
 
 		for (const group of groups) {
-			if (visibleGroups.has(group.id)) {
-				activeGroup = group.id;
-				break;
+			const isOpen = open.includes(group.id);
+
+			result.push({ type: "group", group, open: isOpen });
+
+			if (!isOpen) {
+				continue;
+			}
+
+			for (const set of group.sets) {
+				result.push({ type: "set", set }, ...toEmoteRows(set.emotes));
 			}
 		}
+
+		return result;
 	});
 
-	onDestroy(() => observer.disconnect());
+	const activeGroup = $derived.by(() => {
+		const row = rows.findLast((row, index) => index <= topRow && row.type === "group");
 
-	function observe(element: HTMLElement) {
-		observer.observe(element);
+		return row?.type === "group" ? row.group.id : "";
+	});
 
-		return () => observer.unobserve(element);
+	function toggle(group: EmoteGroup) {
+		open = open.includes(group.id) ? open.filter((id) => id !== group.id) : [...open, group.id];
 	}
 
 	async function scrollToGroup(id: string) {
@@ -55,46 +58,19 @@
 			await tick();
 		}
 
-		document.getElementById(id)?.scrollIntoView();
+		grid?.scrollToRow(rows.findIndex((row) => row.type === "group" && row.group.id === id));
 	}
 </script>
 
 <div class="flex min-h-0 flex-1">
 	<ProviderRail {groups} activeId={activeGroup} onselect={scrollToGroup} />
 
-	<Accordion.Root
-		class="emote-sets min-w-0 flex-1 overflow-y-auto overscroll-none border-l border-line"
-		multiple
-		bind:value={open}
-	>
-		{#each groups as group (group.id)}
-			<div class="emote-set" id={group.id} {@attach observe}>
-				<Accordion.Item value={group.id}>
-					<Accordion.Trigger class="h-9" headerClass="sticky top-0 z-10">
-						<Avatar
-							class="size-5 object-contain"
-							src={group.owner.avatarUrl}
-							alt=""
-							decoding="async"
-							loading="lazy"
-						/>
-
-						<span class="truncate">{group.owner.displayName}</span>
-					</Accordion.Trigger>
-
-					<Accordion.Panel class="flex flex-col gap-3">
-						{#each group.sets as set (set.id)}
-							<section class="flex flex-col gap-1.5" aria-label={set.name}>
-								<h3 class="text-caption font-medium text-fg-muted">{set.name}</h3>
-
-								<div class="grid grid-cols-9 gap-1.5">
-									<EmoteGrid emotes={set.emotes} {onpick} />
-								</div>
-							</section>
-						{/each}
-					</Accordion.Panel>
-				</Accordion.Item>
-			</div>
-		{/each}
-	</Accordion.Root>
+	<EmoteGrid
+		class="emote-sets min-w-0 flex-1 overscroll-none border-l border-line"
+		{rows}
+		{onpick}
+		ontoggle={toggle}
+		onscroll={(index) => (topRow = index)}
+		bind:this={grid}
+	/>
 </div>
