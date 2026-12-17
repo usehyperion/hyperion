@@ -63,10 +63,17 @@
 		}
 
 		const needle = query.toLowerCase();
+		const matches = new Map<string, Emote>();
 
-		return activeSets
-			.flatMap((set) => set.emotes)
-			.filter((emote) => emote.displayName.toLowerCase().includes(needle));
+		for (const set of activeSets) {
+			for (const emote of set.emotes) {
+				if (emote.displayName.toLowerCase().includes(needle)) {
+					matches.set(`${emote.displayName}:${emote.id}`, emote);
+				}
+			}
+		}
+
+		return [...matches.values()];
 	});
 
 	function appendEmote(name: string) {
