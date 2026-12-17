@@ -78,8 +78,9 @@
 
 					{#if sub.cumulative_months > 1}
 						They've subscribed for
-						<span class="font-semibold">{sub.cumulative_months} months</span
-						>{#if sub.streak_months}
+						<span class="font-semibold">
+							{sub.cumulative_months} months
+						</span>{#if sub.streak_months}
 							, currently on a
 							<span class="font-semibold">{sub.streak_months} month</span>
 							streak

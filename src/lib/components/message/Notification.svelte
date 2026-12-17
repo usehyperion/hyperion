@@ -84,9 +84,9 @@
 						<Username user={message.author} />
 
 						<p>
-							Donated <span class="font-medium"
-								>{formatCurrency(amount, event.donation_currency)}</span
-							>
+							Donated <span class="font-medium">
+								{formatCurrency(amount, event.donation_currency)}
+							</span>
 							to {event.charity_name}!
 						</p>
 					</div>

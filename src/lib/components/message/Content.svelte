@@ -57,9 +57,9 @@
 					height="28"
 				/>
 
-				<span class="cheer-amount font-semibold" style:color={node.data.tier.color}
-					>{node.data.bits}</span
-				>
+				<span class="cheer-amount font-semibold" style:color={node.data.tier.color}>
+					{node.data.bits}
+				</span>
 			{/if}
 		{:else if node.type === "emote"}
 			{#if node.marked}
