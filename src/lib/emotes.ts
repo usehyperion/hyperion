@@ -6,6 +6,7 @@ import TwitchIcon from "~icons/logos/twitch";
 import type { User } from "./models/user.svelte";
 import type { EmoteProvider } from "./plugins/registry";
 import { emoteProviders } from "./plugins/registry";
+import { settings } from "./settings";
 
 export type { Emote };
 
@@ -162,11 +163,19 @@ interface EmoteSource {
 	density: string;
 }
 
+export function emoteSrcset(emote: Pick<Emote, "srcset" | "staticSrcset">) {
+	if (settings.state["chat.emotes.animated"]) {
+		return emote.srcset;
+	}
+
+	return emote.staticSrcset ?? emote.srcset;
+}
+
 /**
- * Splits an emote's {@linkcode Emote.srcset} into its candidate urls and their pixel densities.
+ * Splits an emote's {@linkcode emoteSrcset} into its candidate urls and their pixel densities.
  */
-export function emoteSources(emote: Pick<Emote, "srcset">): EmoteSource[] {
-	return emote.srcset.map((candidate) => {
+export function emoteSources(emote: Pick<Emote, "srcset" | "staticSrcset">): EmoteSource[] {
+	return emoteSrcset(emote).map((candidate) => {
 		const [url, density] = candidate.split(" ");
 		return { url, density };
 	});
@@ -183,9 +192,14 @@ export function transformTwitchEmote(id: string, name: string): Emote {
 		// Twitch serves emotes at 28px for 1.0.
 		displayWidth: 28,
 		displayHeight: 28,
-		srcset: [1, 2, 3].map(
-			(density) =>
-				`https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/${density}.0 ${density}x`,
-		),
+		srcset: twitchSrcset(id, "default"),
+		staticSrcset: twitchSrcset(id, "static"),
 	};
+}
+
+function twitchSrcset(id: string, format: "default" | "static") {
+	return [1, 2, 3].map(
+		(density) =>
+			`https://static-cdn.jtvnw.net/emoticons/v2/${id}/${format}/dark/${density}.0 ${density}x`,
+	);
 }

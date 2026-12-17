@@ -54,7 +54,7 @@
 	import { Tooltip, TooltipContent } from "@ui-sdk/svelte/tooltip";
 
 	import { tooltipContentClass } from "#lib/components/ui/Tooltip.svelte";
-	import { providerIcon } from "#lib/emotes.ts";
+	import { emoteSrcset, providerIcon } from "#lib/emotes.ts";
 	import { cn } from "#lib/util/styles.ts";
 
 	import EmoteLayers from "./EmoteLayers.svelte";
@@ -127,7 +127,7 @@
 				<div class="flex items-center gap-1.5">
 					<img
 						class="size-4 shrink-0 object-contain"
-						srcset={layer.srcset.join(", ")}
+						srcset={emoteSrcset(layer).join(", ")}
 						alt={layer.displayName}
 						width={layer.displayWidth}
 						height={layer.displayHeight}

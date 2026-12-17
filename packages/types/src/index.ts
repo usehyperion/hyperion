@@ -86,6 +86,7 @@ export interface Emote {
 	 * <density>x`, for example `https://cdn.example/1x 1x`.
 	 */
 	readonly srcset: string[];
+	readonly staticSrcset?: string[];
 
 	/**
 	 * When true, the emote has no width of its own and the app draws it on top of the emote before

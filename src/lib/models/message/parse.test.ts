@@ -9,6 +9,8 @@ import type { AutoModFragment } from "#lib/twitch/pubsub.ts";
 import type { UserMessage } from "./user-message.svelte.ts";
 import { parse } from "./parse";
 
+vi.mock(import("#lib/settings.ts"), () => import("#test/mocks/settings.ts"));
+
 vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	app: { emotes: new Map() } as unknown as typeof app,

@@ -12,6 +12,7 @@ const API = "https://api.betterttv.net/3";
 interface BttvEmote {
 	id: string;
 	code: string;
+	animated?: boolean;
 	width?: number;
 	height?: number;
 }
@@ -43,6 +44,12 @@ function toEmote(emote: BttvEmote): EmoteData {
 		displayWidth: width,
 		displayHeight: height,
 		srcset: [1, 2, 3].map((n) => `https://cdn.betterttv.net/emote/${emote.id}/${n}x ${n}x`),
+		// The CDN has no still images for emotes that aren't animated.
+		staticSrcset: emote.animated
+			? [1, 2, 3].map(
+					(n) => `https://cdn.betterttv.net/emote/${emote.id}/static/${n}x.webp ${n}x`,
+				)
+			: undefined,
 	};
 }
 

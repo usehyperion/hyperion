@@ -98,6 +98,12 @@ export default {
 					step: 1,
 				},
 				{
+					id: "chat.emotes.animated",
+					type: "switch",
+					label: "Animate emotes",
+					description: "Show animated emotes when a supported format is available.",
+				},
+				{
 					id: "chat.emotes.inputPreviews",
 					type: "switch",
 					label: "Preview emotes while typing",

@@ -12,19 +12,27 @@ interface Image {
 	width: number;
 	height: number;
 	scale: number;
+	static: boolean;
+}
+
+function candidates(images: Image[]) {
+	const format = ["webp", "gif", "png"].find((f) => images.some((img) => img.format === f));
+
+	return images.filter((img) => img.format === format).toSorted((a, b) => b.width - a.width);
+}
+
+function toSrcset(images: Image[]) {
+	return images.map((img) => `${img.url} ${img.scale}x`);
 }
 
 function toEmote(
 	emote: { id: string; name: string; alias?: string | null; zeroWidth: boolean },
 	images: Image[],
 ): EmoteData {
-	const format = ["webp", "gif", "png"].find((f) => images.some((img) => img.format === f));
+	const animated = candidates(images.filter((img) => !img.static));
+	const still = candidates(images.filter((img) => img.static));
 
-	const candidates = images
-		.filter((img) => img.format === format)
-		.toSorted((a, b) => b.width - a.width);
-
-	const largest = candidates.at(0);
+	const largest = animated.at(0);
 	const scale = largest?.scale || 1;
 	const alias = emote.alias && emote.alias !== emote.name ? emote.alias : undefined;
 
@@ -37,7 +45,8 @@ function toEmote(
 		height: largest?.height ?? 28,
 		displayWidth: (largest?.width ?? 28) / scale,
 		displayHeight: (largest?.height ?? 28) / scale,
-		srcset: candidates.map((img) => `${img.url} ${img.scale}x`),
+		srcset: toSrcset(animated),
+		staticSrcset: still.length ? toSrcset(still) : undefined,
 		zeroWidth: emote.zeroWidth,
 	};
 }
@@ -65,15 +74,14 @@ export function fromGql(emote: Emote, alias?: string | null): EmoteData {
 			alias,
 			zeroWidth: emote.flags.defaultZeroWidth,
 		},
-		emote.images
-			.filter((img) => !img.url.includes("static"))
-			.map((img) => ({
-				url: img.url,
-				format: img.mime.split("/").at(-1) ?? "",
-				width: img.width,
-				height: img.height,
-				scale: img.scale,
-			})),
+		emote.images.map((img) => ({
+			url: img.url,
+			format: img.mime.split("/").at(-1) ?? "",
+			width: img.width,
+			height: img.height,
+			scale: img.scale,
+			static: img.url.includes("static"),
+		})),
 	);
 }
 
@@ -94,12 +102,20 @@ export function fromEvent(emote: EmoteChange): EmoteData {
 			alias: emote.name,
 			zeroWidth: (emote.data.flags & ZERO_WIDTH_FLAG) === ZERO_WIDTH_FLAG,
 		},
-		host.files.map((file) => ({
-			url: fileUrl(host, file),
-			format: file.format.toLowerCase(),
-			width: file.width,
-			height: file.height,
-			scale: Number(file.name[0]) || 1,
-		})),
+		host.files.flatMap((file) => {
+			const image = {
+				url: fileUrl(host, file),
+				format: file.format.toLowerCase(),
+				width: file.width,
+				height: file.height,
+				scale: Number(file.name[0]) || 1,
+				static: false,
+			};
+
+			return [
+				image,
+				{ ...image, url: fileUrl(host, { ...file, name: file.static_name }), static: true },
+			];
+		}),
 	);
 }

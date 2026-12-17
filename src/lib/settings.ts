@@ -27,6 +27,7 @@ export type Settings = {
 	"chat.usernames.randomColor": boolean;
 	"chat.usernames.mentionStyle": "none" | "colored" | "painted";
 	"chat.emotes.padding": number;
+	"chat.emotes.animated": boolean;
 	"chat.emotes.inputPreviews": boolean;
 	"chat.messages.spacing": MessageSpacing;
 	"chat.messages.duplicateBypass": boolean;
@@ -71,6 +72,7 @@ const defaults: Settings = {
 	"chat.usernames.randomColor": false,
 	"chat.usernames.mentionStyle": "painted",
 	"chat.emotes.padding": 0,
+	"chat.emotes.animated": true,
 	"chat.emotes.inputPreviews": true,
 	"chat.messages.spacing": "comfortable",
 	"chat.messages.duplicateBypass": true,
