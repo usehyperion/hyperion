@@ -35,6 +35,12 @@ export default {
 					description:
 						"Show GIFs sent in chat. When disabled, only their alt text is shown.",
 				},
+				{
+					id: "chat.sendButton",
+					type: "switch",
+					label: "Show send button",
+					description: "Show a button in the message box for sending messages.",
+				},
 			],
 		},
 		{

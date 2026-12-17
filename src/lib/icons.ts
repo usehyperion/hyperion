@@ -75,6 +75,7 @@ export { default as IconPin } from "~icons/hugeicons/pin";
 export { default as IconPinDuration } from "~icons/hugeicons/clock-01";
 export { default as IconRepliedTo } from "~icons/hugeicons/arrow-move-up-right";
 export { default as IconReply } from "~icons/hugeicons/arrow-move-up-left";
+export { default as IconSend } from "~icons/hugeicons/sent";
 export { default as IconTimeout } from "~icons/hugeicons/clock-01";
 export { default as IconUnpin } from "~icons/hugeicons/pin-off";
 export { default as IconViews } from "~icons/hugeicons/view";

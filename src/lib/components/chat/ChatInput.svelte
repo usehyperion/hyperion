@@ -20,10 +20,11 @@
 	import Suggestions from "#lib/components/Suggestions.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import { CommandError } from "#lib/errors/command-error.ts";
-	import { IconPoll, IconPrediction } from "#lib/icons.ts";
+	import { IconPoll, IconPrediction, IconSend } from "#lib/icons.ts";
 	import { settings } from "#lib/settings.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
 
+	import Separator from "../ui/Separator.svelte";
 	import ChatError from "./ChatError.svelte";
 	import ChatReply from "./ChatReply.svelte";
 	import Restrictions from "./Restrictions.svelte";
@@ -314,6 +315,21 @@
 			{/if}
 
 			<EmotePicker channel={chat.channel} />
+
+			{#if settings.state["chat.sendButton"]}
+				<Button
+					size="icon"
+					variant="ghost"
+					aria-label="Send message"
+					disabled={banned || !chat.value.trim()}
+					onclick={() => {
+						void send(false);
+						input.focus();
+					}}
+				>
+					<IconSend class="size-4" />
+				</Button>
+			{/if}
 		</div>
 	</div>
 </div>

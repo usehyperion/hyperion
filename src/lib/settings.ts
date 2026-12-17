@@ -21,6 +21,7 @@ export type Settings = {
 	"chat.newSeparator": boolean;
 	"chat.embeds": boolean;
 	"chat.gifs": boolean;
+	"chat.sendButton": boolean;
 	"chat.usernames.localized": boolean;
 	"chat.usernames.readable": boolean;
 	"chat.usernames.randomColor": boolean;
@@ -64,6 +65,7 @@ const defaults: Settings = {
 	"chat.newSeparator": false,
 	"chat.embeds": true,
 	"chat.gifs": true,
+	"chat.sendButton": false,
 	"chat.usernames.localized": true,
 	"chat.usernames.readable": true,
 	"chat.usernames.randomColor": false,
