@@ -38,10 +38,8 @@ jobs:
         with:
           node-version: lts
           cache: true
-      - name: Generate GQL types
-        run: |
-          vpx gql-tada generate output
-          vpx gql-tada generate output -c packages/plugin-7tv/tsconfig.json
+      - name: Sync types
+        run: vpr sync
       - name: Check
         run: vp check
 
