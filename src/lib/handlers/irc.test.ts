@@ -56,6 +56,7 @@ const chat = {
 const channel = {
 	id: "11111111",
 	receivesModActions: false,
+	isLeadMod: false,
 	chat,
 	viewers: { fetch: vi.fn(async (id: string) => ({ id })) },
 };
@@ -65,6 +66,7 @@ beforeEach(() => {
 
 	message.deleted = false;
 	chat.mode = {};
+	channel.isLeadMod = false;
 });
 
 function fixture(name: string) {
@@ -135,5 +137,11 @@ describe("IRC handlers", () => {
 			unique: false,
 			emoteOnly: false,
 		});
+	});
+
+	it("recognizes the user as a lead moderator from their badges", async () => {
+		await receive("userstate");
+
+		expect(channel.isLeadMod).toBe(true);
 	});
 });

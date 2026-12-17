@@ -60,8 +60,8 @@ export function hasPermission(command: Command, channel: Channel) {
 	}
 
 	switch (command.permission) {
-		case "broadcaster":
-			return channel.id === app.user.id;
+		case "leadMod":
+			return channel.id === app.user.id || channel.isLeadMod;
 		case "mod":
 			return channel.isMod;
 		default:
@@ -84,8 +84,8 @@ export async function execute(channel: Channel, line: string) {
 		}
 
 		throw new CommandError(
-			command.permission === "broadcaster"
-				? "Only the broadcaster can use this command."
+			command.permission === "leadMod"
+				? "You must be the broadcaster or a lead moderator to use this command."
 				: "You must be a moderator to use this command.",
 		);
 	}

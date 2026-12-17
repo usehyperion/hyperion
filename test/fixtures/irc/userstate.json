@@ -1,0 +1,17 @@
+{
+	"raw": "@badge-info=subscriber/64;badges=lead_moderator/1,subscriber/60;color=#FFE1AB;display-name=Me;emote-sets=0;mod=1;subscriber=1;user-type=mod :tmi.twitch.tv USERSTATE #hyperion",
+	"parsed": {
+		"type": "userstate",
+		"channel_login": "hyperion",
+		"badges": [
+			{
+				"name": "lead_moderator",
+				"version": "1"
+			},
+			{
+				"name": "subscriber",
+				"version": "60"
+			}
+		]
+	}
+}

@@ -46,7 +46,7 @@ export const messageActions = {
 		label: () => "Delete",
 		icon: IconDelete,
 		moderation: true,
-		enabled: (message) => !message.deleted && message.actionable,
+		enabled: (message) => !message.deleted && message.deletable,
 		run: (message) => message.delete(),
 	},
 	timeout: {

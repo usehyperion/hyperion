@@ -33,6 +33,7 @@ fn forwarded(message: &ServerMessage) -> bool {
             | ServerMessage::Privmsg(_)
             | ServerMessage::RoomState(_)
             | ServerMessage::UserNotice(_)
+            | ServerMessage::UserState(_)
     )
 }
 

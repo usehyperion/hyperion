@@ -279,14 +279,15 @@ export class UserMessage extends Message {
 			return false;
 		}
 
-		const now = Date.now();
-		const diff = Math.abs(now - this.timestamp.getTime());
-
 		return (
 			this.channel.isMod &&
-			diff <= MOD_ACTION_WINDOW &&
+			this.#recent &&
 			(app.user.id === this.author.id || !this.viewer.moderator)
 		);
+	}
+
+	public get deletable() {
+		return this.actionable || (this.channel.isLeadMod && this.#recent);
 	}
 
 	// This is a getter to lazily parse on first access since not all information
@@ -300,6 +301,10 @@ export class UserMessage extends Message {
 
 	public get pinned() {
 		return this.channel.chat.pinned?.message.id === this.id;
+	}
+
+	get #recent() {
+		return Math.abs(Date.now() - this.timestamp.getTime()) <= MOD_ACTION_WINDOW;
 	}
 
 	public async delete() {

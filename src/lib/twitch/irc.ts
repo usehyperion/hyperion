@@ -344,6 +344,12 @@ export interface UserNoticeMessage extends BaseUserMessage {
 	event_id: string;
 }
 
+export interface UserStateMessage {
+	type: "userstate";
+	channel_login: string;
+	badges: Badge[];
+}
+
 export type IrcMessage =
 	| ClearChatMessage
 	| ClearMsgMessage
@@ -352,7 +358,8 @@ export type IrcMessage =
 	| PartMessage
 	| PrivmsgMessage
 	| RoomStateMessage
-	| UserNoticeMessage;
+	| UserNoticeMessage
+	| UserStateMessage;
 
 export type IrcMessageMap = {
 	[K in IrcMessage["type"]]: Extract<IrcMessage, { type: K }>;

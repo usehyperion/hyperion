@@ -33,7 +33,7 @@
 	{@render action(actions.copy)}
 	{@render action(actions.reply)}
 
-	{#if message.actionable && settings.state["moderation.quickActions.show"]}
+	{#if message.deletable && settings.state["moderation.quickActions.show"]}
 		<div class="h-4">
 			<Separator orientation="vertical" class="mx-1 self-center" />
 		</div>

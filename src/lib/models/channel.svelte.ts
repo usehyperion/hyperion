@@ -86,6 +86,7 @@ export class Channel implements Core.Channel {
 	 * Whether the current user is banned from the channel.
 	 */
 	public banned = $state(false);
+	public isLeadMod = $state(false);
 
 	#ttlTimeout: ReturnType<typeof setTimeout> | undefined;
 	#status = $state<ChannelStatus>("idle");
@@ -448,6 +449,7 @@ export class Channel implements Core.Channel {
 		this.viewers.clear();
 
 		this.banned = false;
+		this.isLeadMod = false;
 
 		clearTimeout(this.#ttlTimeout);
 

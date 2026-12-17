@@ -4,7 +4,7 @@ import type { Viewer } from "#lib/models/viewer.svelte.ts";
 
 import type { DurationUnit } from "./parse";
 
-export type Permission = "mod" | "broadcaster";
+export type Permission = "mod" | "leadMod";
 
 /**
  * A positional argument.

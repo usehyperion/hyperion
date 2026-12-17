@@ -4,7 +4,7 @@ export default [
 	command({
 		name: "mod",
 		description: "Grant moderator status to a user",
-		permission: "broadcaster",
+		permission: "leadMod",
 		args: [
 			{
 				type: "viewer",
@@ -22,7 +22,7 @@ export default [
 	command({
 		name: "unmod",
 		description: "Revoke moderator status from a user",
-		permission: "broadcaster",
+		permission: "leadMod",
 		args: [
 			{
 				type: "viewer",

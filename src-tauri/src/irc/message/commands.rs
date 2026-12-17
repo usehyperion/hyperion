@@ -333,6 +333,27 @@ impl TryFrom<IrcMessage> for RoomStateMessage {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct UserStateMessage {
+    pub channel_login: String,
+    pub badges: Vec<Badge>,
+}
+
+impl TryFrom<IrcMessage> for UserStateMessage {
+    type Error = ServerMessageParseError;
+
+    fn try_from(raw: IrcMessage) -> Result<UserStateMessage, ServerMessageParseError> {
+        if raw.command != "USERSTATE" {
+            return Err(ServerMessageParseError::MismatchedCommand(raw));
+        }
+
+        Ok(UserStateMessage {
+            channel_login: raw.try_get_channel_login()?.to_owned(),
+            badges: raw.try_get_badges("badges")?,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct UserNoticeMessage {
     pub channel_login: String,
     pub channel_id: String,
@@ -967,6 +988,7 @@ pub enum ServerMessage {
     Reconnect,
     RoomState(RoomStateMessage),
     UserNotice(UserNoticeMessage),
+    UserState(UserStateMessage),
 }
 
 impl ServerMessage {
@@ -987,6 +1009,7 @@ impl ServerMessage {
             "RECONNECT" => Reconnect,
             "ROOMSTATE" => RoomState(RoomStateMessage::try_from(raw)?),
             "USERNOTICE" => UserNotice(UserNoticeMessage::try_from(raw)?),
+            "USERSTATE" => UserState(UserStateMessage::try_from(raw)?),
             _ => return Ok(None),
         }))
     }

@@ -4,7 +4,7 @@ export default [
 	command({
 		name: "vip",
 		description: "Grant VIP status to a user",
-		permission: "broadcaster",
+		permission: "leadMod",
 		args: [
 			{
 				type: "viewer",
@@ -25,7 +25,7 @@ export default [
 	command({
 		name: "unvip",
 		description: "Revoke VIP status from a user",
-		permission: "broadcaster",
+		permission: "leadMod",
 		args: [
 			{
 				type: "viewer",
