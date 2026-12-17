@@ -7,7 +7,9 @@
 	"editor.formatOnSave": true,
 	"editor.formatOnSaveMode": "file",
 	"oxc.fmt.configPath": "./vite.config.ts",
-	"js/ts.tsdk.path": "node_modules/typescript/lib",
+	"js/ts.experimental.useTsgo": true,
+	"js/ts.contentMappers.enabled": true,
+	"js/ts.tsdk.path": "node_modules/tsrs/tsdk",
 	"rust-analyzer.check.command": "clippy",
 	"[svelte]": {
 		"editor.defaultFormatter": "oxc.oxc-vscode"
