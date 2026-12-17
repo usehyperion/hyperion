@@ -353,6 +353,7 @@ export class Channel implements Core.Channel {
 
 		const [stream] = await Promise.allSettled([
 			this.fetchStream(),
+			app.user?.loadProfile(),
 			optional("emotes", this.emotes.fetch()),
 			optional("badges", this.badges.fetch()),
 			optional("cheermotes", this.cheermotes.fetch()),

@@ -160,12 +160,9 @@ class App {
 	 * it failed.
 	 */
 	public async load(user: CurrentUser) {
-		// Not awaited so it doesn't stall startup. Waited before a join since
-		// it decides which moderator topics they follow.
+		// The two requests below are not awaited so they don't stall startup.
 		user.loadModerating().catch(log.swallow("Failed to load moderated channels"));
-
-		// Before joining a channel so it's joined under the current username.
-		await this.#refreshProfile(user).catch(log.swallow("Failed to refresh the user's profile"));
+		this.#refreshProfile(user).catch(log.swallow("Failed to refresh the user's profile"));
 
 		if (!this.channels.has(user.id)) {
 			this.channels.add(user);
