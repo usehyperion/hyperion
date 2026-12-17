@@ -24,7 +24,7 @@
 
 		void splash
 			?.animate([{ opacity: 1 }, { opacity: 0 }], {
-				duration: 250,
+				duration: 150,
 				easing: "ease-out",
 				fill: "forwards",
 			})
