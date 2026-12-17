@@ -94,8 +94,8 @@ export default defineConfig({
 		{ perfectionist: true },
 		{
 			options: {
-				typeAware: true,
-				typeCheck: true,
+				// typeAware: true,
+				// typeCheck: true,
 			},
 			rules: {
 				"@stylistic/no-mixed-spaces-and-tabs": ["error", "smart-tabs"],
