@@ -2,9 +2,9 @@ import type { FragmentOf, ResultOf } from "gql.tada";
 import { initGraphQLTada } from "gql.tada";
 
 import type { NonNullableDeep } from ".";
-import type { introspection } from "./gql-env.d.ts";
+import type { introspection } from "./schema.gql";
 
-const gql = initGraphQLTada<{
+export const gql = initGraphQLTada<{
 	disableMasking: true;
 	introspection: introspection;
 	scalars: {

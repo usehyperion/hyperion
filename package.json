@@ -12,6 +12,7 @@
 		"build": "vp build",
 		"preview": "vp preview",
 		"bench": "NODE_ENV=production vp test bench --config vite.bench.config.ts --execArgv=--expose-gc --reporter=verbose",
+		"gen-gql": "gql-tada generate-schema https://twinkle.usehyperion.app/gql -o src/lib/graphql/schema.gql",
 		"sync": "svelte-kit sync && gql-tada generate-output && gql-tada turbo && gql-tada generate-output -c packages/plugin-7tv/tsconfig.json && gql-tada turbo -c packages/plugin-7tv/tsconfig.json",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",

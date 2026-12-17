@@ -41,7 +41,7 @@
 	import dayjs from "dayjs";
 
 	import { app } from "#lib/app.svelte.ts";
-	import { clipQuery } from "#lib/graphql/twitch.ts";
+	import { GetClip } from "#lib/graphql/queries.gql";
 	import { IconViews } from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { pluginUi } from "#lib/plugins/ui.ts";
@@ -57,7 +57,7 @@
 
 	async function fetchClip(slug: string) {
 		try {
-			const { clip } = await app.twitch.gql(clipQuery, { slug });
+			const { clip } = await app.twitch.gql(GetClip, { slug });
 			return clip;
 		} catch (error) {
 			log.warn("Failed to fetch clip embed", error);

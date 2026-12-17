@@ -12,3 +12,4 @@ vite.config.ts.timestamp-*
 
 gql-*.d.ts
 .vitest/
+src/lib/graphql/schema.gql

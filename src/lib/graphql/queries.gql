@@ -1,0 +1,13 @@
+query GetClip($slug: ID!) {
+	clip(slug: $slug) {
+		createdAt
+		title
+		viewCount
+		durationSeconds
+		url
+		thumbnailURL
+		curator {
+			displayName
+		}
+	}
+}

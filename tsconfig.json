@@ -6,16 +6,7 @@
 		"plugins": [
 			{
 				"name": "gql.tada/ts-plugin",
-				"shouldCheckForColocatedFragments": false,
-				"trackFieldUsage": false,
-				"schemas": [
-					{
-						"name": "twitch",
-						"schema": "https://twinkle.usehyperion.app/gql",
-						"tadaOutputLocation": "./src/lib/graphql/gql-env.d.ts",
-						"tadaTurboLocation": "./src/lib/graphql/gql-cache.d.ts"
-					}
-				]
+				"schema": "./src/lib/graphql/schema.gql"
 			}
 		]
 	},
@@ -26,7 +17,8 @@
 			"include": ["src/**/*"]
 		},
 		{
-			"package": "@gql.tdata/content-mapper",
+			"package": "@gql.tada/content-mapper",
+			"extensions": [".gql"],
 			"options": {
 				"module": "./src/lib/graphql/twitch.ts",
 				"export": "gql"
