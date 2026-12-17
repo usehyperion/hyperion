@@ -80,8 +80,8 @@
 
 	<DragOverlay>
 		{#snippet children(source)}
-			{@const channel = app.channels.get(source.data.id)}
-			{@const isTab = source.type === "tab"}
+			{const channel = $derived(app.channels.get(source.data.id))}
+			{const isTab = $derived(source.type === "tab")}
 
 			{#if channel}
 				{#if isTab}

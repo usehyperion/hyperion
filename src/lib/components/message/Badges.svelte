@@ -19,7 +19,7 @@
 			<TooltipTrigger controller={tooltip} payload={badge.title}>
 				{#snippet render({ props })}
 					<!-- Badges stay out of the tab order, as they did as plain images -->
-					{@const { tabindex: _tabindex, type: _type, ...triggerProps } = props}
+					{const { tabindex: _tabindex, type: _type, ...triggerProps } = $derived(props)}
 
 					<img
 						class={[

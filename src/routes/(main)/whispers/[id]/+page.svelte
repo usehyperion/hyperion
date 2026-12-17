@@ -63,9 +63,10 @@
 				onloadmore={() => data.whisper.loadOlder()}
 			>
 				{#snippet children(message, i)}
-					{@const prev = data.whisper.messages[i - 1]}
-					{@const isNewDay =
-						!prev || prev.createdAt.toDateString() !== message.createdAt.toDateString()}
+					{const prev = $derived(data.whisper.messages[i - 1])}
+					{const isNewDay = $derived(
+						!prev || prev.createdAt.toDateString() !== message.createdAt.toDateString(),
+					)}
 
 					{#if isNewDay}
 						<DateSeparator class="my-3" date={message.createdAt} />

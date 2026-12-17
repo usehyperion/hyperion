@@ -82,7 +82,7 @@
 </Tooltip>
 
 {#snippet details({ emote, layers }: EmotePayload)}
-	{@const ProviderIcon = providerIcon(emote.provider)}
+	{const ProviderIcon = $derived(providerIcon(emote.provider))}
 
 	<div class="flex items-center justify-center p-2">
 		<div class="inline-grid">
@@ -122,7 +122,7 @@
 			</p>
 
 			{#each layers as layer (`${layer.provider}:${layer.id}`)}
-				{@const LayerIcon = providerIcon(layer.provider)}
+				{const LayerIcon = $derived(providerIcon(layer.provider))}
 
 				<div class="flex items-center gap-1.5">
 					<img

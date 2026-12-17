@@ -13,7 +13,7 @@
 </script>
 
 {#if "status" in request}
-	{@const status = request.status.toLowerCase()}
+	{const status = $derived(request.status.toLowerCase())}
 
 	{#if !moderator}
 		<Username user={viewer.user} />'s unban request was {status}.

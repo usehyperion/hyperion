@@ -43,8 +43,10 @@
 			{#if node.marked}
 				<mark class="wrap-anywhere">{node.data.prefix + node.data.bits}</mark>
 			{:else}
-				{@const srcset = node.data.tier.images.flatMap((img) =>
-					img ? [`${img.url} ${img.dpiScale}x`] : [],
+				{const srcset = $derived(
+					node.data.tier.images.flatMap((img) =>
+						img ? [`${img.url} ${img.dpiScale}x`] : [],
+					),
 				)}
 
 				<img

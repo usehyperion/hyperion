@@ -53,7 +53,7 @@
 	{...rest}
 >
 	{#each items as item (item.label)}
-		{@const itemSize = item.icon ? iconSizes[size] : size}
+		{const itemSize = $derived(item.icon ? iconSizes[size] : size)}
 
 		<ToolbarButton
 			title={item.icon ? item.label : undefined}

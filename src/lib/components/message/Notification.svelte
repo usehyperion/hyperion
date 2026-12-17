@@ -32,15 +32,15 @@
 </script>
 
 {#if message.event}
-	{@const { type } = message.event}
+	{const event = $derived(message.event)}
 
-	{#if type === "announcement"}
-		{@const stops = colors[message.event.color] ?? colors.PRIMARY}
+	{#if event.type === "announcement"}
+		{const stops = $derived(colors[event.color] ?? colors.PRIMARY)}
 
 		<div
 			class="notification my-1 border-x-4 [border-image-slice:1]"
-			data-type={type}
-			data-color={message.event.color}
+			data-type={event.type}
+			data-color={event.color}
 			style:--user-color={message.author.color}
 			style:border-image-source="linear-gradient({stops[0]}, {stops[1]})"
 		>
@@ -54,28 +54,28 @@
 				<Message {message} />
 			</div>
 		</div>
-	{:else if type === "sub_or_resub" || type === "sub_mystery_gift" || type === "sub_gift" || type === "prime_paid_upgrade" || type === "gift_paid_upgrade"}
-		<Sub {message} sub={message.event} />
+	{:else if event.type === "sub_or_resub" || event.type === "sub_mystery_gift" || event.type === "sub_gift" || event.type === "prime_paid_upgrade" || event.type === "gift_paid_upgrade"}
+		<Sub {message} sub={event} />
 	{:else}
 		<Callout
 			class="notification"
 			color={message.source.user.color}
-			data-type={type}
+			data-type={event.type}
 			--user-color={message.author.color}
 		>
-			{#if type === "bits_badge_tier"}
+			{#if event.type === "bits_badge_tier"}
 				<div class="flex gap-1">
 					<IconBitsBadge class="first-line-icon" />
 
 					<p>
 						<Username user={message.author} />
-						unlocked the {message.event.threshold} bits badge!
+						unlocked the {event.threshold} bits badge!
 					</p>
 				</div>
 
 				{@render text()}
-			{:else if type === "charity_donation"}
-				{@const amount = message.event.donation_amount / 10 ** message.event.exponent}
+			{:else if event.type === "charity_donation"}
+				{const amount = $derived(event.donation_amount / 10 ** event.exponent)}
 
 				<div class="flex gap-1">
 					<IconCharity class="first-line-icon" />
@@ -85,71 +85,69 @@
 
 						<p>
 							Donated <span class="font-medium"
-								>{formatCurrency(amount, message.event.donation_currency)}</span
+								>{formatCurrency(amount, event.donation_currency)}</span
 							>
-							to {message.event.charity_name}!
+							to {event.charity_name}!
 						</p>
 					</div>
 				</div>
-			{:else if type === "standard_pay_forward"}
-				{@const gifter = message.channel.viewers.get(message.event.prior_gifter.id)}
-				{@const recipient = message.channel.viewers.get(message.event.recipient.id)}
+			{:else if event.type === "standard_pay_forward"}
+				{const gifter = $derived(message.channel.viewers.get(event.prior_gifter.id))}
+				{const recipient = $derived(message.channel.viewers.get(event.recipient.id))}
 
 				<p>
 					<Username user={message.author} />
 					is paying forward the gifted sub they received from
 
-					{#if message.event.is_prior_gifter_anonymous}
+					{#if event.is_prior_gifter_anonymous}
 						an anonymous gifter
 					{:else}
-						<Username user={gifter?.user} name={message.event.prior_gifter.name} />
+						<Username user={gifter?.user} name={event.prior_gifter.name} />
 					{/if} to
 
-					<Username user={recipient?.user} name={message.event.recipient.name} />!
+					<Username user={recipient?.user} name={event.recipient.name} />!
 				</p>
-			{:else if type === "community_pay_forward"}
-				{@const gifter = message.channel.viewers.get(message.event.gifter.id)}
+			{:else if event.type === "community_pay_forward"}
+				{const gifter = $derived(message.channel.viewers.get(event.gifter.id))}
 
 				<p>
 					<Username user={message.author} />
 					is paying forward the gifted sub they received from
 
-					<Username user={gifter?.user} name={message.event.gifter.name} />!
+					<Username user={gifter?.user} name={event.gifter.name} />!
 				</p>
-			{:else if type === "raid"}
+			{:else if event.type === "raid"}
 				<p class="inline">
 					<Username user={message.author} />
-					is raiding with {message.event.viewer_count}
-					{message.event.viewer_count > 1 ? "viewers" : "viewer"}!
+					is raiding with {event.viewer_count}
+					{event.viewer_count > 1 ? "viewers" : "viewer"}!
 				</p>
-			{:else if type === "unraid"}
+			{:else if event.type === "unraid"}
 				<p class="inline">
 					<Username user={message.author} /> canceled the raid.
 				</p>
-			{:else if type === "one_tap_gift_redeemed"}
+			{:else if event.type === "one_tap_gift_redeemed"}
 				<p>
 					<Username user={message.author} /> redeemed
 					<img
 						class="mx-1 inline"
-						title={message.event.gift_id}
-						src="https://d3aqoihi2n8ty8.cloudfront.net/one-tap/{message.event
-							.gift_id}/i/2.png"
-						alt={message.event.gift_id}
+						title={event.gift_id}
+						src="https://d3aqoihi2n8ty8.cloudfront.net/one-tap/{event.gift_id}/i/2.png"
+						alt={event.gift_id}
 						width="28"
 						height="28"
 						decoding="async"
 						loading="lazy"
 					/>
-					for <span class="font-medium">{message.event.bits}</span> bits!
+					for <span class="font-medium">{event.bits}</span> bits!
 				</p>
-			{:else if type === "watch_streak"}
+			{:else if event.type === "watch_streak"}
 				<div class="flex gap-1">
 					<IconWatchStreak class="first-line-icon" />
 
 					<p>
 						<Username user={message.author} />
-						reached a <span class="font-medium">{message.event.streak}-stream</span> watch
-						streak!
+						reached a <span class="font-medium">{event.streak}-stream</span> watch streak!
 					</p>
 				</div>
 

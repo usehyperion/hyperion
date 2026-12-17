@@ -19,10 +19,6 @@
 	let header = $state<HTMLElement | null>(null);
 
 	const stream = $derived(channel.stream);
-	const lastSeen = $derived(
-		stream.lastSeenAt ? dayjs(stream.lastSeenAt).from(everyMinute.now) : "",
-	);
-
 	const uptime = $derived.by(() => {
 		if (!stream.startedAt) {
 			return "";
@@ -77,6 +73,8 @@
 				{started}
 			</Tooltip>
 		{:else if stream.lastSeenAt}
+			{const lastSeen = $derived(dayjs(stream.lastSeenAt).from(everyMinute.now))}
+
 			<Tooltip type="description" side="bottom">
 				{#snippet trigger(props)}
 					<div

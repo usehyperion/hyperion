@@ -46,7 +46,7 @@
 
 <ul class="divide-y divide-line rounded-panel border border-line" bind:this={list}>
 	{#each keywords as config, i (config)}
-		{@const label = config.pattern || "Empty keyword"}
+		{const label = $derived(config.pattern || "Empty keyword")}
 
 		<Row {label} bind:config={keywords[i]}>
 			<InputGroup

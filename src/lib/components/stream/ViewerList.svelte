@@ -195,7 +195,7 @@
 
 				<ul class="px-1.5">
 					{#each section.chatters as chatter (chatter.login)}
-						{@const user = chatter.user}
+						{const user = $derived(chatter.user)}
 
 						<li class="[contain-intrinsic-size:auto_1.75rem] [content-visibility:auto]">
 							<button
@@ -228,7 +228,7 @@
 	{/if}
 
 	{#if selected}
-		{@const current = selected}
+		{const current = $derived(selected)}
 
 		{#key current}
 			<UserCard

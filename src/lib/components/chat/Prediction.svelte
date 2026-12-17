@@ -112,11 +112,13 @@
 	{#if expanded}
 		<ul class="flex flex-col gap-1.5">
 			{#each prediction.outcomes as outcome, i (outcome.id)}
-				{@const pct = percent(outcome.points, prediction.totalPoints)}
-				{@const won =
-					prediction.status === "RESOLVED" && prediction.winningOutcomeId === outcome.id}
-				{@const lost =
-					prediction.status === "RESOLVED" && prediction.winningOutcomeId !== outcome.id}
+				{const pct = $derived(percent(outcome.points, prediction.totalPoints))}
+				{const won = $derived(
+					prediction.status === "RESOLVED" && prediction.winningOutcomeId === outcome.id,
+				)}
+				{const lost = $derived(
+					prediction.status === "RESOLVED" && prediction.winningOutcomeId !== outcome.id,
+				)}
 
 				<li
 					class="prediction-outcome flex flex-col"

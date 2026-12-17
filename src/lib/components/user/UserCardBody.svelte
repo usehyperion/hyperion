@@ -227,11 +227,12 @@
 			</div>
 
 			{#if relationship?.badges.length}
-				{@const hidden = relationship.badges.length - BADGE_LIMIT}
-				{@const badges =
+				{const hidden = $derived(relationship.badges.length - BADGE_LIMIT)}
+				{const badges = $derived(
 					showAllBadges || hidden <= 0
 						? relationship.badges
-						: relationship.badges.slice(0, BADGE_LIMIT)}
+						: relationship.badges.slice(0, BADGE_LIMIT),
+				)}
 
 				<div class="user-card-badges flex flex-wrap items-center gap-1">
 					{#each badges as badge (badge.id)}
@@ -330,7 +331,7 @@
 			onloadmore={() => history.loadOlder()}
 		>
 			{#snippet children(message, i)}
-				{@const prev = messages[i - 1]}
+				{const prev = $derived(messages[i - 1])}
 
 				{#if !prev || prev.timestamp.toDateString() !== message.timestamp.toDateString()}
 					<DateSeparator class="my-1" date={message.timestamp} />

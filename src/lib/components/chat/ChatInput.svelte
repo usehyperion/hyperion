@@ -228,10 +228,11 @@
 		{onValueChange}
 	>
 		{#snippet token(token)}
-			{@const emote =
+			{const emote = $derived(
 				token.type === "emote" && settings.state["chat.emotes.inputPreviews"]
 					? findEmote(chat, token.value)
-					: undefined}
+					: undefined,
+			)}
 
 			{#if emote}
 				<TokenInputToken

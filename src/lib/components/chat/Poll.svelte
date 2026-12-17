@@ -53,8 +53,8 @@
 	{#if expanded}
 		<ul class="flex flex-col gap-1.5">
 			{#each poll.choices as choice (choice.id)}
-				{@const pct = percent(choice.votes, poll.totalVotes)}
-				{@const winner = !poll.active && choice.votes === leading && leading > 0}
+				{const pct = $derived(percent(choice.votes, poll.totalVotes))}
+				{const winner = $derived(!poll.active && choice.votes === leading && leading > 0)}
 
 				<li class="poll-choice" data-winner={winner || undefined}>
 					<div class="mb-0.5 flex items-center justify-between gap-2">

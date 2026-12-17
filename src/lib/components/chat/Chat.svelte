@@ -58,7 +58,7 @@
 	bind:this={scroller}
 >
 	{#snippet children(message, i)}
-		{@const prev = chat.messages[i - 1]}
+		{const prev = $derived(chat.messages[i - 1])}
 
 		{#if prev && prev.timestamp.toDateString() !== message.timestamp.toDateString()}
 			<DateSeparator date={message.timestamp} />
@@ -76,8 +76,8 @@
 			{/if}
 		{/if}
 
-		{@const next = chat.messages.at(i + 1)}
-		{@const nextRecent = next?.recent}
+		{const next = $derived(chat.messages.at(i + 1))}
+		{const nextRecent = $derived(next?.recent)}
 
 		{#if message === lastRead && next && settings.state["chat.newSeparator"]}
 			<ChatSeparator class="new-separator text-accent">New messages</ChatSeparator>

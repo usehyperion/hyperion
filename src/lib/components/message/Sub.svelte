@@ -46,10 +46,11 @@
 		{/if}
 
 		{#if sub.type === "sub_or_resub"}
-			{@const isMultimonth =
+			{const isMultimonth = $derived(
 				sub.multimonth_tenure === 0 &&
-				sub.multimonth_duration &&
-				sub.multimonth_duration > 1}
+					sub.multimonth_duration &&
+					sub.multimonth_duration > 1,
+			)}
 
 			<div class="flex flex-col gap-0.5">
 				<Username user={message.author} />
@@ -87,7 +88,7 @@
 				</p>
 			</div>
 		{:else if sub.type === "sub_mystery_gift"}
-			{@const singular = sub.mass_gift_count === 1}
+			{const singular = $derived(sub.mass_gift_count === 1)}
 
 			<div class="flex flex-col gap-0.5">
 				<Username user={message.author} />
@@ -117,9 +118,9 @@
 				</p>
 			</div>
 		{:else if sub.type === "gift_paid_upgrade"}
-			{@const gifter = message.channel.viewers
-				.values()
-				.find((v) => v.username === sub.gifter_login)}
+			{const gifter = $derived(
+				message.channel.viewers.values().find((v) => v.username === sub.gifter_login),
+			)}
 
 			<div class="flex flex-col gap-0.5">
 				<Username user={message.author} />
@@ -130,7 +131,7 @@
 				</p>
 			</div>
 		{:else}
-			{@const recipient = message.channel.viewers.get(sub.recipient.id)}
+			{const recipient = $derived(message.channel.viewers.get(sub.recipient.id))}
 
 			<p>
 				{#if sub.is_sender_anonymous}

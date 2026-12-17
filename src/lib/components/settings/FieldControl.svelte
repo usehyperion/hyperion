@@ -33,7 +33,7 @@
 		{/if}
 	{/snippet}
 
-	{@const described = field.description ? description : undefined}
+	{const described = $derived(field.description ? description : undefined)}
 
 	{#if field.type === "plugin"}
 		<PluginCard {field} />

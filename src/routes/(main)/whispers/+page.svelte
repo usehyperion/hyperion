@@ -36,8 +36,8 @@
 
 			<ul class="whisper-list divide-y border-y">
 				{#each whispers as [id, whisper] (id)}
-					{@const message = whisper.latest!}
-					{@const sender = whisper.sender}
+					{const message = $derived(whisper.latest!)}
+					{const sender = $derived(whisper.sender)}
 
 					<li>
 						<a

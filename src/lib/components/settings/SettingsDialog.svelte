@@ -124,7 +124,7 @@
 				aria-label="Settings categories"
 			>
 				{#each results as category (category.label)}
-					{@const count = counts.get(category.label) ?? 0}
+					{const count = $derived(counts.get(category.label) ?? 0)}
 
 					<Tabs.Tab value={category.label} disabled={searching && count === 0}>
 						<category.icon aria-hidden="true" />

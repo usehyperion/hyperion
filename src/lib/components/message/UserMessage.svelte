@@ -77,7 +77,7 @@
 		</Callout>
 	{:else if settings.state["highlights.enabled"]}
 		{#if hlType}
-			{@const config = settings.state["highlights.viewers"][hlType]}
+			{const config = $derived(settings.state["highlights.viewers"][hlType])}
 
 			<Highlight type={hlType} info={getSuspicionInfo()} {config}>
 				{@render content(config.style !== "background")}
@@ -103,10 +103,10 @@
 		]}
 	>
 		{#if message.reply}
-			{@const viewer = message.channel.viewers.get(message.reply.parent.user.id)}
+			{const viewer = $derived(message.channel.viewers.get(message.reply.parent.user.id))}
 
-			{@const parentId = message.reply.parent.message_id}
-			{@const inChat = message.channel.chat.has(parentId)}
+			{const parentId = $derived(message.reply.parent.message_id)}
+			{const inChat = $derived(message.channel.chat.has(parentId))}
 
 			<button
 				class="reply group/reply mb-0.5 flex w-full items-center gap-2 text-left enabled:cursor-pointer"
