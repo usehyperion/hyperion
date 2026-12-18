@@ -31,7 +31,19 @@
 		 * Called when scrolling away from or back to the bottom, and with `false` when unmounted.
 		 */
 		onpause?: (paused: boolean) => void;
+		getMarkerColor?: (item: T) => string | null;
 		children: Snippet<[item: T, index: number]>;
+	}
+
+	interface MarkedItem {
+		index: number;
+		color: string;
+	}
+
+	interface Marker {
+		color: string;
+		top: number;
+		height: number;
 	}
 
 	// Arbitrary; corresponds to how much of the bottom of the list needs to be
@@ -49,6 +61,7 @@
 		getKey,
 		onloadmore,
 		onpause,
+		getMarkerColor,
 		children,
 	}: Props = $props();
 
@@ -56,6 +69,7 @@
 	let scrollingPaused = $state(false);
 	let lastSeen = $state.raw<T>();
 	let countSnapshot = $state(0);
+	let markers = $state.raw<Marker[]>([]);
 
 	let loading = false;
 
@@ -88,6 +102,30 @@
 		return shifted && scrollingPaused;
 	});
 
+	const marked = $derived.by(() => {
+		const items: MarkedItem[] = [];
+
+		if (!getMarkerColor || settings.state["chat.hideScrollbar"]) {
+			return items;
+		}
+
+		for (const [index, item] of data.entries()) {
+			const color = getMarkerColor(item);
+
+			if (color) {
+				items.push({ index, color });
+			}
+		}
+
+		return items;
+	});
+
+	// Offsets of new items can only be read once the list's effects have taken them in, which
+	// happens before this runs.
+	$effect(() => {
+		placeMarkers(marked);
+	});
+
 	$effect(() => {
 		if (data.length && !scrollingPaused) {
 			scrollToEnd();
@@ -117,6 +155,23 @@
 	export function scrollToIndex(index: number) {
 		setPaused(true);
 		list?.scrollToIndex(index, { align: "center" });
+	}
+
+	function placeMarkers(items: MarkedItem[]) {
+		const handle = list;
+		const scrollSize = handle?.getScrollSize() ?? 0;
+
+		// Everything is in view when nothing overflows, so there's nothing to point out.
+		if (!handle || !items.length || scrollSize <= handle.getViewportSize()) {
+			markers = [];
+			return;
+		}
+
+		markers = items.map(({ index, color }) => ({
+			color,
+			top: handle.getItemOffset(index) / scrollSize,
+			height: handle.getItemSize(index) / scrollSize,
+		}));
 	}
 
 	function scrollToEnd() {
@@ -194,6 +249,7 @@
 				onscroll={handleScroll}
 				onresize={() => {
 					// Covers both the viewport and the items resizing
+					placeMarkers(marked);
 					if (!scrollingPaused) scrollToEnd();
 				}}
 				bind:this={list}
@@ -201,6 +257,20 @@
 		</ScrollAreaViewport>
 
 		{#if !settings.state["chat.hideScrollbar"]}
+			<div
+				class="pointer-events-none absolute inset-y-0.5 right-0.5 w-1.5"
+				aria-hidden="true"
+			>
+				{#each markers as marker}
+					<div
+						class="gutter-marker absolute inset-x-0 min-h-0.5"
+						style:top="{marker.top * 100}%"
+						style:height="{marker.height * 100}%"
+						style:background-color={marker.color}
+					></div>
+				{/each}
+			</div>
+
 			<ScrollAreaScrollbar
 				class="w-2.5 p-0.5 opacity-0 transition-opacity duration-150 data-visible:opacity-50"
 				orientation="vertical"
