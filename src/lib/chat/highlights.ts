@@ -27,6 +27,18 @@ export interface KeywordHighlightConfig extends HighlightConfig {
 	matchCase: boolean;
 }
 
+interface ViewerHighlight {
+	type: HighlightType;
+	config: HighlightConfig;
+}
+
+interface CustomHighlight {
+	type: "custom";
+	config: KeywordHighlightConfig;
+}
+
+export type MessageHighlight = ViewerHighlight | CustomHighlight;
+
 interface HighlightKind {
 	label: string;
 	icon: Component;

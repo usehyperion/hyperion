@@ -1,10 +1,8 @@
 <script lang="ts">
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
-	import { app } from "#lib/app.svelte.ts";
-	import { highlightOf, matchesKeyword } from "#lib/chat/highlights.ts";
 	import { IconRepliedTo } from "#lib/icons.ts";
 	import { createMessageMenu } from "#lib/menus/message-menu.ts";
-	import { deletedAppearance, messageSpacing, settings } from "#lib/settings.ts";
+	import { deletedAppearance, messageSpacing } from "#lib/settings.ts";
 	import { openMenu } from "#lib/util/index.ts";
 
 	import Callout from "./Callout.svelte";
@@ -18,21 +16,6 @@
 	}
 
 	const { message }: Props = $props();
-
-	const customMatched = $derived(
-		settings.state["highlights.keywords"].find(
-			(config) => config.enabled && matchesKeyword(message.text, config),
-		),
-	);
-
-	const hlType = $derived(
-		highlightOf(
-			message.text,
-			message.viewer,
-			app.user?.username,
-			settings.state["highlights.viewers"],
-		),
-	);
 
 	const jumpedTo = $derived(message.channel.chat.jumpTarget?.id === message.id);
 
@@ -75,20 +58,18 @@
 		<Callout class="highlighted" color={message.source.user.color}>
 			<Message {message} />
 		</Callout>
-	{:else if settings.state["highlights.enabled"]}
-		{#if hlType}
-			{const config = $derived(settings.state["highlights.viewers"][hlType])}
-
-			<Highlight type={hlType} info={getSuspicionInfo()} {config}>
-				{@render content(config.style !== "background")}
-			</Highlight>
-		{:else if customMatched && message.author.id !== app.user?.id}
-			<Highlight type="custom" config={customMatched}>
-				{@render content(customMatched.style !== "background")}
-			</Highlight>
-		{:else}
-			{@render content(false)}
-		{/if}
+	{:else if message.highlight?.type === "custom"}
+		<Highlight type="custom" config={message.highlight.config}>
+			{@render content(message.highlight.config.style !== "background")}
+		</Highlight>
+	{:else if message.highlight}
+		<Highlight
+			type={message.highlight.type}
+			info={getSuspicionInfo()}
+			config={message.highlight.config}
+		>
+			{@render content(message.highlight.config.style !== "background")}
+		</Highlight>
 	{:else}
 		{@render content(false)}
 	{/if}
