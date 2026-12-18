@@ -3,74 +3,52 @@ import type { ChannelPointReward } from "#lib/twitch/pubsub.ts";
 
 const TTL = 15 * 1000;
 
+interface Pending {
+	message?: UserMessage;
+	reward?: ChannelPointReward;
+	timeout: ReturnType<typeof setTimeout>;
+}
+
 /**
- * Correlates channel point redemptions that involve a chat message.
+ * Correlates channel point redemptions that involve a chat message. The message and the reward
+ * arrive separately and in either order, so whichever comes first waits for the other.
  */
 export class RedemptionManager {
-	readonly #messages = new Map<string, UserMessage>();
-	readonly #rewards = new Map<string, ChannelPointReward>();
-	readonly #timeouts = new Map<string, ReturnType<typeof setTimeout>>();
+	readonly #pending = new Map<string, Pending>();
 
-	/**
-	 * Registers a redemption message. Attaches the reward immediately if it has already arrived;
-	 * otherwise waits for it.
-	 */
 	public attachMessage(rewardId: string, userId: string, message: UserMessage) {
-		const key = `${rewardId}:${userId}`;
-		const reward = this.#rewards.get(key);
-
-		if (reward) {
-			message.redemption = reward;
-			this.#forget(key);
-			return;
-		}
-
-		this.#messages.set(key, message);
-		this.#expire(key);
+		this.#match(`${rewardId}:${userId}`, { message });
 	}
 
-	/**
-	 * Registers a redeemed reward. Attaches it to the message immediately if it has already
-	 * arrived; otherwise waits for it.
-	 */
 	public attachReward(reward: ChannelPointReward, userId: string) {
-		const key = `${reward.id}:${userId}`;
-		const message = this.#messages.get(key);
-
-		if (message) {
-			message.redemption = reward;
-			this.#forget(key);
-			return;
-		}
-
-		this.#rewards.set(key, reward);
-		this.#expire(key);
+		this.#match(`${reward.id}:${userId}`, { reward });
 	}
 
 	public clear() {
-		for (const timeout of this.#timeouts.values()) {
+		for (const { timeout } of this.#pending.values()) {
 			clearTimeout(timeout);
 		}
 
-		this.#messages.clear();
-		this.#rewards.clear();
-		this.#timeouts.clear();
+		this.#pending.clear();
 	}
 
-	#expire(key: string) {
-		clearTimeout(this.#timeouts.get(key));
+	#match(key: string, half: Omit<Pending, "timeout">) {
+		const pending = this.#pending.get(key);
+		const message = half.message ?? pending?.message;
+		const reward = half.reward ?? pending?.reward;
 
-		this.#timeouts.set(
-			key,
-			setTimeout(() => this.#forget(key), TTL),
-		);
-	}
+		clearTimeout(pending?.timeout);
 
-	#forget(key: string) {
-		clearTimeout(this.#timeouts.get(key));
+		if (message && reward) {
+			message.redemption = reward;
+			this.#pending.delete(key);
+			return;
+		}
 
-		this.#timeouts.delete(key);
-		this.#messages.delete(key);
-		this.#rewards.delete(key);
+		this.#pending.set(key, {
+			message,
+			reward,
+			timeout: setTimeout(() => this.#pending.delete(key), TTL),
+		});
 	}
 }
