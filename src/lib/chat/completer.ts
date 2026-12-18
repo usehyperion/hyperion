@@ -13,6 +13,8 @@ import { debounce } from "#lib/util/index.ts";
 
 import { emoteContent, mentionToken, plainText } from "./tokens";
 
+const collator = new Intl.Collator();
+
 interface BaseSuggestion {
 	value: string;
 	display: string;
@@ -288,6 +290,7 @@ export class Completer {
 			if (seen.has(name)) {
 				continue;
 			}
+
 			seen.add(name);
 
 			const lower = name.toLowerCase();
@@ -303,7 +306,7 @@ export class Completer {
 		}
 
 		return matches
-			.toSorted((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
+			.toSorted((a, b) => a.rank - b.rank || collator.compare(a.name, b.name))
 			.slice(0, 25)
 			.map(({ item }) => options.map(item));
 	}
