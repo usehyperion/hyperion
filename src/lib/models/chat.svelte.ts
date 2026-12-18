@@ -90,7 +90,7 @@ export class Chat {
 	public readonly redemptions = new RedemptionManager();
 
 	public mode: ChatMode;
-	public messages = $state<Message[]>([]);
+	public messages = $state.raw<Message[]>([]);
 
 	/**
 	 * How many messages are kept. The oldest are dropped as new ones arrive, up to
@@ -167,7 +167,7 @@ export class Chat {
 		} else if (message.recent) {
 			this.#insertRecent([message]);
 		} else {
-			this.messages.push(message);
+			this.messages = [...this.messages, message];
 			this.#trim();
 		}
 
@@ -225,8 +225,7 @@ export class Chat {
 			return this;
 		}
 
-		this.messages.splice(index, 1);
-		this.messages.push(message);
+		this.messages = [...this.messages.toSpliced(index, 1), message];
 
 		if (this.#lastRecentAt !== null && index <= this.#lastRecentAt) {
 			this.#lastRecentAt--;
@@ -385,7 +384,7 @@ export class Chat {
 
 		const at = this.#lastRecentAt === null ? 0 : this.#lastRecentAt + 1;
 
-		this.messages.splice(at, 0, ...messages);
+		this.messages = this.messages.toSpliced(at, 0, ...messages);
 		this.#lastRecentAt = at + messages.length - 1;
 
 		this.#trim();
@@ -398,7 +397,9 @@ export class Chat {
 			return;
 		}
 
-		const removed = this.messages.splice(0, this.messages.length - limit + TRIM_BATCH);
+		const excess = this.messages.length - limit + TRIM_BATCH;
+		const removed = this.messages.slice(0, excess);
+		this.messages = this.messages.slice(excess);
 
 		for (const message of removed) {
 			this.#messages.delete(message.id);
