@@ -1,9 +1,15 @@
 <script lang="ts" generics="T">
 	import type { Snippet } from "svelte";
+	import {
+		ScrollArea,
+		ScrollAreaScrollbar,
+		ScrollAreaThumb,
+		ScrollAreaViewport,
+	} from "@ui-sdk/svelte/scroll-area";
 	import { tick, untrack } from "svelte";
 	import { prefersReducedMotion } from "svelte/motion";
 	import { fly } from "svelte/transition";
-	import { VList } from "virtua/svelte";
+	import { Virtualizer } from "virtua/svelte";
 
 	import { IconScrollToBottom } from "#lib/icons.ts";
 	import { settings } from "#lib/settings.ts";
@@ -46,7 +52,7 @@
 		children,
 	}: Props = $props();
 
-	let list = $state<VList<T>>();
+	let list = $state<Virtualizer<T>>();
 	let scrollingPaused = $state(false);
 	let lastSeen = $state.raw<T>();
 	let countSnapshot = $state(0);
@@ -144,8 +150,7 @@
 </script>
 
 <div
-	class="reverse-scroll group/scroll relative h-full"
-	data-scrollbar={!settings.state["chat.hideScrollbar"]}
+	class="reverse-scroll relative h-full"
 	{@attach (element) => {
 		observer.observe(element);
 
@@ -180,13 +185,28 @@
 		</div>
 	{/if}
 
-	<VList
-		class="{className} scroll-fade overflow-y-auto group-data-[scrollbar=false]/scroll:[&::-webkit-scrollbar]:hidden"
-		{data}
-		shift={shifting}
-		{getKey}
-		{children}
-		onscroll={handleScroll}
-		bind:this={list}
-	/>
+	<ScrollArea class="size-full">
+		<!-- WebKit before scrollbar-width support still draws native scrollbars. -->
+		<ScrollAreaViewport
+			class="{className} scroll-fade size-full contain-strict [&::-webkit-scrollbar]:hidden"
+		>
+			<Virtualizer
+				{data}
+				shift={shifting}
+				{getKey}
+				{children}
+				onscroll={handleScroll}
+				bind:this={list}
+			/>
+		</ScrollAreaViewport>
+
+		{#if !settings.state["chat.hideScrollbar"]}
+			<ScrollAreaScrollbar
+				class="w-2.5 p-0.5 opacity-0 transition-opacity duration-150 data-visible:opacity-50"
+				orientation="vertical"
+			>
+				<ScrollAreaThumb class="w-full rounded-full bg-fg-muted" />
+			</ScrollAreaScrollbar>
+		{/if}
+	</ScrollArea>
 </div>
