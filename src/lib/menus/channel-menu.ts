@@ -13,15 +13,7 @@ async function splitItem(channel: Channel, direction: SplitDirection) {
 		text: `Split ${direction.charAt(0).toUpperCase() + direction.slice(1)}`,
 		enabled,
 		async action() {
-			await channel.join();
-
-			const focused = app.splits.focused;
-
-			if (!focused) {
-				return;
-			}
-
-			app.splits.splitWithTab(focused.id, direction, channel);
+			await app.openSplit(channel, direction);
 		},
 	});
 }

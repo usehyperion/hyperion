@@ -7,6 +7,7 @@ import { page } from "$app/state";
 import type { NotificationOptions, NotificationResponse } from "./chat/notifications";
 import type { Channel } from "./models/channel.svelte";
 import type { Followed } from "./models/current-user.svelte";
+import type { SplitDirection } from "./splits/types";
 import type { IrcMessage } from "./twitch/irc";
 import type { PubSubMessage } from "./twitch/pubsub";
 import { dispatch } from "./handlers";
@@ -195,15 +196,25 @@ class App {
 		// Start joining before updating the layout so the tab shows the
 		// joining state right away.
 		const joining = channel.join();
-
 		this.splits.ensure(channel);
 
-		await Promise.all([
-			joining,
-			// The split view only lives at the root route, so return to it when
-			// opening a channel from elsewhere.
-			page.url.pathname === "/" ? null : goto("/"),
-		]);
+		await Promise.all([joining, this.#showSplits()]);
+	}
+
+	/**
+	 * Joins the channel and splits the focused pane with it.
+	 */
+	public async openSplit(channel: Channel, direction: SplitDirection) {
+		const focused = this.splits.focused;
+
+		if (!focused) {
+			return;
+		}
+
+		const joining = channel.join();
+		this.splits.splitWithTab(focused.id, direction, channel);
+
+		await Promise.all([joining, this.#showSplits()]);
 	}
 
 	/**
@@ -272,6 +283,10 @@ class App {
 	public async remove(channel: Channel) {
 		await this.leave(channel);
 		this.channels.delete(channel.id);
+	}
+
+	#showSplits() {
+		return page.url.pathname === "/" ? null : goto("/");
 	}
 
 	/**
