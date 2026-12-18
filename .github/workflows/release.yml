@@ -209,4 +209,3 @@ jobs:
             dist/Hyperion-arm64.deb \
             dist/Hyperion-x64.exe \
             dist/Hyperion-arm64.exe
-          gh release upload "$VERSION_TAG" latest.json --clobber
