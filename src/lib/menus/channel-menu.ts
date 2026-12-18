@@ -1,87 +1,63 @@
-import type { MenuOptions } from "@tauri-apps/api/menu";
-import { CheckMenuItem, Menu, MenuItem, PredefinedMenuItem } from "@tauri-apps/api/menu";
+import { Menu } from "@tauri-apps/api/menu";
 
 import type { Channel } from "#lib/models/channel.svelte.ts";
 import type { SplitDirection } from "#lib/splits/types.ts";
 import { app } from "#lib/app.svelte.ts";
 
-async function splitItem(channel: Channel, direction: SplitDirection) {
-	const enabled = app.splits.focused !== null && app.splits.paneOf(channel.id) === null;
+import type { MenuItem } from "./util.ts";
+import { SEPARATOR } from "./util.ts";
 
-	return MenuItem.new({
+function splitItem(channel: Channel, direction: SplitDirection) {
+	return {
 		id: `split-${direction}`,
 		text: `Split ${direction.charAt(0).toUpperCase() + direction.slice(1)}`,
-		enabled,
-		async action() {
-			await app.openSplit(channel, direction);
-		},
-	});
+		enabled: app.splits.focused !== null && app.splits.paneOf(channel.id) === null,
+		action: () => void app.openSplit(channel, direction),
+	};
 }
 
-export async function createChannelMenu(channel: Channel) {
-	const separator = await PredefinedMenuItem.new({
-		item: "Separator",
-	});
-
-	const join = await MenuItem.new({
-		id: "join",
-		text: "Join",
-		enabled: channel.status === "idle",
-		async action() {
-			await app.open(channel);
+export function createChannelMenu(channel: Channel) {
+	const items: MenuItem[] = [
+		{
+			id: "join",
+			text: "Join",
+			enabled: channel.status === "idle",
+			action: () => void app.open(channel),
 		},
-	});
-
-	const leave = await MenuItem.new({
-		id: "leave",
-		text: "Leave",
-		enabled: channel.status === "joining" || channel.status === "joined",
-		async action() {
-			await app.leave(channel);
+		{
+			id: "leave",
+			text: "Leave",
+			enabled: channel.status === "joining" || channel.status === "joined",
+			action: () => void app.leave(channel),
 		},
-	});
-
-	const pin = await CheckMenuItem.new({
-		id: "pin",
-		text: "Pin",
-		accelerator: "CmdOrCtrl+P",
-		enabled: !channel.ephemeral && channel.id !== app.user?.id,
-		checked: channel.pinned,
-		action() {
-			channel.setPinned(!channel.pinned);
+		{
+			id: "pin",
+			text: "Pin",
+			accelerator: "CmdOrCtrl+P",
+			enabled: !channel.ephemeral && channel.id !== app.user?.id,
+			checked: channel.pinned,
+			action: () => channel.setPinned(!channel.pinned),
 		},
-	});
-
-	const splitItems = await Promise.all([
+		SEPARATOR,
 		splitItem(channel, "up"),
 		splitItem(channel, "down"),
 		splitItem(channel, "left"),
 		splitItem(channel, "right"),
-	]);
-
-	const items: MenuOptions["items"] = [join, leave, pin, separator, ...splitItems];
+	];
 
 	if (channel.ephemeral) {
-		const remove = await MenuItem.new({
+		items.push(SEPARATOR, {
 			id: "remove",
 			text: "Remove",
-			async action() {
-				await app.remove(channel);
-			},
+			action: () => void app.remove(channel),
 		});
-
-		items.push(separator, remove);
 	}
 
-	const copyId = await MenuItem.new({
+	items.push(SEPARATOR, {
 		id: "copy-id",
 		text: "Copy Channel ID",
-		async action() {
-			await navigator.clipboard.writeText(channel.id);
-		},
+		action: () => void navigator.clipboard.writeText(channel.id),
 	});
-
-	items.push(separator, copyId);
 
 	return Menu.new({ items });
 }

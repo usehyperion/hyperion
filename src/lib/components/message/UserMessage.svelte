@@ -4,8 +4,8 @@
 	import { highlightOf, matchesKeyword } from "#lib/chat/highlights.ts";
 	import { IconRepliedTo } from "#lib/icons.ts";
 	import { createMessageMenu } from "#lib/menus/message-menu.ts";
+	import { openMenu } from "#lib/menus/util.ts";
 	import { deletedAppearance, messageSpacing, settings } from "#lib/settings.ts";
-	import { openMenu } from "#lib/util/index.ts";
 
 	import Callout from "./Callout.svelte";
 	import Highlight from "./Highlight.svelte";

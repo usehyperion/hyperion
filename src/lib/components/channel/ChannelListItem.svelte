@@ -10,8 +10,8 @@
 	import Tooltip from "#lib/components/ui/Tooltip.svelte";
 	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.ts";
 	import { createChannelMenu } from "#lib/menus/channel-menu.ts";
+	import { openMenu } from "#lib/menus/util.ts";
 	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
-	import { openMenu } from "#lib/util/index.ts";
 
 	import ChannelIcon from "./ChannelIcon.svelte";
 

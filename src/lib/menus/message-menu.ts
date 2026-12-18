@@ -1,47 +1,39 @@
-import { Menu, MenuItem, PredefinedMenuItem } from "@tauri-apps/api/menu";
+import { Menu } from "@tauri-apps/api/menu";
 
 import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 
 import type { MessageAction } from "./message-actions";
+import type { MenuItem } from "./util.ts";
 import { messageActions, runAction } from "./message-actions";
+import { SEPARATOR } from "./util.ts";
 
 function item(message: UserMessage, action: MessageAction) {
-	return MenuItem.new({
+	return {
 		text: action.label(),
 		enabled: action.enabled(message),
 		action: () => void runAction(message, action),
-	});
+	};
 }
 
-export async function createMessageMenu(message: UserMessage) {
+export function createMessageMenu(message: UserMessage) {
 	const { copy, reply, pin, delete: remove, timeout, ban } = messageActions;
 
-	const separator = await PredefinedMenuItem.new({ item: "Separator" });
-
-	const items: (MenuItem | PredefinedMenuItem)[] = [
-		await item(message, copy),
-		separator,
-		await item(message, reply),
-	];
+	const items: MenuItem[] = [item(message, copy), SEPARATOR, item(message, reply)];
 
 	if (message.channel.isMod) {
 		items.push(
-			await item(message, pin),
-			separator,
-			await item(message, remove),
-			await item(message, timeout),
-			await item(message, ban),
+			item(message, pin),
+			SEPARATOR,
+			item(message, remove),
+			item(message, timeout),
+			item(message, ban),
 		);
 	}
 
-	const copyId = await MenuItem.new({
+	items.push(SEPARATOR, {
 		text: "Copy Message ID",
-		async action() {
-			await navigator.clipboard.writeText(message.id);
-		},
+		action: () => void navigator.clipboard.writeText(message.id),
 	});
-
-	items.push(separator, copyId);
 
 	return Menu.new({ items });
 }

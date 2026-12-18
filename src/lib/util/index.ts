@@ -1,4 +1,3 @@
-import type { Menu } from "@tauri-apps/api/menu";
 import { platform as getPlatform } from "@tauri-apps/plugin-os";
 
 export const platform = getPlatform();
@@ -32,13 +31,6 @@ export function chunk<T>(items: T[], size: number): T[][] {
 	}
 
 	return chunks;
-}
-
-export async function openMenu(event: MouseEvent, menufn: () => Promise<Menu>) {
-	event.preventDefault();
-
-	const menu = await menufn();
-	await menu.popup();
 }
 
 export function mentions(text: string, username: string | undefined) {
