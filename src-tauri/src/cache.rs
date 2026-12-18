@@ -5,6 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, ErrorCode, OptionalExtension, params};
 use serde_json::Value;
+use tauri::ipc::Response;
 use tauri::{State, async_runtime};
 
 use crate::error::Error;
@@ -68,7 +69,7 @@ impl Cache {
         Ok(Self(Arc::new(Mutex::new(conn))))
     }
 
-    fn get(&self, key: &str) -> Result<Option<Value>, Error> {
+    fn get(&self, key: &str) -> Result<Option<Vec<u8>>, Error> {
         let blob: Option<Vec<u8>> = self
             .0
             .lock()
@@ -84,9 +85,7 @@ impl Cache {
             return Ok(None);
         };
 
-        let json = zstd::decode_all(blob.as_slice())?;
-
-        Ok(Some(serde_json::from_slice(&json)?))
+        Ok(Some(zstd::decode_all(blob.as_slice())?))
     }
 
     fn set(&self, key: &str, value: &Value, ttl: Option<u64>) -> Result<(), Error> {
@@ -184,8 +183,10 @@ where
 }
 
 #[tauri::command]
-pub async fn cache_get(cache: State<'_, Cache>, key: String) -> Result<Option<Value>, Error> {
-    blocking(&cache, move |cache| cache.get(&key)).await
+pub async fn cache_get(cache: State<'_, Cache>, key: String) -> Result<Response, Error> {
+    let json = blocking(&cache, move |cache| cache.get(&key)).await?;
+
+    Ok(Response::new(json.unwrap_or_default()))
 }
 
 #[tauri::command]

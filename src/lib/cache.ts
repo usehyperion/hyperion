@@ -7,6 +7,8 @@ import { DAY, HOUR } from "./util/time.ts";
 
 const VERSION = 2;
 
+const decoder = new TextDecoder();
+
 export const DEFAULT_TTL = 30 * DAY;
 
 interface Entry<T> {
@@ -124,7 +126,10 @@ async function getEntry<T>(key: string) {
 
 export async function get<T>(key: string) {
 	try {
-		return await invoke<T | null>("cache_get", { key: versioned(key) });
+		const json = await invoke<ArrayBuffer>("cache_get", { key: versioned(key) });
+
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+		return json.byteLength ? (JSON.parse(decoder.decode(json)) as T) : null;
 	} catch (error) {
 		// A broken entry shouldn't prevent loading from the network.
 		log.warn(`Failed to read ${key} from the cache`, error);
