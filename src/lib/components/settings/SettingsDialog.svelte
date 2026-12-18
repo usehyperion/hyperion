@@ -26,7 +26,7 @@
 	const isMac = platform === "macos";
 
 	let query = $state("");
-	let active = $state(categories[0].label);
+	let selected = $state(categories[0].label);
 	let searchRef = $state<HTMLInputElement | null>(null);
 
 	const searching = $derived(query.trim().length > 0);
@@ -36,17 +36,13 @@
 	);
 	const total = $derived(counts.values().reduce((sum, count) => sum + count, 0));
 
-	// Keep the selection on a category that still has something to show
-	$effect(() => {
-		if (!searching || counts.get(active)) {
-			return;
+	// Show the first category with results while the selected one has none.
+	const active = $derived.by(() => {
+		if (!searching || counts.get(selected)) {
+			return selected;
 		}
 
-		const first = results.find((category) => counts.get(category.label));
-
-		if (first) {
-			active = first.label;
-		}
+		return results.find((category) => counts.get(category.label))?.label ?? selected;
 	});
 
 	function onkeydown(event: KeyboardEvent) {
@@ -85,7 +81,7 @@
 		bind:value={
 			() => active,
 			(value) => {
-				if (value) active = value;
+				if (value) selected = value;
 			}
 		}
 	>
