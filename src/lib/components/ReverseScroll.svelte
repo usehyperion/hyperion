@@ -6,7 +6,7 @@
 		ScrollAreaThumb,
 		ScrollAreaViewport,
 	} from "@ui-sdk/svelte/scroll-area";
-	import { tick, untrack } from "svelte";
+	import { untrack } from "svelte";
 	import { prefersReducedMotion } from "svelte/motion";
 	import { fly } from "svelte/transition";
 	import { Virtualizer } from "virtua/svelte";
@@ -56,7 +56,6 @@
 	let scrollingPaused = $state(false);
 	let lastSeen = $state.raw<T>();
 	let countSnapshot = $state(0);
-	let shifting = $state(false);
 
 	let loading = false;
 
@@ -80,6 +79,19 @@
 	});
 
 	const hasNew = $derived(newCount > 0);
+
+	// Virtua caches item sizes by index, so it has to be told when items were
+	// added or removed at the start rather than at the end.
+	let first: T | undefined;
+
+	const shift = $derived.by(() => {
+		void data.length;
+
+		const shifted = first !== undefined && data[0] !== first;
+		first = data[0];
+
+		return shifted;
+	});
 
 	$effect(() => {
 		if (data.length && !scrollingPaused) {
@@ -135,15 +147,10 @@
 		}
 
 		loading = true;
-		shifting = true;
 
 		try {
 			await onloadmore();
-
-			// Keep the current items in place as older ones are prepended.
-			await tick();
 		} finally {
-			shifting = false;
 			loading = false;
 		}
 	}
@@ -192,7 +199,7 @@
 		>
 			<Virtualizer
 				{data}
-				shift={shifting}
+				{shift}
 				{getKey}
 				{children}
 				onscroll={handleScroll}
