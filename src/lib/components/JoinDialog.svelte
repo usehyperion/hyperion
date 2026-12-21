@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { DialogClose } from "@ui-sdk/svelte/dialog";
+	import { onDestroy } from "svelte";
 
 	import type { ChannelSuggestion } from "#lib/graphql/twitch.ts";
 	import type { Channel } from "#lib/models/channel.svelte.ts";
@@ -31,6 +32,7 @@
 	];
 
 	const request = latest();
+	const suggest = debounce(search, 300);
 
 	let value = $state("");
 	let filter = $state<Filter>("all");
@@ -38,7 +40,6 @@
 	let searching = $state(false);
 	let error = $state<string | null>(null);
 	let suggestions = $state<ChannelSuggestion[]>([]);
-	let active = $state(0);
 
 	const isSearch = $derived(!!value.trim());
 
@@ -52,17 +53,13 @@
 		return filter === "live" ? base.filter((r) => r.isLive) : base;
 	});
 
-	const suggest = debounce(search, 300);
-
-	$effect(() => suggest(value));
-
-	// Reset the highlighted row whenever the list changes underneath it.
-	$effect(() => {
+	// Back to the first row whenever the list changes underneath it.
+	let active = $derived.by(() => {
 		void rows;
-		active = 0;
+		return 0;
 	});
 
-	$effect(() => () => cancelSearch());
+	onDestroy(cancelSearch);
 
 	function toRow(suggestion: ChannelSuggestion): RecentSearch {
 		return {
@@ -214,7 +211,13 @@
 				placeholder="Search..."
 				aria-invalid={error != null}
 				{onkeydown}
-				bind:value
+				bind:value={
+					() => value,
+					(next) => {
+						value = next;
+						suggest(next);
+					}
+				}
 			/>
 
 			{#if searching || loading}
