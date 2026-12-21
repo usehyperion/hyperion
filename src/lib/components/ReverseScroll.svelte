@@ -6,7 +6,6 @@
 		ScrollAreaThumb,
 		ScrollAreaViewport,
 	} from "@ui-sdk/svelte/scroll-area";
-	import { untrack } from "svelte";
 	import { prefersReducedMotion } from "svelte/motion";
 	import { fly } from "svelte/transition";
 	import { Virtualizer } from "virtua/svelte";
@@ -52,18 +51,12 @@
 		children,
 	}: Props = $props();
 
-	let list = $state<Virtualizer<T>>();
+	let list: Virtualizer<T> | undefined;
 	let scrollingPaused = $state(false);
 	let lastSeen = $state.raw<T>();
 	let countSnapshot = $state(0);
 
 	let loading = false;
-
-	const observer = new ResizeObserver(() => {
-		if (!scrollingPaused) {
-			scrollToEnd();
-		}
-	});
 
 	const newCount = $derived.by(() => {
 		if (!scrollingPaused) {
@@ -99,22 +92,24 @@
 		}
 	});
 
-	$effect(() => {
-		const paused = scrollingPaused;
+	$effect(() => () => onpause?.(false));
 
-		// Only pausing should rerun this, not whatever the callback reads.
-		untrack(() => onpause?.(paused));
-
-		return () => onpause?.(false);
-	});
-
-	export function scrollToIndex(index: number) {
-		if (!scrollingPaused) {
-			lastSeen = data.at(-1);
-			countSnapshot = data.length;
-			scrollingPaused = true;
+	function setPaused(paused: boolean) {
+		if (paused === scrollingPaused) {
+			return;
 		}
 
+		if (paused) {
+			lastSeen = data.at(-1);
+			countSnapshot = data.length;
+		}
+
+		scrollingPaused = paused;
+		onpause?.(paused);
+	}
+
+	export function scrollToIndex(index: number) {
+		setPaused(true);
 		list?.scrollToIndex(index, { align: "center" });
 	}
 
@@ -129,12 +124,7 @@
 
 		const atBottom = offset >= list.getScrollSize() - list.getViewportSize() - TOLERANCE;
 
-		if (!atBottom && !scrollingPaused) {
-			lastSeen = data.at(-1);
-			countSnapshot = data.length;
-		}
-
-		scrollingPaused = !atBottom;
+		setPaused(!atBottom);
 
 		if (lazy && offset < LOAD_THRESHOLD) {
 			void loadMore();
@@ -156,14 +146,7 @@
 	}
 </script>
 
-<div
-	class="reverse-scroll relative h-full"
-	{@attach (element) => {
-		observer.observe(element);
-
-		return () => observer.disconnect();
-	}}
->
+<div class="reverse-scroll relative h-full">
 	{#if showJumpButton && scrollingPaused}
 		<div class="absolute inset-x-0 bottom-4 z-10 flex justify-center">
 			<button
@@ -203,6 +186,10 @@
 				{getKey}
 				{children}
 				onscroll={handleScroll}
+				onresize={() => {
+					// Covers both the viewport and the items resizing
+					if (!scrollingPaused) scrollToEnd();
+				}}
 				bind:this={list}
 			/>
 		</ScrollAreaViewport>
