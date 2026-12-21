@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { User } from "#lib/models/user.svelte.ts";
-	import { MessageHistory } from "#lib/models/message-history.svelte.ts";
 
 	import UserCardBody from "./UserCardBody.svelte";
 
@@ -11,11 +10,8 @@
 	}
 
 	const { user, channel }: Props = $props();
-
-	const viewer = $derived(channel.viewers.get(user.id));
-	const history = $derived(viewer && new MessageHistory(viewer));
 </script>
 
 <div class="flex h-screen flex-col overflow-hidden bg-surface-1">
-	<UserCardBody {user} {channel} {history} fill />
+	<UserCardBody {user} {channel} fill />
 </div>

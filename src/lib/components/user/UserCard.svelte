@@ -23,7 +23,6 @@
 	import type { PopoverController } from "@ui-sdk/svelte/popover";
 
 	import Popover from "#lib/components/ui/Popover.svelte";
-	import { MessageHistory } from "#lib/models/message-history.svelte.ts";
 
 	import UserCardBody from "./UserCardBody.svelte";
 
@@ -36,9 +35,6 @@
 	}
 
 	const { controller, user, channel, anchor, onclose }: Props = $props();
-
-	const viewer = $derived(channel.viewers.get(user.id));
-	const history = $derived(viewer && new MessageHistory(viewer));
 
 	function handlePopout() {
 		controller.close();
@@ -55,5 +51,5 @@
 		if (!open) onclose?.();
 	}}
 >
-	<UserCardBody {user} {channel} {history} onpopout={handlePopout} />
+	<UserCardBody {user} {channel} onpopout={handlePopout} />
 </Popover>

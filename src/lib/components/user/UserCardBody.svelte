@@ -5,7 +5,6 @@
 
 	import type { SvgComponent } from "#lib/icons.ts";
 	import type { Channel } from "#lib/models/channel.svelte.ts";
-	import type { MessageHistory } from "#lib/models/message-history.svelte.ts";
 	import type { Relationship, User } from "#lib/models/user.svelte.ts";
 	import DateSeparator from "#lib/components/chat/DateSeparator.svelte";
 	import Message from "#lib/components/message/Message.svelte";
@@ -21,12 +20,12 @@
 		IconSubscriber,
 	} from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
+	import { MessageHistory } from "#lib/models/message-history.svelte.ts";
 	import { deletedAppearance, messageSpacing } from "#lib/settings.ts";
 
 	interface Props {
 		user: User;
 		channel: Channel;
-		history?: MessageHistory;
 
 		/**
 		 * Whether the message history fills the remaining height, e.g. when the card is rendered in
@@ -51,11 +50,14 @@
 
 	const BADGE_LIMIT = 10;
 
-	const { user, channel, history, fill = false, onpopout }: Props = $props();
+	const { user, channel, fill = false, onpopout }: Props = $props();
 
 	let loading = $state(false);
 	let loadingHistory = $state(false);
 	let showAllBadges = $state(false);
+
+	const viewer = $derived(channel.viewers.get(user.id));
+	const history = $derived(viewer && new MessageHistory(viewer));
 
 	const relationship = $derived(user.relationships.get(channel.id));
 	const messages = $derived(history?.messages ?? []);
