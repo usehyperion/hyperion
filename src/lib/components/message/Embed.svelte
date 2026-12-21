@@ -1,6 +1,9 @@
 <script lang="ts" module>
 	import type { LinkNode } from "#lib/models/message/parse.ts";
 	import type { EmbedProvider } from "#lib/plugins/registry.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import { clipQuery } from "#lib/graphql/twitch.ts";
+	import { log } from "#lib/log.ts";
 	import { embedProviders } from "#lib/plugins/registry.ts";
 
 	export type EmbedTarget =
@@ -34,16 +37,28 @@
 
 		return null;
 	}
+
+	// Rows remount as they scroll back into view, so clips are kept for the session.
+	const clips = new Map<string, ReturnType<typeof fetchClip>>();
+
+	async function fetchClip(slug: string) {
+		try {
+			const { clip } = await app.twitch.gql(clipQuery, { slug });
+			return clip;
+		} catch (error) {
+			// Let the next mount retry.
+			clips.delete(slug);
+			log.warn("Failed to fetch clip embed", error);
+			return null;
+		}
+	}
 </script>
 
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import dayjs from "dayjs";
 
-	import { app } from "#lib/app.svelte.ts";
-	import { clipQuery } from "#lib/graphql/twitch.ts";
 	import { IconViews } from "#lib/icons.ts";
-	import { log } from "#lib/log.ts";
 	import { pluginUi } from "#lib/plugins/ui.ts";
 
 	import EmbedCard from "./EmbedCard.svelte";
@@ -54,16 +69,6 @@
 	}
 
 	const { url, target }: Props = $props();
-
-	async function fetchClip(slug: string) {
-		try {
-			const { clip } = await app.twitch.gql(clipQuery, { slug });
-			return clip;
-		} catch (error) {
-			log.warn("Failed to fetch clip embed", error);
-			return null;
-		}
-	}
 
 	function formatClipLength(seconds: number) {
 		const m = Math.floor(seconds / 60);
@@ -91,11 +96,16 @@
 		></iframe>
 	</div>
 {:else}
-	{#await fetchClip(target.slug) then clip}
+	{#await clips.getOrInsertComputed(target.slug, fetchClip)}
+		<div
+			class="embed h-20 w-full max-w-100 rounded-lg border bg-surface-1"
+			data-type="clip"
+		></div>
+	{:then clip}
 		{#if clip}
 			{#snippet clipMedia()}
 				<img
-					class="h-full w-auto object-cover"
+					class="aspect-video h-full w-auto object-cover"
 					src={clip.thumbnailURL}
 					alt={clip.title}
 					decoding="async"

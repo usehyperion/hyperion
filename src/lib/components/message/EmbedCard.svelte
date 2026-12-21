@@ -6,7 +6,7 @@
 
 <div
 	class={[
-		"embed group relative flex h-19 w-full max-w-100 gap-3 overflow-hidden rounded-lg border bg-surface-1",
+		"embed group relative flex h-20 w-full max-w-100 gap-3 overflow-hidden rounded-lg border bg-surface-1",
 		"transition-[background-color,border-color] hover:border-line-strong hover:bg-tint",
 	]}
 	data-type={type}
