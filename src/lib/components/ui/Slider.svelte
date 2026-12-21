@@ -16,7 +16,6 @@
 	import { tooltipSurfaceClass } from "./Tooltip.svelte";
 
 	const THUMB_INSET = 10;
-	const TOOLTIP_DELAY = 100;
 
 	interface Preview {
 		start: number;
@@ -60,10 +59,7 @@
 		...rest
 	}: Props = $props();
 
-	let rail = $state<HTMLElement | null>(null);
-	let hovered = $state(false);
-	let dragging = $state(false);
-	let delayElapsed = $state(false);
+	let rail: HTMLElement | null = null;
 	let preview = $state<Preview>();
 
 	const stops = $derived(
@@ -86,43 +82,10 @@
 		stops || showSteps ? Math.floor((bounds.max - bounds.min) / bounds.step) + 1 : 0,
 	);
 
-	const interacting = $derived(hovered || dragging);
-	const previewVisible = $derived(hovered && !dragging && preview !== undefined);
-	const tooltipVisible = $derived(previewVisible && delayElapsed);
 	const readout = $derived(label ? `${label}: ${display(position)}` : display(position));
 	const widestReadout = $derived(
 		label ? `${label}: ${display(bounds.max)}` : display(bounds.max),
 	);
-
-	$effect(() => {
-		if (!hovered) {
-			delayElapsed = false;
-			return;
-		}
-
-		const timeout = setTimeout(() => (delayElapsed = true), TOOLTIP_DELAY);
-
-		return () => clearTimeout(timeout);
-	});
-
-	$effect(() => {
-		if (!dragging) {
-			return;
-		}
-
-		function stop() {
-			dragging = false;
-			preview = undefined;
-		}
-
-		window.addEventListener("pointerup", stop);
-		window.addEventListener("pointercancel", stop);
-
-		return () => {
-			window.removeEventListener("pointerup", stop);
-			window.removeEventListener("pointercancel", stop);
-		};
-	});
 
 	function nearestStop(target: number, list: number[]) {
 		let best = 0;
@@ -158,7 +121,7 @@
 	// Measures in layout pixels so a transformed ancestor (like an opening
 	// dialog) doesn't skew the preview.
 	function previewAt(event: PointerEvent) {
-		if (disabled || dragging || !rail) {
+		if (disabled || !rail || rail.hasAttribute("data-dragging")) {
 			return;
 		}
 
@@ -207,13 +170,9 @@
 	bind:value={() => position, write}
 >
 	<SliderControl
-		class="relative flex h-9 min-w-0 flex-1 cursor-ew-resize items-center data-disabled:cursor-not-allowed"
-		onpointerdown={() => !disabled && (dragging = true)}
-		onpointerenter={() => (hovered = true)}
-		onpointerleave={() => {
-			hovered = false;
-			preview = undefined;
-		}}
+		class="slider-control group/control relative flex h-9 min-w-0 flex-1 cursor-ew-resize items-center data-disabled:cursor-not-allowed"
+		onpointerdown={() => (preview = undefined)}
+		onpointerleave={() => (preview = undefined)}
 		onpointermove={previewAt}
 	>
 		<span
@@ -233,8 +192,7 @@
 
 			<SliderIndicator
 				class={cn(
-					"-ms-2.25 box-content h-full rounded-s-full bg-fg/10 ps-2.25 duration-300 ease-out-quint",
-					dragging ? "transition-none" : "transition-[left,width]",
+					"-ms-2.25 box-content h-full rounded-s-full bg-fg/10 ps-2.25 transition-[left,width] duration-300 ease-out-quint data-dragging:transition-none",
 					fillClass,
 				)}
 			/>
@@ -242,7 +200,7 @@
 			<span
 				class={cn(
 					"slider-preview pointer-events-none absolute h-full bg-fg/20 transition-opacity duration-150",
-					previewVisible ? "opacity-100" : "opacity-0",
+					preview ? "opacity-100" : "opacity-0",
 					preview?.before ? "rounded-s-full" : "rounded-e-full",
 				)}
 				style:left="{preview?.start ?? 0}px"
@@ -253,10 +211,10 @@
 			{#if tickCount > 2 && tickCount <= 100}
 				{#each { length: tickCount - 2 }, index (index)}
 					<span
-						class={cn(
-							"slider-tick pointer-events-none absolute top-1/2 size-1 -translate-1/2 rounded-full bg-fg-muted/40 transition-[scale] duration-200",
-							hovered && "scale-125",
-						)}
+						class={[
+							"slider-tick pointer-events-none absolute top-1/2 size-1 -translate-1/2 rounded-full bg-fg-muted/40",
+							"transition-[scale] duration-200 group-hover/control:scale-125",
+						]}
 						style:left="{((index + 1) / (tickCount - 1)) * 100}%"
 						aria-hidden="true"
 					></span>
@@ -264,11 +222,11 @@
 			{/if}
 
 			<SliderThumb
-				class={cn(
-					"top-1/2 z-2 flex size-5 -translate-1/2 items-center justify-center rounded-full duration-300 ease-out-quint",
+				class={[
+					"top-1/2 z-2 flex size-5 -translate-1/2 items-center justify-center rounded-full",
+					"transition-[left] duration-300 ease-out-quint data-dragging:transition-none",
 					"outline-0 outline-offset-2 outline-focus outline-solid has-focus-visible:outline-[1.5px]",
-					dragging ? "transition-none" : "transition-[left]",
-				)}
+				]}
 				aria-label={label}
 			>
 				{#snippet render({ props, children, state })}
@@ -291,7 +249,7 @@
 					style:left="{preview.center}px"
 					aria-hidden="true"
 				>
-					{@render tooltip(display(preview.position), tooltipVisible)}
+					{@render tooltip(display(preview.position))}
 				</span>
 			{/if}
 		</SliderTrack>
@@ -299,10 +257,7 @@
 
 	{#if showValue}
 		<SliderValue
-			class={cn(
-				"inline-grid shrink-0 text-detail leading-none text-fg-muted tabular-nums",
-				interacting && "font-medium",
-			)}
+			class="inline-grid shrink-0 text-detail leading-none text-fg-muted tabular-nums group-has-[.slider-control:hover]/slider:font-medium data-dragging:font-medium"
 		>
 			<span
 				class="invisible col-start-1 row-start-1 font-medium whitespace-nowrap"
@@ -315,12 +270,12 @@
 	{/if}
 </Slider>
 
-{#snippet tooltip(text: string, visible: boolean)}
+{#snippet tooltip(text: string)}
 	<span
 		class={cn(
 			tooltipSurfaceClass,
-			"mb-1.5 block origin-bottom whitespace-nowrap tabular-nums transition-[opacity,scale] duration-100 ease-out",
-			visible ? "opacity-100" : "scale-95 opacity-0",
+			"mb-1.5 block origin-bottom whitespace-nowrap tabular-nums",
+			"transition-[opacity,scale] delay-100 duration-100 ease-out @starting:scale-95 @starting:opacity-0",
 		)}
 	>
 		{text}
