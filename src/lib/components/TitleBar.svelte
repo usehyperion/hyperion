@@ -29,15 +29,6 @@
 	let maximized = $state(false);
 	let fullscreen = $state(false);
 
-	let barWidth = $state(0);
-	let brandWidth = $state(0);
-	let actionsWidth = $state(0);
-	let centeredWidth = $state(0);
-
-	const compact = $derived(
-		barWidth > 0 && barWidth < centeredWidth + 2 * Math.max(brandWidth, actionsWidth),
-	);
-
 	const hasUnread = $derived(Boolean(app.user?.unreadWhispers));
 
 	const label = $derived(
@@ -57,22 +48,11 @@
 	});
 
 	onDestroy(() => unlisten?.());
-
-	function measureCenter(width: number) {
-		if (!compact) {
-			centeredWidth = width;
-		}
-	}
 </script>
 
 <div
-	class={[
-		"title-bar relative grid min-h-title-bar w-full shrink-0 items-center border-b",
-		compact ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[1fr_auto_1fr]",
-	]}
-	data-compact={compact || undefined}
+	class="title-bar relative grid min-h-title-bar w-full shrink-0 items-center border-b"
 	data-tauri-drag-region
-	bind:clientWidth={barWidth}
 >
 	<div
 		class={[
@@ -81,7 +61,6 @@
 			["windows", "linux"].includes(platform) && "pl-3",
 		]}
 		data-tauri-drag-region
-		bind:clientWidth={brandWidth}
 	>
 		<a title="Home" href={resolve("/(main)")} draggable="false">
 			<img class="size-4" src="/logo.svg" alt="Hyperion logo" draggable="false" />
@@ -89,14 +68,7 @@
 	</div>
 
 	{#if app.user}
-		<div
-			class={[
-				"col-start-2 flex items-center gap-1.5 px-1.5",
-				compact ? "min-w-0" : "w-max justify-self-center",
-			]}
-			data-tauri-drag-region
-			bind:clientWidth={null, measureCenter}
-		>
+		<div class="col-start-2 flex min-w-0 items-center gap-1.5 px-1.5" data-tauri-drag-region>
 			<Button
 				class="relative size-min p-1 text-fg-muted"
 				size="icon"
@@ -108,10 +80,7 @@
 			</Button>
 
 			<DialogTrigger
-				class={[
-					"channel-search flex items-center justify-center gap-2 rounded-md bg-surface-1 px-2 py-1 text-detail text-fg-muted ring-1 ring-line transition-[background-color,scale] hover:bg-surface-3 active:scale-[0.96]",
-					compact ? "min-w-0 flex-1" : "w-64 shrink-0",
-				]}
+				class="channel-search flex w-64 min-w-0 items-center justify-center gap-2 rounded-md bg-surface-1 px-2 py-1 text-detail text-fg-muted ring-1 ring-line transition-[background-color,scale] hover:bg-surface-3 active:scale-[0.96]"
 				controller={dialogController(dialogs.join)}
 			>
 				<IconSearch class="shrink-0" />
@@ -143,11 +112,7 @@
 		</div>
 	{/if}
 
-	<div
-		class="col-start-3 flex items-center justify-end justify-self-end"
-		data-tauri-drag-region
-		bind:clientWidth={actionsWidth}
-	>
+	<div class="col-start-3 flex items-center justify-end justify-self-end" data-tauri-drag-region>
 		<div class="flex items-center gap-1.5 pr-3">
 			{#if updater.ready}
 				<Tooltip>
@@ -223,6 +188,10 @@
 {/snippet}
 
 <style>
+	.title-bar {
+		grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+	}
+
 	[data-control] {
 		text-rendering: optimizeLegibility;
 		font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
