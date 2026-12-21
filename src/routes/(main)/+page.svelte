@@ -1,24 +1,14 @@
 <script lang="ts">
 	import { createHotkey, createHotkeys } from "@tanstack/svelte-hotkeys";
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
-	import { onMount } from "svelte";
 
 	import type { SplitDirection } from "#lib/splits/types.ts";
 	import { app } from "#lib/app.svelte.ts";
 	import SplitNode from "#lib/components/split/SplitNode.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
-	import { IconChat, IconLoading } from "#lib/icons.ts";
+	import { IconChat } from "#lib/icons.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
-
-	let loading = $state(true);
-
-	onMount(async () => {
-		await app.user?.loadEmoteSets();
-		await app.resumeLayout();
-
-		loading = false;
-	});
 
 	createHotkey("Mod+T", () => app.splits.split(null, "right"));
 
@@ -69,11 +59,13 @@
 	}
 
 	function navigateSplit(direction: SplitDirection) {
-		if (!app.splits.focusedPaneId) {
+		const focused = app.splits.focused;
+
+		if (!focused) {
 			return;
 		}
 
-		const paneId = app.splits.navigate(app.splits.focusedPaneId, direction);
+		const paneId = app.splits.navigate(focused.id, direction);
 
 		if (!paneId) {
 			return;
@@ -87,11 +79,6 @@
 <div class="h-full">
 	{#if app.splits.root}
 		<SplitNode node={app.splits.root} />
-	{:else if loading}
-		<div class="flex size-full flex-col items-center justify-center">
-			<IconLoading class="size-6 animate-spin" />
-			<span class="mt-2 text-title font-medium">Loading</span>
-		</div>
 	{:else}
 		<Empty
 			class="home-empty h-full"

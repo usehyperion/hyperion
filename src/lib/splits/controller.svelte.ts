@@ -20,9 +20,15 @@ export class SplitController {
 	public focusedPaneId = $state<string | null>(null);
 
 	/**
-	 * The focused pane if it is still part of the layout.
+	 * The focused pane, or the first one while none is, like right after launch.
 	 */
-	public readonly focused = $derived(this.focusedPaneId ? this.pane(this.focusedPaneId) : null);
+	public readonly focused = $derived.by(() => {
+		if (!this.root) {
+			return null;
+		}
+
+		return (this.focusedPaneId && this.pane(this.focusedPaneId)) || tree.firstLeaf(this.root);
+	});
 
 	/**
 	 * The pane and zone currently highlighted while dragging.
@@ -266,7 +272,7 @@ export class SplitController {
 	}
 
 	#insertPane(paneId: string | null, direction: SplitDirection, pane: Pane) {
-		const targetId = paneId ?? (this.focused ?? (this.root && tree.firstLeaf(this.root)))?.id;
+		const targetId = paneId ?? this.focused?.id;
 
 		this.root =
 			this.root && targetId ? tree.splitLeaf(this.root, targetId, direction, pane) : pane;

@@ -19,7 +19,6 @@ import { CurrentUser } from "./models/current-user.svelte";
 import { settings } from "./settings";
 import { storage } from "./shell/stores";
 import { SplitController } from "./splits/controller.svelte";
-import { firstLeaf } from "./splits/tree";
 import { TwitchClient } from "./twitch/client";
 import { shared } from "./util/resource";
 
@@ -237,23 +236,6 @@ class App {
 			await this.open(channel);
 		} else {
 			this.splits.activate(id);
-		}
-	}
-
-	/**
-	 * Focuses the first pane and joins its active channel.
-	 */
-	public async resumeLayout() {
-		// Only on launch; afterwards the layout is already live.
-		if (!this.splits.root || this.splits.focusedPaneId) {
-			return;
-		}
-
-		const pane = firstLeaf(this.splits.root);
-		this.splits.focusedPaneId = pane.id;
-
-		if (pane.active) {
-			await this.activate(pane.active);
 		}
 	}
 
