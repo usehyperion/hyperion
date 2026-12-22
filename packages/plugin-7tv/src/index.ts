@@ -1,4 +1,5 @@
 import type {
+	BadgeData,
 	BadgeProviderHandle,
 	Channel,
 	EmoteData,
@@ -9,6 +10,7 @@ import type {
 } from "@usehyperion/plugin";
 import { Plugin } from "@usehyperion/plugin";
 
+import type { CosmeticsSnapshot } from "./cosmetics";
 import type { EmoteSet } from "./gql";
 import type { Subscription } from "./socket";
 import type {
@@ -23,7 +25,7 @@ import EmoteEmbed from "./components/EmoteEmbed.svelte";
 import EmoteSetChange from "./components/EmoteSetChange.svelte";
 import EmoteSetUpdate from "./components/EmoteSetUpdate.svelte";
 import Icon from "./components/Icon.svelte";
-import { Cosmetics, paintCss } from "./cosmetics";
+import { Cosmetics, COSMETICS_TTL, paintCss } from "./cosmetics";
 import { fromEvent, fromGql, fromGqlSet, rename } from "./emotes";
 import {
 	activeEmoteSetQuery,
@@ -39,6 +41,12 @@ import { fileUrl, twitchConnection } from "./types";
 export { default as package } from "../package.json" with { type: "json" };
 
 const NAME = "7TV";
+const COSMETICS_KEY = "7tv:cosmetics";
+
+/**
+ * How long to collect cosmetic changes before saving them, since busy channels get them constantly.
+ */
+const SAVE_DELAY = 30_000;
 
 interface SetVersion {
 	setId: string;
@@ -132,8 +140,14 @@ export default class SevenTv extends Plugin.withSettings({
 	#emoteProvider!: EmoteProviderHandle;
 	#badgeProvider!: BadgeProviderHandle;
 
+	#saveTimeout: ReturnType<typeof setTimeout> | undefined;
+
 	public override onunload() {
 		this.#socket.close();
+
+		if (this.#saveTimeout) {
+			this.#saveCosmetics();
+		}
 	}
 
 	public onload() {
@@ -156,7 +170,7 @@ export default class SevenTv extends Plugin.withSettings({
 		});
 
 		this.users.decorate((userId) =>
-			this.settings.paints ? this.#cosmetics.userPaints.get(userId)?.css : undefined,
+			this.settings.paints ? this.#cosmetics.paint(userId)?.css : undefined,
 		);
 
 		this.embeds.provide({
@@ -170,7 +184,39 @@ export default class SevenTv extends Plugin.withSettings({
 		this.channels.on("leave", (channel) => this.#leave(channel));
 		this.channels.on("messageSent", (channel) => void this.#sendPresence(channel.id));
 
-		this.#socket.connect();
+		// Connects afterwards so that live events always override what was restored.
+		void this.#restoreCosmetics().finally(() => this.#socket.connect());
+	}
+
+	async #restoreCosmetics() {
+		const snapshot = await this.cache.get<CosmeticsSnapshot>(COSMETICS_KEY);
+
+		if (!snapshot) {
+			return;
+		}
+
+		this.#cosmetics.restore(snapshot);
+
+		for (const [, badge] of snapshot.badges) {
+			this.#badgeProvider.set(badge);
+		}
+
+		for (const [userId, { BADGE }] of snapshot.users) {
+			if (BADGE) {
+				this.#badgeProvider.give(userId, BADGE);
+			}
+		}
+	}
+
+	#scheduleSave() {
+		this.#saveTimeout ??= setTimeout(() => this.#saveCosmetics(), SAVE_DELAY);
+	}
+
+	#saveCosmetics() {
+		clearTimeout(this.#saveTimeout);
+		this.#saveTimeout = undefined;
+
+		void this.cache.set(COSMETICS_KEY, this.#cosmetics.snapshot(), COSMETICS_TTL);
 	}
 
 	#join(channel: Channel) {
@@ -503,12 +549,15 @@ export default class SevenTv extends Plugin.withSettings({
 				return;
 			}
 
-			this.#badgeProvider.set({
+			const badge: BadgeData = {
 				version: cosmetic.id,
 				title: cosmetic.data.name,
 				description: cosmetic.data.tooltip,
 				imageUrl: fileUrl(host, file),
-			});
+			};
+
+			this.#cosmetics.badges.set(cosmetic.id, badge);
+			this.#badgeProvider.set(badge);
 
 			return;
 		}
@@ -526,26 +575,14 @@ export default class SevenTv extends Plugin.withSettings({
 			return;
 		}
 
-		switch (entitlement.kind) {
-			case "BADGE": {
-				this.#badgeProvider.revoke(twitch.id);
-				this.#badgeProvider.give(twitch.id, entitlement.ref_id);
-				break;
-			}
+		this.#cosmetics.equip(twitch.id, entitlement.kind, entitlement.ref_id);
 
-			case "PAINT": {
-				this.#cosmetics.userPaints.set(
-					twitch.id,
-					this.#cosmetics.paints.get(entitlement.ref_id),
-				);
-				break;
-			}
-
-			case "EMOTE_SET": {
-				this.#cosmetics.userPersonalSets.set(twitch.id, entitlement.ref_id);
-				break;
-			}
+		if (entitlement.kind === "BADGE") {
+			this.#badgeProvider.revoke(twitch.id);
+			this.#badgeProvider.give(twitch.id, entitlement.ref_id);
 		}
+
+		this.#scheduleSave();
 	}
 
 	#onEntitlementDelete(entitlement: EventMap["entitlement.delete"]) {
@@ -555,31 +592,13 @@ export default class SevenTv extends Plugin.withSettings({
 			return;
 		}
 
-		// Only removes the cosmetic if it hasn't been replaced already.
-		switch (entitlement.kind) {
-			case "BADGE": {
-				this.#badgeProvider.revoke(twitch.id, entitlement.ref_id);
-				break;
-			}
+		this.#cosmetics.unequip(twitch.id, entitlement.kind, entitlement.ref_id);
 
-			case "PAINT": {
-				const paint = this.#cosmetics.paints.get(entitlement.ref_id);
-
-				if (paint && this.#cosmetics.userPaints.get(twitch.id) === paint) {
-					this.#cosmetics.userPaints.delete(twitch.id);
-				}
-
-				break;
-			}
-
-			case "EMOTE_SET": {
-				if (this.#cosmetics.userPersonalSets.get(twitch.id) === entitlement.ref_id) {
-					this.#cosmetics.userPersonalSets.delete(twitch.id);
-				}
-
-				break;
-			}
+		if (entitlement.kind === "BADGE") {
+			this.#badgeProvider.revoke(twitch.id, entitlement.ref_id);
 		}
+
+		this.#scheduleSave();
 	}
 
 	async #onEmoteSetUpdate(data: EventMap["emote_set.update"]) {
@@ -676,6 +695,7 @@ export default class SevenTv extends Plugin.withSettings({
 		const pushed = data.pushed?.map((change) => fromEvent(change.value)) ?? [];
 
 		this.#cosmetics.personalSets.set(data.id, [...kept, ...pushed]);
+		this.#scheduleSave();
 	}
 
 	async #onUserUpdate(data: EventMap["user.update"]) {
