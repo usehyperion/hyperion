@@ -109,14 +109,18 @@ export const settings = new RuneStore<Settings>("settings", defaults, {
 	},
 });
 
-const MESSAGE_SPACING: Record<MessageSpacing, string> = {
-	compact: "py-0.5",
-	cozy: "py-1",
-	comfortable: "py-2",
+const MESSAGE_SPACING: Record<MessageSpacing, number> = {
+	compact: 0.5,
+	cozy: 1,
+	comfortable: 2,
 };
 
-export function messageSpacing() {
-	return MESSAGE_SPACING[settings.state["chat.messages.spacing"]];
+export function applyChatSpacing() {
+	const { style } = document.documentElement;
+	const spacing = MESSAGE_SPACING[settings.state["chat.messages.spacing"]];
+
+	style.setProperty("--message-spacing", `calc(var(--spacing) * ${spacing})`);
+	style.setProperty("--emote-padding", `${settings.state["chat.emotes.padding"]}px`);
 }
 
 export function deletedAppearance(message: { deleted: boolean }) {

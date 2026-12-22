@@ -21,7 +21,7 @@
 	} from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { MessageHistory } from "#lib/models/message-history.svelte.ts";
-	import { deletedAppearance, messageSpacing } from "#lib/settings.ts";
+	import { deletedAppearance } from "#lib/settings.ts";
 
 	interface Props {
 		user: User;
@@ -340,7 +340,7 @@
 				{/if}
 
 				<div
-					class={["px-3 hover:bg-tint", messageSpacing()]}
+					class="px-3 py-(--message-spacing) hover:bg-tint"
 					data-deleted={deletedAppearance(message)}
 				>
 					<Message {message} nested />

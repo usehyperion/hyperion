@@ -8,7 +8,7 @@
 	import TitleBar from "#lib/components/TitleBar.svelte";
 	import HintTooltip, { provideHintTooltip } from "#lib/components/ui/HintTooltip.svelte";
 	import { log } from "#lib/log.ts";
-	import { settings } from "#lib/settings.ts";
+	import { applyChatSpacing, settings } from "#lib/settings.ts";
 	import { applyMode } from "#lib/shell/mode.svelte.ts";
 	import { injectTheme } from "#lib/shell/themes.ts";
 
@@ -45,6 +45,10 @@
 
 	$effect(() => {
 		applyMode();
+	});
+
+	$effect(() => {
+		applyChatSpacing();
 	});
 
 	$effect(() => {

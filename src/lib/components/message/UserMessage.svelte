@@ -5,7 +5,7 @@
 	import { IconRepliedTo } from "#lib/icons.ts";
 	import { createMessageMenu } from "#lib/menus/message-menu.ts";
 	import { openMenu } from "#lib/menus/util.ts";
-	import { deletedAppearance, messageSpacing, settings } from "#lib/settings.ts";
+	import { deletedAppearance, settings } from "#lib/settings.ts";
 
 	import Callout from "./Callout.svelte";
 	import Highlight from "./Highlight.svelte";
@@ -97,8 +97,7 @@
 {#snippet content(bordered: boolean)}
 	<div
 		class={[
-			"message-body not-group-aria-disabled:hover:bg-tint",
-			messageSpacing(),
+			"message-body py-(--message-spacing) not-group-aria-disabled:hover:bg-tint",
 			bordered ? "px-1.5" : "px-3",
 		]}
 	>
