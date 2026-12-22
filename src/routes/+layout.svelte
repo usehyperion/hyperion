@@ -7,6 +7,7 @@
 	import EmoteTooltip, { provideEmoteTooltip } from "#lib/components/emote/EmoteTooltip.svelte";
 	import TitleBar from "#lib/components/TitleBar.svelte";
 	import HintTooltip, { provideHintTooltip } from "#lib/components/ui/HintTooltip.svelte";
+	import UserCard, { provideUserCard } from "#lib/components/user/UserCard.svelte";
 	import { log } from "#lib/log.ts";
 	import { applyChatSpacing, settings } from "#lib/settings.ts";
 	import { applyMode } from "#lib/shell/mode.svelte.ts";
@@ -16,6 +17,7 @@
 
 	const emoteTooltip = provideEmoteTooltip();
 	const hintTooltip = provideHintTooltip();
+	const userCard = provideUserCard();
 
 	onMount(() => {
 		// The root load has resolved by the time this mounts, so the splash can
@@ -91,3 +93,4 @@
 
 <EmoteTooltip controller={emoteTooltip} />
 <HintTooltip controller={hintTooltip} />
+<UserCard card={userCard} />

@@ -3,6 +3,7 @@
 
 	import EmoteTooltip, { provideEmoteTooltip } from "./emote/EmoteTooltip.svelte";
 	import HintTooltip, { provideHintTooltip } from "./ui/HintTooltip.svelte";
+	import UserCard, { provideUserCard } from "./user/UserCard.svelte";
 
 	interface Props {
 		component: Component<T>;
@@ -15,9 +16,11 @@
 	// they provide the per-window context it would have.
 	const emoteTooltip = provideEmoteTooltip();
 	const hintTooltip = provideHintTooltip();
+	const userCard = provideUserCard();
 </script>
 
 <EmoteTooltip controller={emoteTooltip} />
 <HintTooltip controller={hintTooltip} />
+<UserCard card={userCard} />
 
 <Content {...props} />

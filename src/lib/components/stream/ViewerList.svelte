@@ -6,25 +6,17 @@
 		DrawerTitle,
 		DrawerTrigger,
 	} from "@ui-sdk/svelte/drawer";
-	import { createPopoverController } from "@ui-sdk/svelte/popover";
-	import { tick } from "svelte";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import type { Chatter, ChatterRole } from "#lib/models/chatter-list.svelte.ts";
-	import type { User } from "#lib/models/user.svelte.ts";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import InputGroup from "#lib/components/ui/InputGroup.svelte";
 	import Sheet from "#lib/components/ui/Sheet.svelte";
-	import UserCard from "#lib/components/user/UserCard.svelte";
+	import UserCard, { UserCardState } from "#lib/components/user/UserCard.svelte";
 	import { IconClose, IconRefresh, IconSearch, IconViewers } from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { CHATTER_ROLES, ChatterList } from "#lib/models/chatter-list.svelte.ts";
-
-	interface Selection {
-		user: User;
-		anchor: HTMLElement;
-	}
 
 	interface Props {
 		channel: Channel;
@@ -42,13 +34,12 @@
 	};
 
 	const sheet = createDrawerController();
-	const card = createPopoverController();
+	const card = new UserCardState();
 
 	let search = $state<HTMLInputElement | null>(null);
 
 	let query = $state("");
 
-	let selected = $state.raw<Selection | null>(null);
 	let resolving = $state<string | null>(null);
 
 	const list = $derived(new ChatterList(channel));
@@ -85,10 +76,7 @@
 			resolving = chatter.login;
 
 			const viewer = await list.resolve(chatter);
-			selected = { user: viewer.user, anchor };
-
-			await tick();
-			void card.open({ anchor });
+			card.open(viewer.user, channel, anchor);
 		} catch (cause) {
 			log.error(`Failed to fetch user ${chatter.login}`, cause);
 		} finally {
@@ -123,7 +111,6 @@
 		if (open) return;
 
 		query = "";
-		selected = null;
 	}}
 >
 	{#snippet header()}
@@ -227,19 +214,5 @@
 		/>
 	{/if}
 
-	{#if selected}
-		{const current = $derived(selected)}
-
-		{#key current}
-			<UserCard
-				controller={card}
-				user={current.user}
-				anchor={current.anchor}
-				{channel}
-				onclose={() => {
-					if (selected === current) selected = null;
-				}}
-			/>
-		{/key}
-	{/if}
+	<UserCard {card} />
 </Sheet>

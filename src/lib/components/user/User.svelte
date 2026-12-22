@@ -1,10 +1,8 @@
 <script lang="ts">
-	import { createPopoverController, PopoverTrigger } from "@ui-sdk/svelte/popover";
-
 	import type { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 	import type { User } from "#lib/models/user.svelte.ts";
 
-	import UserCard, { openUserCardPopout } from "./UserCard.svelte";
+	import { getUserCard, openUserCardPopout } from "./UserCard.svelte";
 
 	interface Props {
 		message: UserMessage;
@@ -18,44 +16,38 @@
 
 	const { message, nested = false, mention }: Props = $props();
 
-	const controller = createPopoverController();
+	const card = getUserCard();
 
 	const user = $derived(mention ?? message.author);
-	const defaultProps = $derived({
-		class: "font-semibold wrap-break-word disabled:cursor-default",
-		controller,
-		disabled: nested,
-		onclick,
-	});
 
-	function onclick(event: MouseEvent) {
-		if (!event.shiftKey) {
-			return;
+	function onclick(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
+		if (event.shiftKey) {
+			openUserCardPopout(user, message.channel);
+		} else {
+			card.open(user, message.channel, event.currentTarget);
 		}
-
-		event.preventDefault();
-		openUserCardPopout(user, message.channel);
 	}
 </script>
 
-{#if mention}
-	<PopoverTrigger
-		style={mention.mentionStyle}
-		{...defaultProps}
-		class="mention {defaultProps.class}"
+{#snippet name(className: string, style: string, text: string)}
+	<button
+		class="{className} font-semibold wrap-break-word disabled:cursor-default"
+		{style}
+		type="button"
+		disabled={nested}
+		aria-haspopup="dialog"
+		{onclick}
 	>
-		@{mention.displayName}
-	</PopoverTrigger>
-{:else}
-	<PopoverTrigger
-		style={message.author.style}
-		{...defaultProps}
-		class="username {defaultProps.class}"
-	>
-		{message.author.displayName}
-	</PopoverTrigger>{#if !message.action}:{/if}
-{/if}
+		{text}
+	</button>
+{/snippet}
 
-{#if !nested}
-	<UserCard {controller} {user} channel={message.channel} />
+{#if mention}
+	{@render name("mention", mention.mentionStyle, `@${mention.displayName}`)}
+{:else}
+	{@render name(
+		"username",
+		message.author.style,
+		message.author.displayName,
+	)}{#if !message.action}:{/if}
 {/if}
