@@ -22,15 +22,7 @@
 	"contentMappers": [
 		{
 			"package": "@sveltejs/ts-content-mapper",
-			"extensions": [".svelte"],
 			"include": ["src/**/*"]
-		},
-		{
-			"package": "@gql.tdata/content-mapper",
-			"options": {
-				"module": "./src/lib/graphql/twitch.ts",
-				"export": "gql"
-			}
 		}
 	],
 	"include": ["src", "test"]
