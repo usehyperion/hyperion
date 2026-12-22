@@ -1,8 +1,7 @@
-import { RuneStore } from "@tauri-store/svelte";
-
 import type { User } from "#lib/graphql/twitch.ts";
 import type { Layout } from "#lib/splits/types.ts";
 import { restoreLayout } from "#lib/splits/tree.ts";
+import { Store } from "#lib/util/store.svelte.ts";
 
 export interface RecentSearch {
 	id: string;
@@ -22,7 +21,7 @@ interface Storage {
 	sidebarCollapsed: boolean;
 }
 
-export const storage = new RuneStore<Storage>(
+export const storage = new Store<Storage>(
 	"storage",
 	{
 		user: null,
@@ -31,13 +30,5 @@ export const storage = new RuneStore<Storage>(
 		recentSearches: [],
 		sidebarCollapsed: true,
 	},
-	{
-		autoStart: true,
-		hooks: {
-			beforeFrontendSync: (state) => {
-				state.layout = restoreLayout(state.layout);
-				return state;
-			},
-		},
-	},
+	(state) => ({ ...state, layout: restoreLayout(state.layout) }),
 );

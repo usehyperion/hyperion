@@ -38,7 +38,6 @@
 		"@tauri-apps/plugin-process": "~2.4.0",
 		"@tauri-apps/plugin-updater": "~2.14.1",
 		"@tauri-apps/plugin-window-state": "~2.5.1",
-		"@tauri-store/svelte": "^3.2.1",
 		"@ui-sdk/core": "0.1.0-beta.24",
 		"@ui-sdk/svelte": "0.1.0-beta.24",
 		"@usehyperion/plugin": "workspace:^",

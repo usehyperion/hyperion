@@ -1,5 +1,4 @@
 import { invoke, Channel as IpcChannel } from "@tauri-apps/api/core";
-import { tick } from "svelte";
 
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
@@ -33,15 +32,6 @@ export interface Account {
 
 const CONNECT_RETRY_MIN = 1000;
 const CONNECT_RETRY_MAX = 60 * 1000;
-
-/**
- * Persists the storage right away.
- */
-async function saveStorage() {
-	// Let the store see the latest state before saving.
-	await tick();
-	await storage.saveNow();
-}
 
 class App {
 	public readonly twitch = new TwitchClient(() => {
@@ -141,7 +131,6 @@ class App {
 
 		log.info(`Logged in as ${account.login}`);
 
-		await saveStorage();
 		await goto("/", { refreshAll: true });
 	}
 
@@ -366,8 +355,6 @@ class App {
 		this.#reset();
 		storage.state.user = null;
 
-		await saveStorage();
-
 		try {
 			// Drop the backend credentials and keyring entry too, otherwise the
 			// next load restores the session and logs back in.
@@ -386,7 +373,6 @@ class App {
 		}
 
 		storage.state.user = user.data;
-		await saveStorage();
 	}
 
 	async #leaveClosed(ids: string[]) {

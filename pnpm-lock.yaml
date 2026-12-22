@@ -223,9 +223,6 @@ importers:
       '@tauri-apps/plugin-window-state':
         specifier: ~2.5.1
         version: 2.5.1
-      '@tauri-store/svelte':
-        specifier: ^3.2.1
-        version: 3.2.1(@typescript-eslint/types@8.74.0)
       '@ui-sdk/core':
         specifier: 0.1.0-beta.24
         version: 0.1.0-beta.24
@@ -1316,12 +1313,6 @@ packages:
   '@tauri-apps/plugin-window-state@2.5.1':
     resolution: {integrity: sha512-5/Iv4mFJ7gR5cUjTWd6irOoRohHqXO/DYMqj6C4WnBM52D7Cyc8LcKytol9gmrtYpYYLLDP4vdcg9BovFDwulw==}
 
-  '@tauri-store/shared@0.10.6':
-    resolution: {integrity: sha512-vRC4MH52j6ITeD9yWs6jwmYxJwt17x0YwSzigxwEkUQad6JC9m6lIJPD4r+ebZYpVJ47RlI9g5SPy2dxMOpYqg==}
-
-  '@tauri-store/svelte@3.2.1':
-    resolution: {integrity: sha512-uuBn7/XAtyEoDY4R8ZsQJ02eJpX0id69xRAbkxXlx6nmds9vUSJkq65e4UHe+Pq2KC3QlJW6FumYKWhZv4xiUA==}
-
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -1856,9 +1847,6 @@ packages:
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
-
-  es-toolkit@1.53.2:
-    resolution: {integrity: sha512-iUqZ+NlwH4jUgRmXZUxFBsV/9762TQEa1O4IXLFBmDEjVHScBytKuseX23I0+v9ShZ5MYxEx6WKNzm6IPnex8g==}
 
   escape-string-regexp@4.0.0:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
@@ -3612,19 +3600,6 @@ snapshots:
     dependencies:
       '@tauri-apps/api': 2.13.0
 
-  '@tauri-store/shared@0.10.6':
-    dependencies:
-      '@tauri-apps/api': 2.13.0
-      es-toolkit: 1.53.2
-
-  '@tauri-store/svelte@3.2.1(@typescript-eslint/types@8.74.0)':
-    dependencies:
-      '@tauri-apps/api': 2.13.0
-      '@tauri-store/shared': 0.10.6
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
-    transitivePeerDependencies:
-      - '@typescript-eslint/types'
-
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.17
@@ -4056,8 +4031,6 @@ snapshots:
       is-arrayish: 0.2.1
 
   es-module-lexer@2.3.2: {}
-
-  es-toolkit@1.53.2: {}
 
   escape-string-regexp@4.0.0: {}
 

@@ -5,10 +5,10 @@ use cache::Cache;
 use connection::Connection;
 use irc::IrcClient;
 use pubsub::PubSubClient;
+use store::Stores;
 use tauri::Manager;
 use tauri::async_runtime::{self, Mutex};
 use tauri::ipc::Invoke;
-use tauri_plugin_svelte::PrettyJsonMarshaler;
 use twitch_oauth2::UserToken;
 
 mod api;
@@ -22,6 +22,7 @@ mod log;
 mod notify;
 mod popout;
 mod pubsub;
+mod store;
 mod theme;
 mod ws;
 
@@ -97,12 +98,7 @@ pub fn run() {
 
             let app_handle = app.handle();
 
-            let svelte = tauri_plugin_svelte::Builder::new()
-                .path(app_handle.path().app_data_dir()?)
-                .marshaler(Box::new(PrettyJsonMarshaler))
-                .build();
-
-            app_handle.plugin(svelte)?;
+            app.manage(Stores::new(app_handle.path().app_data_dir()?));
 
             let cache_dir = app_handle.path().app_cache_dir()?;
 
@@ -153,8 +149,13 @@ pub fn run() {
             }
         })
         .invoke_handler(get_handler())
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                app.state::<Stores>().flush();
+            }
+        });
 }
 
 fn get_handler() -> impl Fn(Invoke) -> bool {
@@ -178,5 +179,7 @@ fn get_handler() -> impl Fn(Invoke) -> bool {
         log::update_log_level,
         pubsub::connect_pubsub,
         notify::notify,
+        store::load_store,
+        store::save_store,
     ]
 }

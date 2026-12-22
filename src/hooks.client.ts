@@ -6,6 +6,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { log } from "#lib/log.ts";
 import { startPlugins } from "#lib/plugins/host.svelte.ts";
 import { settings } from "#lib/settings.ts";
+import { storage } from "#lib/shell/stores.ts";
 import { loadThemes } from "#lib/shell/themes.ts";
 
 dayjs.extend(duration);
@@ -13,9 +14,12 @@ dayjs.extend(localizedFormat);
 dayjs.extend(relativeTime);
 
 export async function init() {
-	// Settings need to be started before plugins so their settings are loaded
-	// before they're read.
-	await settings.start().catch(log.swallow("Failed to load settings"));
+	// Plugins read their settings when they start, and the root load reads the
+	// signed in user from the storage.
+	await Promise.all([
+		settings.start().catch(log.swallow("Failed to load settings")),
+		storage.start().catch(log.swallow("Failed to load storage")),
+	]);
 
 	startPlugins();
 

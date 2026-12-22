@@ -9,8 +9,6 @@
 	import Separator from "#lib/components/ui/Separator.svelte";
 	import * as Tabs from "#lib/components/ui/tabs/index.ts";
 	import { IconClose, IconSearch } from "#lib/icons.ts";
-	import { log } from "#lib/log.ts";
-	import { settings } from "#lib/settings.ts";
 	import { dialogs } from "#lib/shell/dialog.ts";
 	import { platform } from "#lib/util/index.ts";
 
@@ -57,11 +55,6 @@
 		query = "";
 		searchRef?.focus();
 	}
-
-	async function onclose() {
-		await settings.saveNow();
-		log.info("Settings saved");
-	}
 </script>
 
 <Dialog
@@ -70,9 +63,6 @@
 	bodyClass="h-full gap-0 overflow-hidden p-0"
 	aria-label="Settings"
 	{onkeydown}
-	onOpenChange={(open) => {
-		if (!open) void onclose();
-	}}
 >
 	<Tabs.Root
 		id="settings-tabs"
