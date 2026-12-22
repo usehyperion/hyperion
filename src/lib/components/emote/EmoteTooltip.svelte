@@ -16,37 +16,6 @@
 	export function provideEmoteTooltip() {
 		return setEmoteTooltip(createTooltipController<EmotePayload>());
 	}
-
-	const DELAY = 300;
-
-	let openTimer: ReturnType<typeof setTimeout> | undefined;
-	let warmUntil = 0;
-
-	export function showEmoteTooltip(
-		controller: TooltipController<EmotePayload>,
-		anchor: Element,
-		payload: EmotePayload,
-	) {
-		clearTimeout(openTimer);
-
-		function open() {
-			void controller.open({ payload, anchor });
-		}
-
-		if (performance.now() < warmUntil) {
-			open();
-		} else {
-			openTimer = setTimeout(open, DELAY);
-		}
-	}
-
-	export function hideEmoteTooltip(controller: TooltipController<EmotePayload>) {
-		clearTimeout(openTimer);
-
-		if (controller.close()) {
-			warmUntil = performance.now() + DELAY;
-		}
-	}
 </script>
 
 <script lang="ts">
