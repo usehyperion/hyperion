@@ -1,24 +1,24 @@
 // @vitest-environment happy-dom
-import { flushSync, mount, unmount } from "svelte";
+import { flushSync } from "svelte";
 import { test, vi } from "vite-plus/test";
 
 import type { app } from "#lib/app.svelte.ts";
 import type { Channel } from "#lib/models/channel.svelte.ts";
-import type { Message } from "#lib/models/message/message.svelte.ts";
 import type { PrivmsgMessage } from "#lib/twitch/irc.ts";
-import { Chat } from "#lib/models/chat.svelte.ts";
+import { Chat, MAX_MESSAGES } from "#lib/models/chat.svelte.ts";
 import { UserMessage } from "#lib/models/message/user-message.svelte.ts";
 import { fakeLayout } from "#test/helpers/layout.ts";
+import { render } from "#test/helpers/render.ts";
 
 import ChatView from "./Chat.svelte";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("@tauri-apps/api/core"));
+// @ts-expect-error
+vi.mock(import("@tauri-store/svelte"), () => import("#test/mocks/tauri-store.svelte.ts"));
+
 vi.mock(import("#lib/log.ts"));
-
 vi.mock(import("#lib/shell/popout.ts"), () => import("#test/mocks/popout.ts"));
-
-vi.mock(import("#lib/settings.ts"), () => import("#test/mocks/settings.ts"));
 
 vi.mock(import("#lib/app.svelte.ts"), () => ({
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
@@ -37,24 +37,37 @@ const fixtures = Object.values(
 
 let nextId = 0;
 
-class TestMessage {
-	public readonly id = String(nextId++);
-	public readonly recent = false;
-	public readonly timestamp = new Date(0);
+const viewer = { id: "22222222", user: { id: "22222222" } };
 
-	public isEvent() {
-		return false;
-	}
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+const channel = {
+	id: "11111111",
+	user: { id: "11111111", username: "channel" },
+	banned: false,
+	isMod: false,
+	badges: new Map(),
+	emotes: new Map(),
+	cheermotes: new Map(),
+	viewers: { get: () => viewer, getByLogin: () => undefined, set() {} },
+} as unknown as Channel;
 
-	public isUser() {
-		return false;
-	}
+/**
+ * Creates user messages from the IRC fixtures, as they would arrive in chat.
+ */
+function messages(count: number) {
+	return Promise.all(
+		Array.from({ length: count }, (_, i) => {
+			const data = structuredClone(fixtures[i % fixtures.length]);
+			data.message_id = String(nextId++);
+
+			return UserMessage.fromIrc(channel, data);
+		}),
+	);
 }
 
-function fill(chat: Chat, count: number) {
-	for (let i = 0; i < count; i++) {
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		chat.add(new TestMessage() as unknown as Message);
+async function fill(chat: Chat, count: number) {
+	for (const message of await messages(count)) {
+		chat.add(message);
 	}
 }
 
@@ -65,6 +78,15 @@ async function frame() {
 	flushSync();
 	await Promise.resolve();
 	flushSync();
+}
+
+/**
+ * Lets the event loop turn. Benchmark iterations only await microtasks, and the DOM nodes they
+ * discard can't be collected until a macrotask runs, so memory would otherwise grow until the
+ * benchmark ends.
+ */
+function nextTask() {
+	return new Promise<void>((resolve) => setImmediate(resolve));
 }
 
 function heapUsed() {
@@ -82,67 +104,55 @@ function wait(ms: number) {
 
 fakeLayout();
 
-test.for([1000, 2000, 5000, 10_000])("render at %i messages", async (cap, { bench }) => {
+test("render at the message limit", async ({ bench }) => {
 	const before = heapUsed();
 
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	const chat = new Chat({} as unknown as Channel);
-	chat.maxMessages = cap;
+	const chat = new Chat(channel);
+	Object.assign(channel, { chat });
 
-	const target = document.createElement("div");
-	document.body.append(target);
+	const view = render(ChatView, { chat });
 
-	const component = mount(ChatView, { target, props: { chat } });
-
-	fill(chat, cap);
+	await fill(chat, MAX_MESSAGES);
 	await frame();
 	await wait(200);
 
 	await bench.compare(
-		bench("add", async () => {
-			fill(chat, 1);
+		bench("add", { afterEach: nextTask }, async () => {
+			await fill(chat, 1);
 			await frame();
 		}),
 		bench(
 			"add and trim",
 			{
 				async beforeEach() {
-					fill(chat, cap - chat.messages.length);
+					await fill(chat, MAX_MESSAGES - chat.messages.length);
 					await frame();
 				},
+				afterEach: nextTask,
 			},
 			async () => {
-				fill(chat, 1);
+				await fill(chat, 1);
 				await frame();
 			},
 		),
 	);
 
-	if (chat.paused || chat.messages.length > cap) {
+	if (chat.paused || chat.messages.length > MAX_MESSAGES) {
 		throw new Error("The chat stopped trimming; the benchmark is invalid.");
 	}
 
 	const after = heapUsed();
 
-	console.log(`heap at ${cap} messages: ${mb(after)}, ${mb(after - before)} for this chat`);
+	console.log(
+		`heap at ${MAX_MESSAGES} messages: ${mb(after)}, ${mb(after - before)} for this chat`,
+	);
 
-	// Otherwise the chat stays mounted and counts toward the next case's heap.
-	await unmount(component);
-	target.remove();
+	// Otherwise the chat stays mounted and counts toward the next test's heap.
+	await view.unmount();
 });
 
 test.skipIf(!globalThis.gc)("heap per message", async () => {
 	const count = 5000;
-	const viewer = { user: { id: "22222222" } };
-
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	const channel = {
-		id: "11111111",
-		badges: new Map(),
-		emotes: new Map(),
-		cheermotes: new Map(),
-		viewers: { get: () => viewer, getByLogin: () => undefined },
-	} as unknown as Channel;
 
 	gc!();
 	const before = process.memoryUsage().heapUsed;
@@ -150,18 +160,11 @@ test.skipIf(!globalThis.gc)("heap per message", async () => {
 	const chat = new Chat(channel);
 	chat.paused = true;
 
-	const messages = await Promise.all(
-		Array.from({ length: count }, (_, i) => {
-			const data = structuredClone(fixtures[i % fixtures.length]);
-			data.message_id = String(nextId++);
-
-			return UserMessage.fromIrc(channel, data);
-		}),
-	);
+	const created = await messages(count);
 
 	let nodes = 0;
 
-	for (const message of messages) {
+	for (const message of created) {
 		// Parsed once rendered, which every message is while at the bottom.
 		nodes += message.nodes.length;
 		chat.add(message);
@@ -170,7 +173,7 @@ test.skipIf(!globalThis.gc)("heap per message", async () => {
 	// Reading every index through the proxy gives each one a signal, as `findIndex` does.
 	const chars = chat.messages.reduce((sum, message) => sum + message.text.length, 0);
 
-	messages.length = 0;
+	created.length = 0;
 	gc!();
 
 	const after = process.memoryUsage().heapUsed;

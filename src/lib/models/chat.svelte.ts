@@ -28,6 +28,10 @@ import type { UserMessage } from "./message/user-message.svelte";
 import { EventMessage } from "./message/event-message";
 import { Pin } from "./pin.svelte";
 
+/**
+ * How many messages a chat keeps. The oldest are dropped as new ones arrive, up to
+ * {@linkcode MAX_PAUSED_MESSAGES} while the chat is paused.
+ */
 export const MAX_MESSAGES = 2000;
 
 // Chats left scrolled up and unattended would otherwise grow forever.
@@ -91,12 +95,6 @@ export class Chat {
 
 	public mode: ChatMode;
 	public messages = $state.raw<Message[]>([]);
-
-	/**
-	 * How many messages are kept. The oldest are dropped as new ones arrive, up to
-	 * {@linkcode MAX_PAUSED_MESSAGES} while {@linkcode paused}.
-	 */
-	public maxMessages = MAX_MESSAGES;
 
 	/**
 	 * What the current user has entered in the chat.
@@ -391,7 +389,7 @@ export class Chat {
 	}
 
 	#trim() {
-		const limit = this.#paused ? MAX_PAUSED_MESSAGES : this.maxMessages;
+		const limit = this.#paused ? MAX_PAUSED_MESSAGES : MAX_MESSAGES;
 
 		if (this.messages.length <= limit) {
 			return;
