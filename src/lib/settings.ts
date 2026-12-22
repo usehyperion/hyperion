@@ -74,7 +74,7 @@ const defaults: Settings = {
 	"chat.emotes.padding": 0,
 	"chat.emotes.animated": true,
 	"chat.emotes.inputPreviews": true,
-	"chat.messages.spacing": "comfortable",
+	"chat.messages.spacing": "cozy",
 	"chat.messages.duplicateBypass": true,
 	"chat.messages.history.enabled": true,
 	"chat.messages.history.limit": 250,
