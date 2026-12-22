@@ -6,6 +6,7 @@
 		ScrollAreaThumb,
 		ScrollAreaViewport,
 	} from "@ui-sdk/svelte/scroll-area";
+	import { untrack } from "svelte";
 	import { prefersReducedMotion } from "svelte/motion";
 	import { fly } from "svelte/transition";
 	import { Virtualizer } from "virtua/svelte";
@@ -63,9 +64,9 @@
 			return 0;
 		}
 
-		// Counted from the last item seen when older items can be loaded so
-		// that they aren't counted as new. Otherwise, the length is compared
-		// so that items moved to the end aren't miscounted.
+		// Counted from the last item seen when older items can be loaded so that they aren't
+		// counted as new. Otherwise, the length is compared so that items moved to the end
+		// aren't miscounted.
 		return onloadmore
 			? data.length - 1 - data.lastIndexOf(lastSeen!)
 			: data.length - countSnapshot;
@@ -73,8 +74,9 @@
 
 	const hasNew = $derived(newCount > 0);
 
-	// Virtua caches item sizes by index, so it has to be told when items were
-	// added or removed at the start rather than at the end.
+	// Virtua caches item sizes by index, so it has to be told when items were added or removed at
+	// the start rather than at the end. Only while scrolled up, where it keeps the items being
+	// read in place; at the bottom, its scroll adjustment would read as scrolling away and pause.
 	let first: T | undefined;
 
 	const shift = $derived.by(() => {
@@ -83,7 +85,7 @@
 		const shifted = first !== undefined && data[0] !== first;
 		first = data[0];
 
-		return shifted;
+		return shifted && scrollingPaused;
 	});
 
 	$effect(() => {
@@ -92,20 +94,24 @@
 		}
 	});
 
+	// This is an effect rather than a call from the scroll handler so that brief changes within a
+	// frame, such as while scrolling to the end, aren't reported.
+	$effect(() => {
+		const paused = scrollingPaused;
+
+		// Only pausing should rerun this, not whatever the callback reads.
+		untrack(() => onpause?.(paused));
+	});
+
 	$effect(() => () => onpause?.(false));
 
 	function setPaused(paused: boolean) {
-		if (paused === scrollingPaused) {
-			return;
-		}
-
-		if (paused) {
+		if (paused && !scrollingPaused) {
 			lastSeen = data.at(-1);
 			countSnapshot = data.length;
 		}
 
 		scrollingPaused = paused;
-		onpause?.(paused);
 	}
 
 	export function scrollToIndex(index: number) {
