@@ -1,9 +1,6 @@
 @layer ui-sdk;
 
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadow-plugin";
-
 @import "./controls.css";
 
 @layer properties {
