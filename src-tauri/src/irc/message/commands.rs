@@ -906,7 +906,13 @@ impl IrcMessage {
     }
 
     fn try_get_bool(&self, tag_key: &'static str) -> Result<bool, ServerMessageParseError> {
-        Ok(self.try_get_number::<u8>(tag_key)? > 0)
+        let tag_value = self.try_get_nonempty_tag_value(tag_key)?;
+
+        match tag_value {
+            "true" => Ok(true),
+            "false" => Ok(false),
+            _ => Ok(self.parse_tag_value::<u8>(tag_key, tag_value)? > 0),
+        }
     }
 
     fn try_get_optional_number<N: FromStr>(
