@@ -1,8 +1,5 @@
 import type { Emote, EmoteData } from "@usehyperion/plugin";
 
-/**
- * An emote linked in chat, with what its embed shows.
- */
 export interface EmbeddedEmote extends EmoteData {
 	listed: boolean;
 	owner: string | null;
@@ -123,9 +120,11 @@ interface EmoteSetCreate extends EventObject {
 	owner: SevenTvUser;
 }
 
+export type EntitlementKind = "BADGE" | "PAINT" | "EMOTE_SET";
+
 interface Entitlement {
 	id: string;
-	kind: "BADGE" | "PAINT" | "EMOTE_SET";
+	kind: EntitlementKind;
 	ref_id: string;
 	user: SevenTvUser;
 }

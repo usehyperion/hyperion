@@ -1,7 +1,9 @@
-import type { EmoteData } from "@usehyperion/plugin";
+import type { BadgeData, EmoteData } from "@usehyperion/plugin";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { PaintObject } from "./types";
+import type { EntitlementKind, PaintObject } from "./types";
+
+export const COSMETICS_TTL = 24 * 60 * 60;
 
 export interface Paint {
 	name: string;
@@ -9,38 +11,98 @@ export interface Paint {
 }
 
 /**
- * Paints and personal emotes, learned from live events.
+ * The id of each kind of cosmetic a user has equipped.
  */
+interface UserCosmetics extends Partial<Record<EntitlementKind, string>> {
+	seenAt: number;
+}
+
+export interface CosmeticsSnapshot {
+	badges: [string, BadgeData][];
+	paints: [string, Paint][];
+	personalSets: [string, EmoteData[]][];
+	users: [string, UserCosmetics][];
+}
+
 export class Cosmetics {
-	/**
-	 * Paints keyed by their id.
-	 */
-	public readonly paints = new Map<string, Paint>();
-
-	/**
-	 * The emotes of personal emote sets keyed by set id.
-	 */
+	public readonly badges = new Map<string, BadgeData>();
+	public readonly paints = new SvelteMap<string, Paint>();
 	public readonly personalSets = new SvelteMap<string, EmoteData[]>();
+	public readonly users = new SvelteMap<string, UserCosmetics>();
+
+	public equip(userId: string, kind: EntitlementKind, id: string) {
+		this.users.set(userId, {
+			...this.users.get(userId),
+			[kind]: id,
+			seenAt: Date.now(),
+		});
+	}
 
 	/**
-	 * The paint each user has equipped keyed by Twitch user id.
+	 * Removes the cosmetic from the user unless it has been replaced already.
 	 */
-	public readonly userPaints = new SvelteMap<string, Paint | undefined>();
+	public unequip(userId: string, kind: EntitlementKind, id: string) {
+		const user = this.users.get(userId);
+
+		if (user?.[kind] === id) {
+			this.users.set(userId, { ...user, [kind]: undefined });
+		}
+	}
 
 	/**
-	 * The personal emote set each user has keyed by Twitch user id.
+	 * The paint the user has equipped.
 	 */
-	public readonly userPersonalSets = new SvelteMap<string, string>();
+	public paint(userId: string) {
+		const id = this.users.get(userId)?.PAINT;
+		return id ? this.paints.get(id) : undefined;
+	}
 
 	/**
 	 * The emote with the given name in the user's personal emote set.
 	 */
 	public personalEmote(userId: string, name: string) {
-		const setId = this.userPersonalSets.get(userId);
+		const setId = this.users.get(userId)?.EMOTE_SET;
 
 		return setId
 			? this.personalSets.get(setId)?.find((emote) => emote.displayName === name)
 			: undefined;
+	}
+
+	/**
+	 * The recently seen users and the cosmetics they have equipped.
+	 */
+	public snapshot(): CosmeticsSnapshot {
+		const oldest = Date.now() - COSMETICS_TTL * 1000;
+		const users = [...this.users].filter(([, user]) => user.seenAt > oldest);
+
+		const equipped = new Set(
+			users.flatMap(([, user]) => [user.BADGE, user.PAINT, user.EMOTE_SET]),
+		);
+
+		return {
+			badges: [...this.badges].filter(([id]) => equipped.has(id)),
+			paints: [...this.paints].filter(([id]) => equipped.has(id)),
+			personalSets: [...this.personalSets].filter(([id]) => equipped.has(id)),
+			users,
+		};
+	}
+
+	public restore(snapshot: CosmeticsSnapshot) {
+		for (const [id, badge] of snapshot.badges) {
+			this.badges.set(id, badge);
+		}
+
+		for (const [id, paint] of snapshot.paints) {
+			this.paints.set(id, paint);
+		}
+
+		for (const [id, emotes] of snapshot.personalSets) {
+			this.personalSets.set(id, emotes);
+		}
+
+		for (const [id, user] of snapshot.users) {
+			this.users.set(id, user);
+		}
 	}
 }
 
@@ -53,9 +115,6 @@ function toRgb(decimal: number) {
 	return `rgb(${r} ${g} ${b} / ${a.toFixed(2)})`;
 }
 
-/**
- * The CSS that paints text with the given paint.
- */
 export function paintCss(paint: PaintObject) {
 	const args: string[] = [];
 
