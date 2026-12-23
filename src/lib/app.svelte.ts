@@ -21,13 +21,15 @@ import { SplitController } from "./splits/controller.svelte";
 import { TwitchClient } from "./twitch/client";
 import { shared } from "./util/resource";
 
-/**
- * The account the backend signed in with after the user logged in on Twitch.
- */
 export interface Account {
 	id: string;
 	login: string;
 	accessToken: string;
+}
+
+interface StoredAuth {
+	accessToken: string;
+	userId: string | null;
 }
 
 const CONNECT_RETRY_MIN = 1000;
@@ -105,19 +107,22 @@ class App {
 			return this.user;
 		}
 
-		const credentials = await invoke<{ accessToken: string } | null>("get_auth");
+		const credentials = await invoke<StoredAuth | null>("get_auth");
 
 		if (!credentials) {
 			storage.state.user = null;
 			return null;
 		}
 
-		if (!storage.state.user) {
+		const { user } = storage.state;
+
+		// The saved user is from an earlier login if the last one couldn't be saved.
+		if (!user || (credentials.userId && credentials.userId !== user.id)) {
 			return null;
 		}
 
 		this.twitch.token = credentials.accessToken;
-		this.user = new CurrentUser(this.twitch.users.from(storage.state.user));
+		this.user = new CurrentUser(this.twitch.users.from(user));
 
 		return this.user;
 	}

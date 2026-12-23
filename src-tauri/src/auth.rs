@@ -84,6 +84,8 @@ impl From<&UserToken> for SignedIn {
 #[serde(rename_all = "camelCase")]
 pub struct StoredAuth {
     access_token: String,
+    /// `None` while the token couldn't be validated yet.
+    user_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -624,6 +626,7 @@ pub async fn get_auth(state: State<'_, Mutex<AppState>>) -> Result<Option<Stored
 
     Ok(access_token.map(|token| StoredAuth {
         access_token: token.as_str().to_owned(),
+        user_id: state.token.as_ref().map(|token| token.user_id.to_string()),
     }))
 }
 

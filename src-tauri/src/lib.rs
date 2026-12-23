@@ -179,6 +179,7 @@ fn get_handler() -> impl Fn(Invoke) -> bool {
         log::update_log_level,
         pubsub::connect_pubsub,
         notify::notify,
+        store::flush_stores,
         store::load_store,
         store::save_store,
     ]
