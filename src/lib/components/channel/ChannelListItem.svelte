@@ -11,7 +11,6 @@
 	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.ts";
 	import { createChannelMenu } from "#lib/menus/channel-menu.ts";
 	import { openMenu } from "#lib/menus/util.ts";
-	import { sidebar } from "#lib/shell/sidebar.svelte.ts";
 
 	import ChannelIcon from "./ChannelIcon.svelte";
 
@@ -92,36 +91,32 @@
 {#snippet details()}
 	{#if channel.stream.live}
 		<div class="space-y-0.5">
-			{#if !sidebar.collapsed}
-				<div class="flex items-center gap-1">
-					{@render indicators()}
+			<div class="flex items-center gap-1">
+				{@render indicators()}
 
-					<div
-						class="stream-tooltip-channel overflow-hidden text-ellipsis whitespace-nowrap text-accent"
-					>
-						{channel.user.displayName}{#if channel.stream.game}
-							&bullet; {channel.stream.game.name}{/if}
-					</div>
+				<div
+					class="stream-tooltip-channel overflow-hidden text-ellipsis whitespace-nowrap text-accent"
+				>
+					{channel.user.displayName}{#if channel.stream.game}
+						&bullet; {channel.stream.game.name}{/if}
 				</div>
-			{/if}
+			</div>
 
 			<p class="line-clamp-2">{channel.stream.title}</p>
 
-			{#if !sidebar.collapsed}
-				<div class="flex items-center text-live">
-					<IconViewers class="mr-1 size-3" />
+			<div class="flex items-center text-live">
+				<IconViewers class="mr-1 size-3" />
 
-					<p class="text-detail">
-						<NumberFlow class="tabular-nums" value={channel.stream.viewers} /> viewers
-					</p>
-				</div>
-			{/if}
+				<p class="text-detail">
+					<NumberFlow class="tabular-nums" value={channel.stream.viewers} /> viewers
+				</p>
+			</div>
 
 			{#if channel.stream.guests.size}
 				<GuestList {channel} tooltip />
 			{/if}
 		</div>
-	{:else if !sidebar.collapsed}
+	{:else}
 		<div class="flex items-center gap-1">
 			{@render indicators()}
 			{channel.user.displayName}
