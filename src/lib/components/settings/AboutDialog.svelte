@@ -5,6 +5,7 @@
 
 	import Button from "#lib/components/ui/Button.svelte";
 	import Dialog from "#lib/components/ui/Dialog.svelte";
+	import Link from "#lib/components/ui/Link.svelte";
 	import { IconCopied, IconCopy } from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { dialogs } from "#lib/shell/dialog.ts";
@@ -18,25 +19,55 @@
 		webview: string;
 	}
 
+	interface Row {
+		label: string;
+		value: string;
+		href?: string;
+	}
+
+	const repository = "https://github.com/usehyperion/hyperion";
+
 	let info = $state<AboutInfo | null>(null);
 	let failed = $state(false);
 	let copied = $state(false);
 
-	const details = $derived(
+	const details = $derived.by(() => {
+		if (!info) {
+			return [];
+		}
+
+		const rows: Row[] = [
+			{ label: "Tauri", value: info.tauriVersion },
+			{ label: "WebView", value: info.webview },
+			{ label: "OS", value: info.os },
+		];
+
+		if (info.commit) {
+			rows.unshift({
+				label: "Commit",
+				value: info.commit,
+				href: `${repository}/commit/${info.commit}`,
+			});
+		}
+
+		return rows;
+	});
+
+	const rows = $derived<Row[]>(
 		info
 			? [
-					...(info.commit ? [{ label: "Commit", value: info.commit }] : []),
-					{ label: "Tauri", value: info.tauriVersion },
-					{ label: "WebView", value: info.webview },
-					{ label: "OS", value: info.os },
+					{
+						label: "Version",
+						value: info.version,
+						href: `${repository}/releases/tag/v${info.version}`,
+					},
+					...details,
 				]
 			: [],
 	);
 
-	const rows = $derived(info ? [{ label: "Version", value: info.version }, ...details] : []);
-
 	async function onOpenChange(open: boolean) {
-		if (!open) {
+		if (!open || info) {
 			return;
 		}
 
@@ -85,7 +116,16 @@
 		{#each rows as row (row.label)}
 			<div class="flex items-baseline justify-between gap-4 px-2.5 py-1.5">
 				<dt class="shrink-0 text-fg-muted">{row.label}</dt>
-				<dd class="truncate text-right font-mono tabular-nums">{row.value}</dd>
+
+				<dd class="truncate text-right font-mono tabular-nums">
+					{#if row.href}
+						<Link class="font-normal" href={row.href} variant="inline">
+							{row.value}
+						</Link>
+					{:else}
+						{row.value}
+					{/if}
+				</dd>
 			</div>
 		{/each}
 	</dl>
