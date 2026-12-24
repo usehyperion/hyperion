@@ -6,7 +6,8 @@ import { page } from "$app/state";
 import type { NotificationOptions, NotificationResponse } from "./chat/notifications";
 import type { Channel } from "./models/channel.svelte";
 import type { Followed } from "./models/current-user.svelte";
-import type { ChannelTab } from "./splits/tabs";
+import type { User } from "./models/user.svelte";
+import type { ViewData, ViewTab } from "./splits/tabs";
 import type { SplitDirection } from "./splits/types";
 import type { IrcMessage } from "./twitch/irc";
 import type { PubSubMessage } from "./twitch/pubsub";
@@ -19,7 +20,7 @@ import { CurrentUser } from "./models/current-user.svelte";
 import { settings } from "./settings";
 import { storage } from "./shell/stores";
 import { SplitController } from "./splits/controller.svelte";
-import { channelTab } from "./splits/tabs";
+import { channelTab, userCardTab } from "./splits/tabs";
 import { TwitchClient } from "./twitch/client";
 import { shared } from "./util/resource";
 
@@ -44,7 +45,7 @@ class App {
 
 	public readonly channels = new ChannelManager(this.twitch);
 
-	public readonly splits = new SplitController<null>({
+	public readonly splits = new SplitController<ViewData>({
 		onChange: (layout) => {
 			storage.state.layout = layout;
 		},
@@ -88,8 +89,10 @@ class App {
 	 * The channel shown in the focused pane.
 	 */
 	public get focused() {
-		const id = this.splits.focused?.active;
-		return id ? (this.channels.get(id) ?? null) : null;
+		const pane = this.splits.focused;
+		const tab = pane?.tabs.find((tab) => tab.id === pane.active);
+
+		return tab?.data.type === "channel" ? (this.channels.get(tab.id) ?? null) : null;
 	}
 
 	/**
@@ -218,6 +221,23 @@ class App {
 		this.splits.open(channelTab(channel), { paneId: focused.id, direction });
 
 		await Promise.all([joining, this.#showSplits()]);
+	}
+
+	/**
+	 * Shows the user's card in a split beside the focused pane, or in the pane itself if it's
+	 * empty.
+	 */
+	public async openUserCard(user: User, channel: Channel) {
+		const tab = userCardTab(user, channel);
+		const { focused } = this.splits;
+
+		if (focused?.tabs.length && !this.splits.paneOf(tab.id)) {
+			this.splits.open(tab, { paneId: focused.id, direction: "right" });
+		} else {
+			this.splits.open(tab);
+		}
+
+		await this.#showSplits();
 	}
 
 	/**
@@ -365,14 +385,14 @@ class App {
 		storage.state.user = user.data;
 	}
 
-	async #leaveClosed(tabs: ChannelTab[]) {
+	async #leaveClosed(tabs: ViewTab[]) {
 		if (!settings.state["splits.leaveOnClose"]) {
 			return;
 		}
 
 		await Promise.all(
 			tabs.flatMap((tab) => {
-				const channel = this.channels.get(tab.id);
+				const channel = tab.data.type === "channel" && this.channels.get(tab.id);
 				return channel ? [channel.leave()] : [];
 			}),
 		);
