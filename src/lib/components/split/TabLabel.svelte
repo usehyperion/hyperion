@@ -1,20 +1,20 @@
 <script lang="ts">
-	import type { ViewTab } from "#lib/splits/tabs.ts";
-	import { views } from "#lib/splits/views.ts";
+	import type { ChannelTab } from "#lib/splits/tabs.ts";
+	import { app } from "#lib/app.svelte.ts";
 
 	interface Props {
-		tab: ViewTab;
+		tab: ChannelTab;
 	}
 
 	const { tab }: Props = $props();
 
-	const label = $derived(views.get(tab.data.type)?.label(tab) ?? { title: tab.id });
+	const channel = $derived(app.channels.get(tab.id));
 </script>
 
-{#if label.avatarUrl}
+{#if channel}
 	<img
-		class={["tab-avatar size-4 shrink-0 rounded-full", label.dimmed && "grayscale"]}
-		src={label.avatarUrl}
+		class={["tab-avatar size-4 shrink-0 rounded-full", !channel.stream.live && "grayscale"]}
+		src={channel.user.avatarUrl}
 		alt=""
 		width="150"
 		height="150"
@@ -22,4 +22,4 @@
 	/>
 {/if}
 
-<span class="truncate">{label.title}</span>
+<span class="truncate">{channel?.user.displayName ?? tab.id}</span>

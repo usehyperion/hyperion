@@ -1,40 +1,30 @@
 <script lang="ts">
-	import type { ViewTab } from "#lib/splits/tabs.ts";
-	import Button from "#lib/components/ui/Button.svelte";
+	import type { ChannelTab } from "#lib/splits/tabs.ts";
+	import { app } from "#lib/app.svelte.ts";
+	import Channel from "#lib/components/channel/Channel.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
-	import { IconError, IconSplits } from "#lib/icons.ts";
-	import { log } from "#lib/log.ts";
-	import { views } from "#lib/splits/views.ts";
+	import { IconChannels } from "#lib/icons.ts";
 
 	interface Props {
-		tab: ViewTab;
+		tab: ChannelTab;
 	}
 
 	const { tab }: Props = $props();
 
-	const view = $derived(views.get(tab.data.type));
+	// Capturing the id avoids reading the tab after it's gone while this is being torn down.
+	// svelte-ignore state_referenced_locally
+	const { id } = tab;
+
+	const channel = $derived(app.channels.get(id));
 </script>
 
-{#if view}
-	<svelte:boundary onerror={(error) => log.error(`The "${tab.data.type}" view crashed`, error)}>
-		<view.component {tab} />
-
-		{#snippet failed(_error, reset)}
-			<Empty
-				class="h-full"
-				icon={IconError}
-				title="This tab crashed"
-				description="Something went wrong while showing its content."
-			>
-				<Button onclick={reset}>Try again</Button>
-			</Empty>
-		{/snippet}
-	</svelte:boundary>
+{#if channel}
+	<Channel {channel} />
 {:else}
 	<Empty
 		class="h-full"
-		icon={IconSplits}
-		title="Nothing to show"
-		description="This tab comes from a plugin that isn't enabled."
+		icon={IconChannels}
+		title="Channel unavailable"
+		description="You may no longer follow this channel."
 	/>
 {/if}

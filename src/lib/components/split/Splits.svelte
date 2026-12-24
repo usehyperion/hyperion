@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { ButtonGroupItem } from "#lib/components/ui/ButtonGroup.svelte";
-	import type { ViewData } from "#lib/splits/tabs.ts";
 	import type { Pane } from "#lib/splits/types.ts";
 	import { app } from "#lib/app.svelte.ts";
 	import ButtonGroup from "#lib/components/ui/ButtonGroup.svelte";
@@ -11,7 +10,7 @@
 	import TabContent from "./TabContent.svelte";
 	import TabLabel from "./TabLabel.svelte";
 
-	function paneActions(pane: Pane<ViewData>): ButtonGroupItem[] {
+	function paneActions(pane: Pane<null>): ButtonGroupItem[] {
 		return [
 			{
 				label: "Split right",

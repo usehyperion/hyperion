@@ -44,7 +44,6 @@
 </script>
 
 <script lang="ts">
-	import { app } from "#lib/app.svelte.ts";
 	import Popover from "#lib/components/ui/Popover.svelte";
 
 	import UserCardBody from "./UserCardBody.svelte";
@@ -58,11 +57,6 @@
 	function popout({ user, channel }: Target) {
 		card.controller.close();
 		openUserCardPopout(user, channel);
-	}
-
-	function split({ user, channel }: Target) {
-		card.controller.close();
-		void app.openUserCard(user, channel);
 	}
 </script>
 
@@ -79,7 +73,6 @@
 				user={target.user}
 				channel={target.channel}
 				onpopout={() => popout(target)}
-				onsplit={() => split(target)}
 			/>
 		{/key}
 	{/if}

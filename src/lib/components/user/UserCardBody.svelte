@@ -17,7 +17,6 @@
 		IconCreated,
 		IconFollowing,
 		IconPopout,
-		IconSplitRight,
 		IconSubscriber,
 	} from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
@@ -29,11 +28,15 @@
 		channel: Channel;
 
 		/**
-		 * Whether the message history fills the remaining height.
+		 * Whether the message history fills the remaining height, e.g. when the card is rendered in
+		 * its own window.
 		 */
 		fill?: boolean;
+
+		/**
+		 * Opens the card in its own window. Omitted when the card is already in one.
+		 */
 		onpopout?: () => void;
-		onsplit?: () => void;
 	}
 
 	interface Fact {
@@ -47,7 +50,7 @@
 
 	const BADGE_LIMIT = 10;
 
-	const { user, channel, fill = false, onpopout, onsplit }: Props = $props();
+	const { user, channel, fill = false, onpopout }: Props = $props();
 
 	let loading = $state(false);
 	let loadingHistory = $state(false);
@@ -267,18 +270,6 @@
 			>
 				<IconTwitch class="fill-current" />
 			</Link>
-
-			{#if onsplit}
-				<Button
-					title="Open in split"
-					size="icon-sm"
-					variant="ghost"
-					aria-label="Open {user.displayName} in a split"
-					onclick={onsplit}
-				>
-					<IconSplitRight />
-				</Button>
-			{/if}
 
 			{#if onpopout}
 				<Button
