@@ -1,8 +1,6 @@
 <script lang="ts">
-	import { createDraggable } from "@dnd-kit/svelte";
-	import { createSortable } from "@dnd-kit/svelte/sortable";
+	import type { KeyboardEventHandler, PointerEventHandler } from "svelte/elements";
 	import NumberFlow from "@number-flow/svelte";
-	import { untrack } from "svelte";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import { app } from "#lib/app.svelte.ts";
@@ -11,6 +9,7 @@
 	import { IconEphemeral, IconPin, IconViewers } from "#lib/icons.ts";
 	import { createChannelMenu } from "#lib/menus/channel-menu.ts";
 	import { openMenu } from "#lib/menus/util.ts";
+	import { channelTab } from "#lib/splits/tabs.ts";
 
 	import ChannelIcon from "./ChannelIcon.svelte";
 
@@ -18,20 +17,19 @@
 		channel: Channel;
 
 		/**
-		 * Position within the pinned group. When set, the item can also be reordered among other
-		 * pinned channels.
+		 * Replaces dragging the channel into a split, which has to be started from here instead.
 		 */
-		index?: number;
+		onpointerdown?: PointerEventHandler<HTMLButtonElement>;
+		onkeydown?: KeyboardEventHandler<HTMLButtonElement>;
 	}
 
-	const { channel, index }: Props = $props();
+	const {
+		channel,
+		onpointerdown = (event) => app.splits.startDrag(event, channelTab(channel)),
+		onkeydown,
+	}: Props = $props();
 
-	const data = $derived({
-		kind: "channel",
-		id: channel.id,
-		ephemeral: channel.ephemeral,
-	});
-
+	const dragging = $derived(app.splits.drag?.tab.id === channel.id);
 	const focused = $derived(app.splits.focused?.active === channel.id);
 	const open = $derived(focused || app.splits.paneOf(channel.id) !== null);
 
@@ -45,36 +43,6 @@
 		}
 
 		return "h-0 group-hover/item:h-2 group-hover/item:bg-fg";
-	});
-
-	// Pinned and unpinned channels render in separate keyed blocks, so an item
-	// is remounted rather than switching between the two when its group changes.
-	const dnd = untrack(() => {
-		if (index === undefined) {
-			return createDraggable({
-				type: "channel",
-				get id() {
-					return `channel:${channel.id}`;
-				},
-				get data() {
-					return data;
-				},
-			});
-		}
-
-		return createSortable({
-			type: "pinned",
-			accept: ["pinned"],
-			get id() {
-				return channel.id;
-			},
-			get index() {
-				return index;
-			},
-			get data() {
-				return data;
-			},
-		});
 	});
 </script>
 
@@ -129,7 +97,7 @@
 		<button
 			class={[
 				"channel-list-item group/item relative flex w-full cursor-pointer items-center justify-center py-1.5",
-				dnd.isDragging && "opacity-70",
+				dragging && "opacity-70",
 			]}
 			aria-label={channel.user.displayName}
 			data-live={channel.stream.live}
@@ -138,13 +106,14 @@
 			{...props}
 			onclick={() => app.open(channel)}
 			oncontextmenu={(event) => openMenu(event, () => createChannelMenu(channel))}
-			{@attach dnd.attach}
+			{onpointerdown}
+			{onkeydown}
 		>
 			<span
 				class={[
 					"absolute top-1/2 left-0 w-1 -translate-y-1/2 rounded-r-full transition-[height,background-color] duration-200 ease-out-quint",
 					indicator,
-					dnd.isDragging && "invisible",
+					dragging && "invisible",
 				]}
 				aria-hidden="true"
 			></span>

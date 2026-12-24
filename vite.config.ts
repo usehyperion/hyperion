@@ -101,6 +101,7 @@ export default defineConfig({
 				"no-shadow": "allow",
 				"no-underscore-dangle": ["error", { allow: ["__typename"] }],
 				"import/no-unassigned-import": "allow",
+				"typescript/consistent-return": "allow",
 				"typescript/no-floating-promises": "allow",
 				"unicorn/filename-case": [
 					"error",
