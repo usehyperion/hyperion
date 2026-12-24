@@ -1,4 +1,5 @@
 import type { Update } from "@tauri-apps/plugin-updater";
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
@@ -72,7 +73,7 @@ class Updater {
 				this.#unlisten = null;
 
 				try {
-					await this.update?.install();
+					await this.#install();
 				} catch (error) {
 					await this.#installOnClose();
 					throw error;
@@ -89,6 +90,12 @@ class Updater {
 		}
 	}
 
+	async #install(restartAfterInstall = true) {
+		// The Windows installer kills the app before it can save on exit.
+		await invoke("flush_stores").catch(log.swallow("Failed to save before updating"));
+		await this.update?.install({ restartAfterInstall });
+	}
+
 	/**
 	 * Runs the installer when the main window is closed.
 	 */
@@ -99,7 +106,7 @@ class Updater {
 
 		this.#unlisten = await getCurrentWindow().onCloseRequested(async () => {
 			try {
-				await this.update?.install({ restartAfterInstall: false });
+				await this.#install(false);
 			} catch (error) {
 				await log.error("Failed to install update on close", error);
 			}

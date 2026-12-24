@@ -14,8 +14,6 @@ import ChatView from "./Chat.svelte";
 
 vi.mock(import("@tauri-apps/plugin-os"));
 vi.mock(import("@tauri-apps/api/core"));
-// @ts-expect-error
-vi.mock(import("@tauri-store/svelte"), () => import("#test/mocks/tauri-store.svelte.ts"));
 
 vi.mock(import("#lib/log.ts"));
 vi.mock(import("#lib/shell/popout.ts"), () => import("#test/mocks/popout.ts"));

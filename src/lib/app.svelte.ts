@@ -1,5 +1,4 @@
 import { invoke, Channel as IpcChannel } from "@tauri-apps/api/core";
-import { tick } from "svelte";
 
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
@@ -22,26 +21,19 @@ import { SplitController } from "./splits/controller.svelte";
 import { TwitchClient } from "./twitch/client";
 import { shared } from "./util/resource";
 
-/**
- * The account the backend signed in with after the user logged in on Twitch.
- */
 export interface Account {
 	id: string;
 	login: string;
 	accessToken: string;
 }
 
+interface StoredAuth {
+	accessToken: string;
+	userId: string | null;
+}
+
 const CONNECT_RETRY_MIN = 1000;
 const CONNECT_RETRY_MAX = 60 * 1000;
-
-/**
- * Persists the storage right away.
- */
-async function saveStorage() {
-	// Let the store see the latest state before saving.
-	await tick();
-	await storage.saveNow();
-}
 
 class App {
 	public readonly twitch = new TwitchClient(() => {
@@ -115,19 +107,22 @@ class App {
 			return this.user;
 		}
 
-		const credentials = await invoke<{ accessToken: string } | null>("get_auth");
+		const credentials = await invoke<StoredAuth | null>("get_auth");
 
 		if (!credentials) {
 			storage.state.user = null;
 			return null;
 		}
 
-		if (!storage.state.user) {
+		const { user } = storage.state;
+
+		// The saved user is from an earlier login if the last one couldn't be saved.
+		if (!user || (credentials.userId && credentials.userId !== user.id)) {
 			return null;
 		}
 
 		this.twitch.token = credentials.accessToken;
-		this.user = new CurrentUser(this.twitch.users.from(storage.state.user));
+		this.user = new CurrentUser(this.twitch.users.from(user));
 
 		return this.user;
 	}
@@ -141,7 +136,6 @@ class App {
 
 		log.info(`Logged in as ${account.login}`);
 
-		await saveStorage();
 		await goto("/", { refreshAll: true });
 	}
 
@@ -366,8 +360,6 @@ class App {
 		this.#reset();
 		storage.state.user = null;
 
-		await saveStorage();
-
 		try {
 			// Drop the backend credentials and keyring entry too, otherwise the
 			// next load restores the session and logs back in.
@@ -386,7 +378,6 @@ class App {
 		}
 
 		storage.state.user = user.data;
-		await saveStorage();
 	}
 
 	async #leaveClosed(ids: string[]) {

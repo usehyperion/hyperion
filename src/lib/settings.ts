@@ -1,5 +1,3 @@
-import { RuneStore } from "@tauri-store/svelte";
-
 import type { LogLevel } from "#lib/log.ts";
 
 import type { HighlightConfig, HighlightType, KeywordHighlightConfig } from "./chat/highlights";
@@ -7,6 +5,7 @@ import type { PluginSettingKey } from "./plugins/settings";
 import { defaultHighlights } from "./chat/highlights";
 import { plugins } from "./plugins/internal";
 import { pluginDefaults } from "./plugins/settings";
+import { Store } from "./util/store.svelte";
 
 export type MessageSpacing = "compact" | "cozy" | "comfortable";
 
@@ -95,19 +94,11 @@ const defaults: Settings = {
 	...pluginDefaults(plugins),
 };
 
-export const settings = new RuneStore<Settings>("settings", defaults, {
-	hooks: {
-		beforeFrontendSync: (state) => {
-			// Highlight kinds added since the settings were saved get defaults.
-			state["highlights.viewers"] = {
-				...defaultHighlights(),
-				...state["highlights.viewers"],
-			};
-
-			return state;
-		},
-	},
-});
+export const settings = new Store<Settings>("settings", defaults, (state) => ({
+	...state,
+	// Highlight kinds added since the settings were saved get defaults.
+	"highlights.viewers": { ...defaultHighlights(), ...state["highlights.viewers"] },
+}));
 
 const MESSAGE_SPACING: Record<MessageSpacing, number> = {
 	compact: 0.5,
