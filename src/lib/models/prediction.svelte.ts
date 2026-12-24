@@ -28,23 +28,27 @@ export function duelColor(index: number, count: number): "BLUE" | "PINK" | null 
 	return index === 0 ? "BLUE" : "PINK";
 }
 
-function fromGql(channel: string, prediction: PredictionDetails): ApiPrediction {
+type PredictionData = Pick<
+	ApiPrediction,
+	| "id"
+	| "title"
+	| "created_at"
+	| "prediction_window_seconds"
+	| "outcomes"
+	| "ended_at"
+	| "status"
+	| "winning_outcome_id"
+>;
+
+function fromGql(prediction: PredictionDetails): PredictionData {
 	return {
-		channel_id: channel,
 		id: prediction.id,
 		title: prediction.title,
 		created_at: prediction.createdAt,
-		created_by: {
-			type: prediction.createdBy?.__typename?.toUpperCase() ?? "",
-			user_id: prediction.createdBy?.id,
-		},
-		ended_at: prediction.endedAt,
-		ended_by: { user_id: prediction.endedBy?.id },
-		locked_at: prediction.lockedAt,
-		locked_by: { user_id: prediction.lockedBy?.id },
-		outcomes: prediction.outcomes,
-		status: prediction.status,
 		prediction_window_seconds: prediction.predictionWindowSeconds,
+		outcomes: prediction.outcomes,
+		ended_at: prediction.endedAt,
+		status: prediction.status,
 		winning_outcome_id: null,
 	};
 }
@@ -70,7 +74,7 @@ export class Prediction extends Notice {
 				? channel.client.users.from(prediction.createdBy)
 				: null;
 
-		return new Prediction(channel, creator, fromGql(channel.id, prediction));
+		return new Prediction(channel, creator, fromGql(prediction));
 	}
 
 	public readonly id: string;
@@ -105,7 +109,7 @@ export class Prediction extends Notice {
 		 * The user who created the prediction; `null` if it was created by an extension.
 		 */
 		public readonly creator: User | null,
-		data: ApiPrediction,
+		data: PredictionData,
 	) {
 		super();
 
@@ -125,7 +129,7 @@ export class Prediction extends Notice {
 		this.update(data);
 	}
 
-	public update(payload: ApiPrediction) {
+	public update(payload: PredictionData) {
 		this.status = payload.status;
 		this.winningOutcomeId = payload.winning_outcome_id;
 

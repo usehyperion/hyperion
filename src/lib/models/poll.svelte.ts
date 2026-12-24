@@ -15,18 +15,27 @@ export interface PollChoice {
 	votes: number;
 }
 
-function fromGql(channel: string, poll: ViewablePoll): ApiPoll {
+type PollData = Pick<
+	ApiPoll,
+	| "poll_id"
+	| "title"
+	| "choices"
+	| "started_at"
+	| "duration_seconds"
+	| "ended_at"
+	| "status"
+	| "total_voters"
+>;
+
+function fromGql(poll: ViewablePoll): PollData {
 	return {
 		poll_id: poll.id,
+		title: poll.title,
 		choices: poll.choices,
-		created_by: poll.createdBy?.id ?? "",
+		started_at: poll.startedAt,
 		duration_seconds: poll.durationSeconds,
 		ended_at: poll.endedAt,
-		ended_by: poll.endedBy?.id ?? null,
-		owned_by: channel,
-		started_at: poll.startedAt,
 		status: poll.status,
-		title: poll.title,
 		total_voters: poll.totalVoters,
 	};
 }
@@ -48,7 +57,7 @@ export class Poll extends Notice {
 		const { createdBy } = user.viewablePoll;
 		const creator = createdBy ? channel.client.users.from(createdBy) : null;
 
-		return new Poll(channel, creator, fromGql(channel.id, user.viewablePoll));
+		return new Poll(channel, creator, fromGql(user.viewablePoll));
 	}
 
 	public readonly id: string;
@@ -72,7 +81,7 @@ export class Poll extends Notice {
 		 * The user who created the poll; `null` if unknown.
 		 */
 		public readonly creator: User | null,
-		data: ApiPoll,
+		data: PollData,
 	) {
 		super();
 
@@ -91,7 +100,7 @@ export class Poll extends Notice {
 		this.update(data);
 	}
 
-	public update(payload: ApiPoll) {
+	public update(payload: PollData) {
 		this.totalVotes = payload.total_voters;
 		this.status = payload.status;
 
