@@ -41,15 +41,15 @@
 
 	const input = createTokenInputController();
 
-	const codec = $derived(chatCodec(chat));
-	const completer = $derived(new Completer(chat, input));
-
 	let anchor = $state<HTMLDivElement | null>(null);
 
 	let historyIdx = $state(-1);
 	let error = $state<string>("");
+	let errorTimeout: ReturnType<typeof setTimeout> | undefined;
 	let suggesting = $state(false);
 
+	const codec = $derived(chatCodec(chat));
+	const completer = $derived(new Completer(chat, input));
 	const banned = $derived(chat.channel.banned);
 
 	$effect(() => {
@@ -58,16 +58,6 @@
 		return () => {
 			chat.input = null;
 		};
-	});
-
-	$effect(() => {
-		void error;
-
-		const timeout = setTimeout(() => {
-			error = "";
-		}, 5000);
-
-		return () => clearTimeout(timeout);
 	});
 
 	function onValueChange(value: TokenInputValue, details: TokenInputValueChangeDetails) {
@@ -126,11 +116,10 @@
 		try {
 			await chat.send(message);
 		} catch (err) {
-			if (err instanceof CommandError) {
-				error = err.message;
-			} else {
-				error = "An unexpected error occurred.";
-			}
+			error = err instanceof CommandError ? err.message : "An unexpected error occurred.";
+
+			clearTimeout(errorTimeout);
+			errorTimeout = setTimeout(() => (error = ""), 5000);
 		}
 	}
 
