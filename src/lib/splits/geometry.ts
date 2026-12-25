@@ -1,106 +1,135 @@
-import type { Rect, SplitDirection, SplitNode } from "./types";
-import { isLeaf } from "./tree";
+import type { Pane, Split, SplitDirection, SplitNode } from "./types";
 
 /**
- * Computes the normalized bounds of every pane in the tree.
+ * A box in the layout as fractions of its size, from 0 to 1.
  */
-export function bounds(
-	node: SplitNode,
-	rect: Omit<Rect, "id"> = { x: 0, y: 0, width: 1, height: 1 },
-): Rect[] {
-	if (isLeaf(node)) {
-		return [{ id: node.id, ...rect }];
-	}
-
-	const isRow = node.axis === "horizontal";
-	const total = node.before.size + node.after.size;
-	const ratio = total > 0 ? node.before.size / total : 0.5;
-
-	const firstSize = (isRow ? rect.width : rect.height) * ratio;
-
-	return [
-		...bounds(node.before, {
-			x: rect.x,
-			y: rect.y,
-			width: isRow ? firstSize : rect.width,
-			height: isRow ? rect.height : firstSize,
-		}),
-		...bounds(node.after, {
-			x: isRow ? rect.x + firstSize : rect.x,
-			y: isRow ? rect.y : rect.y + firstSize,
-			width: isRow ? rect.width - firstSize : rect.width,
-			height: isRow ? rect.height : rect.height - firstSize,
-		}),
-	];
+export interface Rect {
+	left: number;
+	top: number;
+	width: number;
+	height: number;
 }
 
+export interface PaneFrame<T> {
+	pane: Pane<T>;
+	rect: Rect;
+}
+
+export interface SplitFrame<T> {
+	split: Split<T>;
+	rect: Rect;
+}
+
+export interface Geometry<T> {
+	panes: PaneFrame<T>[];
+	splits: SplitFrame<T>[];
+}
+
+const EPSILON = 0.001;
+
 /**
- * The nearest pane to `startId` in the given direction, by spatial adjacency, preferring the
- * neighbor with the most perpendicular overlap, then the closest.
+ * Computes where every pane and split of the tree is.
  */
-export function neighbor(rects: Rect[], startId: string, direction: SplitDirection): string | null {
-	const current = rects.find((rect) => rect.id === startId);
+export function measure<T>(root: SplitNode<T> | null): Geometry<T> {
+	const geometry: Geometry<T> = { panes: [], splits: [] };
 
-	if (!current) {
-		return null;
-	}
-
-	const eps = 0.001;
-	const candidates = rects.filter(
-		(rect) => rect.id !== startId && isAhead(current, rect, direction, eps),
-	);
-
-	if (!candidates.length) {
-		return null;
-	}
-
-	const vertical = direction === "up" || direction === "down";
-
-	const [best] = candidates.toSorted((a, b) => {
-		const delta = overlap(current, b, vertical) - overlap(current, a, vertical);
-
-		if (Math.abs(delta) > eps) {
-			return delta;
+	function visit(node: SplitNode<T>, rect: Rect) {
+		if (node.type === "pane") {
+			geometry.panes.push({ pane: node, rect });
+			return;
 		}
 
-		return distance(current, a, direction) - distance(current, b, direction);
-	});
+		geometry.splits.push({ split: node, rect });
 
-	return best.id;
+		if (node.axis === "horizontal") {
+			const width = rect.width * node.ratio;
+
+			visit(node.before, { ...rect, width });
+			visit(node.after, { ...rect, left: rect.left + width, width: rect.width - width });
+		} else {
+			const height = rect.height * node.ratio;
+
+			visit(node.before, { ...rect, height });
+			visit(node.after, { ...rect, top: rect.top + height, height: rect.height - height });
+		}
+	}
+
+	if (root) {
+		visit(root, { left: 0, top: 0, width: 1, height: 1 });
+	}
+
+	return geometry;
 }
 
-// oxlint-disable-next-line typescript/consistent-return
-function isAhead(from: Rect, to: Rect, direction: SplitDirection, eps: number): boolean {
+/**
+ * The pane next to the given one in a direction, preferring the one that shares the most of the
+ * edge between them.
+ */
+export function neighbor<T>(frames: PaneFrame<T>[], paneId: string, direction: SplitDirection) {
+	const from = frames.find(({ pane }) => pane.id === paneId)?.rect;
+
+	if (!from) {
+		return null;
+	}
+
+	const horizontal = direction === "left" || direction === "right";
+	let best: Pane<T> | null = null;
+	let most = EPSILON;
+
+	for (const { pane, rect } of frames) {
+		const shared = horizontal
+			? overlap(from.top, from.height, rect.top, rect.height)
+			: overlap(from.left, from.width, rect.left, rect.width);
+
+		if (touches(from, rect, direction) && shared > most) {
+			best = pane;
+			most = shared;
+		}
+	}
+
+	return best;
+}
+
+function touches(from: Rect, to: Rect, direction: SplitDirection) {
 	switch (direction) {
-		case "up":
-			return to.y + to.height <= from.y + eps;
-		case "down":
-			return to.y >= from.y + from.height - eps;
 		case "left":
-			return to.x + to.width <= from.x + eps;
+			return Math.abs(to.left + to.width - from.left) < EPSILON;
 		case "right":
-			return to.x >= from.x + from.width - eps;
+			return Math.abs(from.left + from.width - to.left) < EPSILON;
+		case "up":
+			return Math.abs(to.top + to.height - from.top) < EPSILON;
+		case "down":
+			return Math.abs(from.top + from.height - to.top) < EPSILON;
 	}
 }
 
-function overlap(from: Rect, to: Rect, vertical: boolean): number {
-	const [start, end, tStart, tEnd] = vertical
-		? [from.x, from.x + from.width, to.x, to.x + to.width]
-		: [from.y, from.y + from.height, to.y, to.y + to.height];
-
-	return Math.max(0, Math.min(end, tEnd) - Math.max(start, tStart));
+function overlap(a: number, aSize: number, b: number, bSize: number) {
+	return Math.min(a + aSize, b + bSize) - Math.max(a, b);
 }
 
-// oxlint-disable-next-line typescript/consistent-return
-function distance(from: Rect, to: Rect, direction: SplitDirection): number {
-	switch (direction) {
-		case "up":
-			return from.y - (to.y + to.height);
-		case "down":
-			return to.y - (from.y + from.height);
-		case "left":
-			return from.x - (to.x + to.width);
-		case "right":
-			return to.x - (from.x + from.width);
+/**
+ * The side of the box that the point is near, or `null` in the middle. The box and the point are in
+ * pixels.
+ */
+export function edgeAt(box: Rect, x: number, y: number): SplitDirection | null {
+	const horizontal = Math.max(80, box.width * 0.25);
+	const vertical = Math.max(80, box.height * 0.25);
+
+	if (x < box.left + horizontal) {
+		return "left";
 	}
+
+	if (x > box.left + box.width - horizontal) {
+		return "right";
+	}
+
+	if (y < box.top + vertical) {
+		return "up";
+	}
+
+	if (y > box.top + box.height - vertical) {
+		return "down";
+	}
+
+	return null;
 }

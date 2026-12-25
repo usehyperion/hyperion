@@ -23,10 +23,6 @@
 		"prepare": "vp config"
 	},
 	"dependencies": {
-		"@dnd-kit/abstract": "^0.5.3",
-		"@dnd-kit/dom": "^0.5.3",
-		"@dnd-kit/helpers": "^0.5.3",
-		"@dnd-kit/svelte": "^0.5.3",
 		"@number-flow/svelte": "^0.4.2",
 		"@tailwindcss/vite": "^4.3.5",
 		"@tanstack/svelte-hotkeys": "^0.28.1",
