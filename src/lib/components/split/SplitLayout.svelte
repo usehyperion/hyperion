@@ -170,7 +170,7 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div
 			class={[
-				"split-resizer absolute z-10 bg-surface-2 transition-colors outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent",
+				"split-resizer absolute z-10 touch-none bg-surface-2 transition-colors outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent",
 				"before:absolute before:-inset-1",
 				frame.split.axis === "horizontal" ? "cursor-col-resize" : "cursor-row-resize",
 			]}
