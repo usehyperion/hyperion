@@ -15,6 +15,11 @@ Docs are local at `node_modules/vite-plus/docs` or online at <https://viteplus.d
 
 <!--VITE PLUS END-->
 
+## Checks
+
+- `vp check` only formats and lints here. Run `vpr check` to type check, including `.svelte` files.
+- GraphQL types are generated, not committed. Run `vpr sync` in a fresh clone, or both commands report false errors.
+
 ## Writing Tests
 
 - Only write tests that would catch a real regression: behavior a user would notice breaking, edge cases, and races. Don't test trivial logic or restate what the code obviously does. Check `git log --grep "^fix"` for areas that have broken before.
