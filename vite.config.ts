@@ -67,6 +67,7 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: "unit",
+					pool: "threads",
 					include: ["src/**/*.test.ts"],
 				},
 			},
@@ -74,6 +75,7 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: "integration",
+					pool: "threads",
 					include: ["test/integration/**/*.test.ts"],
 					environment: "happy-dom",
 					setupFiles: ["test/setup/integration.ts"],
