@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { Channel } from "#lib/models/channel.svelte.ts";
 import type { Message } from "#lib/models/message/message.svelte.ts";
@@ -50,7 +50,7 @@ async function renderChat() {
 
 async function scroll(viewport: HTMLElement, top: number) {
 	// virtua ignores scrolling until its own scroll to the bottom ends, 150ms after it started.
-	await new Promise((resolve) => setTimeout(resolve, 200));
+	await vi.advanceTimersByTimeAsync(200);
 
 	viewport.scrollTo({ top });
 	await settle();

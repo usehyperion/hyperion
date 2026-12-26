@@ -1,5 +1,6 @@
 import type { Component } from "svelte";
 import { flushSync, mount, unmount } from "svelte";
+import { vi } from "vite-plus/test";
 
 import Popout from "#lib/components/Popout.svelte";
 
@@ -30,7 +31,7 @@ export async function settle() {
 	for (let i = 0; i < 5; i++) {
 		flushSync();
 		// oxlint-disable-next-line no-await-in-loop - each round reacts to the previous one
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await vi.advanceTimersByTimeAsync(0);
 	}
 
 	flushSync();
