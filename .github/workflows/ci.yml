@@ -39,7 +39,10 @@ jobs:
           node-version: lts
           cache: true
       - name: Sync types
-        run: vpr sync
+        run: |
+          vpx svelte-kit sync
+          vpx gql-tada generate output
+          vpx gql-tada generate output -c packages/plugin-7tv/tsconfig.json
       - name: Check
         run: vp check
 
