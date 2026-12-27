@@ -146,12 +146,15 @@
 			return;
 		}
 
+		// With a modifier, the arrow keys move the cursor or switch splits.
+		const modified = event.ctrlKey || event.metaKey || event.altKey;
+
 		if (event.key === "Tab") {
 			event.preventDefault();
 			completer.tab(event.shiftKey);
 		} else if (event.key === "Escape") {
 			chat.replyTarget = null;
-		} else if (event.key === "ArrowUp") {
+		} else if (event.key === "ArrowUp" && !modified) {
 			event.preventDefault();
 
 			if (!chat.history.length) {
@@ -165,7 +168,7 @@
 			}
 
 			recall(chat.history[historyIdx]);
-		} else if (event.key === "ArrowDown") {
+		} else if (event.key === "ArrowDown" && !modified) {
 			if (historyIdx === -1) {
 				return;
 			}
