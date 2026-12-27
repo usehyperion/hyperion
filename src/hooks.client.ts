@@ -3,6 +3,7 @@ import duration from "dayjs/plugin/duration";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 import relativeTime from "dayjs/plugin/relativeTime";
 
+import { app } from "#lib/app.svelte.ts";
 import { log } from "#lib/log.ts";
 import { startPlugins } from "#lib/plugins/host.svelte.ts";
 import { settings } from "#lib/settings.ts";
@@ -21,6 +22,7 @@ export async function init() {
 		storage.start().catch(log.swallow("Failed to load storage")),
 	]);
 
+	app.splits.load(storage.state.layout);
 	startPlugins();
 
 	// Themes are optional, so errors shouldn't block the app from starting

@@ -4,81 +4,46 @@
 
 	import type { SplitDirection } from "#lib/splits/types.ts";
 	import { app } from "#lib/app.svelte.ts";
-	import SplitNode from "#lib/components/split/SplitNode.svelte";
+	import Splits from "#lib/components/split/Splits.svelte";
 	import Button from "#lib/components/ui/Button.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconChat } from "#lib/icons.ts";
 	import { dialogController, dialogs } from "#lib/shell/dialog.ts";
 
-	createHotkey("Mod+T", () => app.splits.split(null, "right"));
+	createHotkey("Mod+T", () => app.splits.split("right"));
 
-	createHotkey("Mod+W", async () => {
+	createHotkey("Mod+W", () => {
 		const pane = app.splits.focused;
 
-		if (!pane) {
-			return;
-		}
-
-		if (pane.active) {
-			await app.closeTab(pane.active);
-		} else {
-			await app.closePane(pane.id);
+		if (pane?.active) {
+			app.splits.closeTab(pane.active);
+		} else if (pane) {
+			app.splits.closePane(pane.id);
 		}
 	});
 
 	createHotkeys([
-		{ hotkey: "Mod+Tab", callback: () => navigateTabs(1) },
-		{ hotkey: "Mod+Shift+Tab", callback: () => navigateTabs(-1) },
+		{ hotkey: "Mod+Tab", callback: () => app.splits.cycle(1) },
+		{ hotkey: "Mod+Shift+Tab", callback: () => app.splits.cycle(-1) },
 	]);
 
 	createHotkeys([
-		{ hotkey: "Mod+ArrowUp", callback: () => navigateSplit("up") },
-		{ hotkey: "Mod+ArrowDown", callback: () => navigateSplit("down") },
-		{ hotkey: "Mod+ArrowLeft", callback: () => navigateSplit("left") },
-		{ hotkey: "Mod+ArrowRight", callback: () => navigateSplit("right") },
+		{ hotkey: "Mod+Alt+ArrowUp", callback: () => navigate("up") },
+		{ hotkey: "Mod+Alt+ArrowDown", callback: () => navigate("down") },
+		{ hotkey: "Mod+Alt+ArrowLeft", callback: () => navigate("left") },
+		{ hotkey: "Mod+Alt+ArrowRight", callback: () => navigate("right") },
 	]);
 
-	async function navigateTabs(offset: 1 | -1) {
-		const pane = app.splits.focused;
-
-		if (!pane?.active || pane.tabs.length < 2) {
-			return;
+	function navigate(direction: SplitDirection) {
+		if (app.splits.navigate(direction)) {
+			app.focused?.chat.input?.focus();
 		}
-
-		const index = pane.tabs.findIndex((tab) => tab.id === pane.active);
-
-		if (index === -1) {
-			return;
-		}
-
-		const next = pane.tabs[(index + offset + pane.tabs.length) % pane.tabs.length];
-
-		if (next) {
-			await app.activate(next.id);
-		}
-	}
-
-	function navigateSplit(direction: SplitDirection) {
-		const focused = app.splits.focused;
-
-		if (!focused) {
-			return;
-		}
-
-		const paneId = app.splits.navigate(focused.id, direction);
-
-		if (!paneId) {
-			return;
-		}
-
-		app.splits.focusedPaneId = paneId;
-		app.focused?.chat.input?.focus();
 	}
 </script>
 
 <div class="h-full">
-	{#if app.splits.root}
-		<SplitNode node={app.splits.root} />
+	{#if app.splits.panes.length}
+		<Splits />
 	{:else}
 		<Empty
 			class="home-empty h-full"

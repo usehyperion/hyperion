@@ -7,6 +7,7 @@
 	import { storage } from "#lib/shell/stores.ts";
 
 	import ChannelListItem from "./ChannelListItem.svelte";
+	import PinnedChannels from "./PinnedChannels.svelte";
 
 	const sorted = $derived(
 		app.channels
@@ -68,9 +69,7 @@
 
 	<div class="py-1">
 		{#if group.type === "Pinned"}
-			{#each group.channels as channel, i (channel.user.id)}
-				<ChannelListItem {channel} index={i} />
-			{/each}
+			<PinnedChannels channels={group.channels} />
 		{:else}
 			{#each group.channels as channel (channel.user.id)}
 				<div animate:flip={{ duration: 500 }}>
