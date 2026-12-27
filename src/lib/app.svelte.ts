@@ -44,7 +44,7 @@ class App {
 
 	public readonly channels = new ChannelManager(this.twitch);
 
-	public readonly splits = new SplitController<null>({
+	public readonly splits = new SplitController<unknown>({
 		onChange: (layout) => {
 			storage.state.layout = layout;
 		},

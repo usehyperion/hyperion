@@ -5,7 +5,7 @@ import type { Tab } from "./types";
 /**
  * A tab that shows the channel with the same id.
  */
-export type ChannelTab = Tab<null>;
+export type ChannelTab = Tab<unknown>;
 
 export function channelTab(channel: Channel): ChannelTab {
 	return {
