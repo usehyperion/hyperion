@@ -14,7 +14,7 @@ export interface RecentSearch {
 interface Storage {
 	[key: string]: unknown;
 	user: User | null;
-	layout: Layout<null> | null;
+	layout: Layout<unknown> | null;
 	pinned: string[];
 	recentSearches: RecentSearch[];
 	sidebarCollapsed: boolean;
