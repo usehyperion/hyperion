@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { untrack } from "svelte";
+
 	import type { ChannelTab } from "#lib/splits/tabs.ts";
 	import { app } from "#lib/app.svelte.ts";
 	import Channel from "#lib/components/channel/Channel.svelte";
@@ -11,11 +13,7 @@
 
 	const { tab }: Props = $props();
 
-	// Capturing the id avoids reading the tab after it's gone while this is being torn down.
-	// svelte-ignore state_referenced_locally
-	const { id } = tab;
-
-	const channel = $derived(app.channels.get(id));
+	const channel = $derived(app.channels.get(untrack(() => tab.id)));
 </script>
 
 {#if channel}

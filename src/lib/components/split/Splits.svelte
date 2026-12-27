@@ -10,7 +10,7 @@
 	import TabContent from "./TabContent.svelte";
 	import TabLabel from "./TabLabel.svelte";
 
-	function paneActions(pane: Pane<null>): ButtonGroupItem[] {
+	function paneActions(pane: Pane<unknown>): ButtonGroupItem[] {
 		return [
 			{
 				label: "Split right",

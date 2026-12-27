@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, untrack } from "svelte";
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import Chat from "#lib/components/chat/Chat.svelte";
@@ -19,8 +19,7 @@
 	// SplitLayout keys this component by tab id, so the channel is fixed for its
 	// lifetime. Capturing it keeps descendants from reading the tab's channel
 	// after it's gone while this subtree is being torn down.
-	// svelte-ignore state_referenced_locally
-	const { channel } = props;
+	const { channel } = untrack(() => props);
 	const chat = channel.chat;
 
 	onMount(() => {

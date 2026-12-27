@@ -8,16 +8,7 @@
 
 	interface Props {
 		controller: SplitController<T>;
-
-		/**
-		 * What a tab shows in the tab bar and while it's dragged.
-		 */
 		tab: Snippet<[tab: Tab<T>]>;
-
-		/**
-		 * The content of a visible tab. It stays mounted until the tab is hidden or closed, even
-		 * when the tab moves to another pane.
-		 */
 		content: Snippet<[tab: Tab<T>]>;
 		actions?: Snippet<[pane: Pane<T>]>;
 		empty?: Snippet<[pane: Pane<T>]>;
@@ -166,7 +157,6 @@
 	{/each}
 
 	{#each controller.geometry.splits as frame (frame.split.id)}
-		<!-- A separator that can be focused is a widget that resizes what it separates. -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div
 			class={[
