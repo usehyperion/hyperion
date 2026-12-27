@@ -51,7 +51,7 @@ export interface Split<T> {
 
 export type SplitNode<T> = Split<T> | Pane<T>;
 
-export const LAYOUT_VERSION = 3;
+export const LAYOUT_VERSION = 4;
 
 /**
  * The persisted split layout.

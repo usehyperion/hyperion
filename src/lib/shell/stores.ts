@@ -1,4 +1,5 @@
 import type { User } from "#lib/graphql/twitch.ts";
+import type { ViewData } from "#lib/splits/tabs.ts";
 import type { Layout } from "#lib/splits/types.ts";
 import { Store } from "#lib/util/store.svelte.ts";
 
@@ -14,7 +15,7 @@ export interface RecentSearch {
 interface Storage {
 	[key: string]: unknown;
 	user: User | null;
-	layout: Layout<null> | null;
+	layout: Layout<ViewData> | null;
 	pinned: string[];
 	recentSearches: RecentSearch[];
 	sidebarCollapsed: boolean;
