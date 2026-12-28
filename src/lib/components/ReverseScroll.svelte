@@ -18,20 +18,15 @@
 		class?: string;
 		data: T[];
 		showJumpButton?: boolean;
-
-		/**
-		 * Whether older items should be loaded with {@linkcode onloadmore} when scrolled near the
-		 * top.
-		 */
 		lazy?: boolean;
 		getKey: (item: T, index: number) => string | number;
+		getMarkerColor?: (item: T) => string | null;
 		onloadmore?: () => Promise<unknown>;
 
 		/**
 		 * Called when scrolling away from or back to the bottom, and with `false` when unmounted.
 		 */
 		onpause?: (paused: boolean) => void;
-		getMarkerColor?: (item: T) => string | null;
 		children: Snippet<[item: T, index: number]>;
 	}
 
@@ -43,7 +38,6 @@
 	interface Marker {
 		color: string;
 		top: number;
-		height: number;
 	}
 
 	// Arbitrary; corresponds to how much of the bottom of the list needs to be
@@ -59,19 +53,24 @@
 		showJumpButton = true,
 		lazy = false,
 		getKey,
+		getMarkerColor,
 		onloadmore,
 		onpause,
-		getMarkerColor,
 		children,
 	}: Props = $props();
 
 	let list: Virtualizer<T> | undefined;
-	let scrollingPaused = $state(false);
-	let lastSeen = $state.raw<T>();
-	let countSnapshot = $state(0);
-	let markers = $state.raw<Marker[]>([]);
-
 	let loading = false;
+
+	// Virtua caches item sizes by index, so it has to be told when items were added or removed at
+	// the start rather than at the end. Only while scrolled up, where it keeps the items being
+	// read in place; at the bottom, its scroll adjustment would read as scrolling away and pause.
+	let first: T | undefined;
+
+	let scrollingPaused = $state(false);
+	let countSnapshot = $state(0);
+	let lastSeen = $state.raw<T>();
+	let markers = $state.raw<Marker[]>([]);
 
 	const newCount = $derived.by(() => {
 		if (!scrollingPaused) {
@@ -87,11 +86,6 @@
 	});
 
 	const hasNew = $derived(newCount > 0);
-
-	// Virtua caches item sizes by index, so it has to be told when items were added or removed at
-	// the start rather than at the end. Only while scrolled up, where it keeps the items being
-	// read in place; at the bottom, its scroll adjustment would read as scrolling away and pause.
-	let first: T | undefined;
 
 	const shift = $derived.by(() => {
 		void data.length;
@@ -170,7 +164,6 @@
 		markers = items.map(({ index, color }) => ({
 			color,
 			top: handle.getItemOffset(index) / scrollSize,
-			height: handle.getItemSize(index) / scrollSize,
 		}));
 	}
 
@@ -263,9 +256,8 @@
 			>
 				{#each markers as marker}
 					<div
-						class="gutter-marker absolute inset-x-0 min-h-0.5"
+						class="gutter-marker absolute inset-x-0 h-0.5"
 						style:top="{marker.top * 100}%"
-						style:height="{marker.height * 100}%"
 						style:background-color={marker.color}
 					></div>
 				{/each}
