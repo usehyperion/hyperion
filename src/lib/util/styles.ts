@@ -6,7 +6,7 @@ const twMergeConfig = {
 	extend: {
 		theme: {
 			spacing: ["control", "control-sm", "control-lg", "bar", "title-bar"],
-			text: ["caption", "detail", "body", "title", "display"],
+			text: ["detail", "body", "title", "display"],
 			radius: ["control", "panel"],
 			shadow: ["raised", "popup"],
 		},

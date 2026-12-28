@@ -136,7 +136,7 @@
 				{/if}
 			</button>
 		{:else if row.type === "set"}
-			<h3 class="flex h-full items-end px-3 pb-1 text-caption font-medium text-fg-muted">
+			<h3 class="flex h-full items-end px-3 pb-1 text-detail font-medium text-fg-muted">
 				{row.set.name}
 			</h3>
 		{:else}

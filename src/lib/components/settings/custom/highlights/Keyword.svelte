@@ -51,7 +51,7 @@
 		<Row {label} bind:config={keywords[i]}>
 			<InputGroup
 				class="min-w-0 flex-1 transition-opacity group-data-[enabled=false]/row:opacity-50"
-				inputClass="font-mono text-caption"
+				inputClass="font-mono text-detail"
 				autocapitalize="off"
 				autocorrect="off"
 				spellcheck={false}

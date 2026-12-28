@@ -27,7 +27,7 @@
 	{#if whispers.length}
 		<div class="mx-auto w-full max-w-3xl pb-6">
 			<header class="flex items-baseline gap-2 p-4">
-				<h1 class="text-title font-semibold">Whispers</h1>
+				<h1 class="text-title font-medium">Whispers</h1>
 
 				{#if unread}
 					<span class="text-body text-fg-muted tabular-nums">{unread} unread</span>
@@ -95,7 +95,7 @@
 
 									{#if whisper.unread}
 										<span
-											class="unread-count ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-danger px-1.5 text-caption font-semibold text-fg-inverse tabular-nums"
+											class="unread-count ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-danger px-1.5 text-detail font-medium text-fg-inverse tabular-nums"
 										>
 											{whisper.unread > 9 ? "9+" : whisper.unread}
 											<span class="sr-only">unread</span>

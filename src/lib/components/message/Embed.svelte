@@ -113,7 +113,7 @@
 
 				<div
 					class="absolute right-1.5 bottom-1.5 rounded-sm bg-black/75 px-1 py-0.5
-						text-caption font-medium text-white tabular-nums"
+						text-detail font-medium text-white tabular-nums"
 				>
 					{formatClipLength(clip.durationSeconds)}
 				</div>

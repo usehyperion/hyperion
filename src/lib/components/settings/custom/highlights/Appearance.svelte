@@ -64,7 +64,7 @@
 
 	<SegmentedControl class="w-full" size="sm" aria-label="Style" bind:value={config.style}>
 		{#each STYLES as style (style.value)}
-			<SegmentedControlItem class="px-1 text-caption" value={style.value}>
+			<SegmentedControlItem class="px-1 text-detail" value={style.value}>
 				{style.label}
 			</SegmentedControlItem>
 		{/each}

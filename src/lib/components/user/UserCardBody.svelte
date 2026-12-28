@@ -248,7 +248,7 @@
 
 					{#if !showAllBadges && hidden > 0}
 						<button
-							class="rounded-xs px-0.5 text-caption text-fg-muted transition-colors hover:text-fg"
+							class="rounded-xs px-0.5 text-detail text-fg-muted transition-colors hover:text-fg"
 							type="button"
 							onclick={() => (showAllBadges = true)}
 							aria-label="Show {hidden} more badges"
@@ -295,7 +295,7 @@
 <dl class="user-card-stats grid shrink-0 grid-cols-3 divide-x border-t">
 	{#each facts as fact (fact.label)}
 		<div class="min-w-0 px-3 py-2">
-			<dt class="flex items-center gap-1 text-caption text-fg-faint">
+			<dt class="flex items-center gap-1 text-detail text-fg-faint">
 				<fact.icon
 					class={["size-3 shrink-0", fact.filled && "*:fill-current"]}
 					aria-hidden="true"

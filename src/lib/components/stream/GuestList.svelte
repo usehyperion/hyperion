@@ -57,12 +57,7 @@
 		{@render participant(channel.user, stream.viewers)}
 	{/if}
 
-	<span
-		class={[
-			"mb-1.5 inline-block text-detail font-medium text-fg-muted uppercase",
-			tooltip ? "mt-2" : "mt-3",
-		]}
-	>
+	<span class={["section-label mb-1.5 inline-block", tooltip ? "mt-2" : "mt-3"]}>
 		Live with
 	</span>
 
@@ -86,7 +81,7 @@
 				height="50"
 			/>
 
-			<span class="font-medium" style:color={tooltip ? "var(--color-fg)" : guest.color}>
+			<span class="font-semibold" style:color={tooltip ? "var(--color-fg)" : guest.color}>
 				{guest.displayName}
 			</span>
 		</div>

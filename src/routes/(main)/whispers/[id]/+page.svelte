@@ -101,7 +101,7 @@
 
 	<div class="p-2">
 		{#if sendError}
-			<p class="mb-1 px-3 text-body text-danger">{sendError}</p>
+			<p class="mb-1 px-3 text-detail text-danger">{sendError}</p>
 		{/if}
 
 		<Input

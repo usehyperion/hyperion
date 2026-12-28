@@ -74,7 +74,7 @@
 </script>
 
 <div class="prediction px-3 py-2 text-body" data-status={prediction.status}>
-	<div class="prediction-header mb-1 flex items-center gap-1 text-caption text-fg-muted">
+	<div class="prediction-header mb-1 flex items-center gap-1 text-detail text-fg-muted">
 		<IconPrediction class="size-3 shrink-0" />
 
 		<span class="truncate">
@@ -133,7 +133,7 @@
 						{/if}
 
 						<span
-							class="ml-auto shrink-0 text-caption whitespace-nowrap text-fg-muted tabular-nums"
+							class="ml-auto shrink-0 text-detail whitespace-nowrap text-fg-muted tabular-nums"
 						>
 							{pct}% ({outcome.points.toLocaleString()})
 						</span>
@@ -182,7 +182,7 @@
 			{/each}
 		</ul>
 
-		<p class="mt-1.5 text-caption text-fg-muted tabular-nums">
+		<p class="mt-1.5 text-detail text-fg-muted tabular-nums">
 			{prediction.totalPoints.toLocaleString()} points ·
 			{prediction.totalUsers.toLocaleString()}
 			{prediction.totalUsers === 1 ? "predictor" : "predictors"}

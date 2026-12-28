@@ -66,7 +66,7 @@
 
 					{#if isMultimonth}
 						for
-						<span class="font-semibold">
+						<span class="font-medium">
 							{sub.multimonth_duration} months
 						</span>
 						in advance{#if !message.shared}.{/if}
@@ -78,11 +78,11 @@
 
 					{#if sub.cumulative_months > 1}
 						They've subscribed for
-						<span class="font-semibold">
+						<span class="font-medium">
 							{sub.cumulative_months} months
 						</span>{#if sub.streak_months}
 							, currently on a
-							<span class="font-semibold">{sub.streak_months} month</span>
+							<span class="font-medium">{sub.streak_months} month</span>
 							streak
 						{/if}!
 					{/if}
@@ -106,7 +106,7 @@
 
 					{#if sub.sender_total_gifts && sub.sender_total_gifts > sub.mass_gift_count}
 						They've gifted a total of
-						<span class="font-semibold">{sub.sender_total_gifts} subs</span> to the channel.
+						<span class="font-medium">{sub.sender_total_gifts} subs</span> to the channel.
 					{/if}
 				</p>
 			</div>
@@ -158,7 +158,7 @@
 
 				{#if sub.sender_total_months > sub.num_gifted_months}
 					They've gifted a total of
-					<span class="font-semibold">{sub.sender_total_months} months</span>
+					<span class="font-medium">{sub.sender_total_months} months</span>
 					of subs to the channel.
 				{/if}
 			</p>
@@ -173,7 +173,7 @@
 </Callout>
 
 {#snippet tier(plan: string)}
-	<span class="font-semibold">Tier {plan[0]}</span>
+	<span class="font-medium">Tier {plan[0]}</span>
 {/snippet}
 
 {#snippet prime()}

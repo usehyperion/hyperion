@@ -119,7 +119,7 @@
 
 						{#if searching}
 							<span
-								class="settings-result-count ml-auto rounded-sm bg-surface-3 px-1 text-caption text-fg-muted tabular-nums"
+								class="settings-result-count ml-auto rounded-sm bg-surface-3 px-1 text-detail text-fg-muted tabular-nums"
 							>
 								{count}
 							</span>

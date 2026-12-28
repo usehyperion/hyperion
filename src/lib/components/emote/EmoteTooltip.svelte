@@ -60,7 +60,7 @@
 	</div>
 
 	<div class="space-y-0.5 px-2 pb-2">
-		<p class="leading-tight font-semibold wrap-anywhere">{emote.displayName}</p>
+		<p class="leading-tight font-medium wrap-anywhere">{emote.displayName}</p>
 
 		{#if emote.alias}
 			<p class="wrap-anywhere text-fg-muted">
@@ -77,7 +77,7 @@
 			<span class="tabular-nums">&bullet; {emote.width}&times;{emote.height}</span>
 
 			{#if emote.zeroWidth}
-				<span class="rounded-xs bg-surface-2 px-1 py-px text-caption text-fg-muted">
+				<span class="rounded-xs bg-surface-2 px-1 py-px text-detail text-fg-muted">
 					Zero-width
 				</span>
 			{/if}

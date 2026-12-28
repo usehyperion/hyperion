@@ -20,7 +20,7 @@
 		</div>
 
 		<div>
-			<h2 class="settings-category-title text-title leading-tight font-semibold">
+			<h2 class="settings-category-title text-title leading-tight font-medium">
 				{category.label}
 			</h2>
 

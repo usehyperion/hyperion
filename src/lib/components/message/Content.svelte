@@ -57,7 +57,7 @@
 					height="28"
 				/>
 
-				<span class="cheer-amount font-semibold" style:color={node.data.tier.color}>
+				<span class="cheer-amount font-medium" style:color={node.data.tier.color}>
 					{node.data.bits}
 				</span>
 			{/if}

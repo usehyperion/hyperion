@@ -65,8 +65,9 @@
 				<div
 					class="stream-tooltip-channel overflow-hidden text-ellipsis whitespace-nowrap text-accent"
 				>
-					{channel.user.displayName}{#if channel.stream.game}
-						&bullet; {channel.stream.game.name}{/if}
+					<span class="font-semibold">
+						{channel.user.displayName}
+					</span>{#if channel.stream.game}&nbsp;&bullet; {channel.stream.game.name}{/if}
 				</div>
 			</div>
 
@@ -87,7 +88,7 @@
 	{:else}
 		<div class="flex items-center gap-1">
 			{@render indicators()}
-			{channel.user.displayName}
+			<span class="font-semibold">{channel.user.displayName}</span>
 		</div>
 	{/if}
 {/snippet}

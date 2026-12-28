@@ -128,11 +128,13 @@
 }
 
 @theme {
-	--font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+	--font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
+	/*
+	 * Use `body` for content and controls, and `detail` for supporting text, errors, and compact
+	 * controls.
+	 */
 	--text-*: initial;
-	--text-caption: 0.6875rem;
-	--text-caption--line-height: 1rem;
 	--text-detail: 0.75rem;
 	--text-detail--line-height: 1rem;
 	--text-body: 0.875rem;

@@ -53,7 +53,7 @@
 			{/if}
 
 			{#if description}
-				<p class="text-caption/relaxed text-fg-muted" data-slot="empty-description">
+				<p class="text-detail/relaxed text-fg-muted" data-slot="empty-description">
 					{description}
 				</p>
 			{/if}

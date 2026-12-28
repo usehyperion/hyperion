@@ -84,19 +84,19 @@
 
 			{#each suggestion.command.args as arg (arg.name)}
 				<span
-					class="rounded-sm border border-line bg-surface-2 px-1 font-mono text-caption text-fg-muted"
+					class="rounded-sm border border-line bg-surface-2 px-1 font-mono text-detail text-fg-muted"
 				>
 					{arg.name}
 				</span>
 			{/each}
 		</div>
 
-		<p class="truncate text-caption text-fg-muted">
+		<p class="truncate text-detail text-fg-muted">
 			{suggestion.command.description}
 		</p>
 	</div>
 
-	<span class="shrink-0 text-caption text-fg-muted">
+	<span class="shrink-0 text-detail text-fg-muted">
 		{suggestion.command.provider}
 	</span>
 {/snippet}
@@ -116,7 +116,7 @@
 	</span>
 
 	{#if suggestion.role}
-		<span class="ml-auto shrink-0 rounded-sm bg-surface-2 px-1 text-caption text-fg-muted">
+		<span class="ml-auto shrink-0 rounded-sm bg-surface-2 px-1 text-detail text-fg-muted">
 			{roleLabels[suggestion.role]}
 		</span>
 	{/if}

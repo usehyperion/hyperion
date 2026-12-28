@@ -21,7 +21,7 @@
 	role="separator"
 	data-slot="chat-separator"
 >
-	<span class="min-w-0 flex-none text-center text-detail font-medium wrap-break-word uppercase">
+	<span class="section-label min-w-0 flex-none text-center wrap-break-word text-current">
 		{@render children()}
 	</span>
 </div>

@@ -117,10 +117,10 @@
 	{#snippet header()}
 		<div class="flex items-center gap-1">
 			<div class="mr-auto flex items-baseline gap-1.5">
-				<DrawerTitle class="text-body font-semibold">Viewers</DrawerTitle>
+				<DrawerTitle class="text-body font-medium">Viewers</DrawerTitle>
 
 				{#if list.count !== null}
-					<span class="text-caption text-fg-muted tabular-nums">
+					<span class="text-detail text-fg-muted tabular-nums">
 						{list.count.toLocaleString()} in chat
 					</span>
 				{/if}

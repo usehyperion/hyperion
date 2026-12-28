@@ -42,7 +42,7 @@
 				{kind.label}
 			</span>
 
-			<span class="ms-auto hidden shrink-0 text-caption text-fg-faint @sm:inline">
+			<span class="ms-auto hidden shrink-0 text-detail text-fg-faint @sm:inline">
 				{STYLES.find((style) => style.value === viewers[kind.type].style)?.label}
 			</span>
 

@@ -30,7 +30,7 @@
 
 			{#if description}
 				<FieldDescription
-					class="text-caption/relaxed text-fg-muted [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-fg"
+					class="text-detail/relaxed text-pretty text-fg-muted [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-fg"
 				>
 					{@render text(description)}
 				</FieldDescription>

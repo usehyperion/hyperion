@@ -92,7 +92,7 @@
 	{#if description}
 		<FieldDescription
 			class={cn(
-				"text-caption/relaxed text-fg-muted data-disabled:opacity-50",
+				"text-detail/relaxed text-pretty text-fg-muted data-disabled:opacity-50",
 				"[&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-fg",
 				layout === "inline" && "col-start-2",
 			)}
@@ -106,7 +106,7 @@
 	{#if error}
 		<FieldError
 			match
-			class={cn("text-caption text-danger", layout === "inline" && "col-start-2")}
+			class={cn("text-detail text-danger", layout === "inline" && "col-start-2")}
 		>
 			{error}
 		</FieldError>
@@ -137,7 +137,10 @@
 				{/if}
 
 				{#if description}
-					<span class="text-caption/relaxed text-fg-muted" id="{uid}-description">
+					<span
+						class="text-detail/relaxed text-pretty text-fg-muted"
+						id="{uid}-description"
+					>
 						{@render text(description)}
 					</span>
 				{/if}

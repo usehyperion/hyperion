@@ -141,7 +141,7 @@
 			{#each stream.tags as tag}
 				<li>
 					<a
-						class="block rounded-full bg-surface-2 px-2 py-0.5 text-caption text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg"
+						class="block rounded-full bg-surface-2 px-2 py-0.5 text-detail text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg"
 						href="https://www.twitch.tv/directory/all/tags/{tag}"
 						target="_blank"
 						rel="noopener noreferrer"

@@ -22,9 +22,9 @@
 <Dialog id={dialogs.plugin(manifest.id)} class="max-w-lg">
 	{#snippet header()}
 		<div class="flex items-baseline gap-1.5">
-			<DialogTitle class="text-body font-semibold">{manifest.name}</DialogTitle>
+			<DialogTitle class="text-body font-medium">{manifest.name}</DialogTitle>
 
-			<span class="text-caption text-fg-faint tabular-nums">v{manifest.version}</span>
+			<span class="text-detail text-fg-faint tabular-nums">v{manifest.version}</span>
 		</div>
 
 		<DialogDescription class="text-detail text-fg-muted">
@@ -34,7 +34,7 @@
 
 	{#if !enabled}
 		<p
-			class="rounded-control border border-line bg-surface-2 px-3 py-2 text-caption text-fg-muted"
+			class="rounded-control border border-line bg-surface-2 px-3 py-2 text-detail text-fg-muted"
 		>
 			Turn on {manifest.name} to change its settings.
 		</p>

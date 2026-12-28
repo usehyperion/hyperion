@@ -36,12 +36,12 @@
 					{manifest.name}
 				</h3>
 
-				<span class="shrink-0 text-caption text-fg-faint tabular-nums">
+				<span class="shrink-0 text-detail text-fg-faint tabular-nums">
 					v{manifest.version}
 				</span>
 			</div>
 
-			<p class="text-caption/relaxed text-fg-muted">
+			<p class="text-detail/relaxed text-fg-muted">
 				{@html parseMarkdown(manifest.description)}
 			</p>
 		</div>

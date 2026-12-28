@@ -16,7 +16,7 @@
 		variants: {
 			size: {
 				default: "h-control gap-1.5 rounded-control px-2.5 text-body",
-				sm: "h-control-sm gap-1 rounded-sm px-2 text-caption",
+				sm: "h-control-sm gap-1 rounded-sm px-2 text-detail",
 				lg: "h-control-lg gap-1.5 rounded-control px-3 text-body",
 				icon: "size-control rounded-control",
 				"icon-sm": "size-control-sm rounded-sm",
@@ -43,7 +43,7 @@
 					"aria-expanded:bg-surface-3 aria-expanded:text-fg data-open:bg-surface-3 data-open:text-fg",
 				],
 				inline: [
-					"h-auto rounded-xs p-0 align-baseline font-semibold",
+					"h-auto rounded-xs p-0 align-baseline",
 					"underline decoration-dotted decoration-from-font underline-offset-[3px]",
 					"hover:decoration-solid",
 				],

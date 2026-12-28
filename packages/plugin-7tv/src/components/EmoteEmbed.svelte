@@ -46,8 +46,7 @@
 
 				{#if !emote.listed}
 					<span
-						class="shrink-0 rounded-sm bg-danger/12 px-1 py-px text-caption
-							font-medium tracking-wide text-danger uppercase"
+						class="section-label shrink-0 rounded-sm bg-danger/12 px-1 py-px text-danger"
 					>
 						unlisted
 					</span>

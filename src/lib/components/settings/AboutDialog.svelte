@@ -104,7 +104,7 @@
 		<div class="flex items-center gap-2.5">
 			<img class="size-8" src="/logo.svg" alt="" />
 
-			<DialogTitle class="font-geist text-body font-semibold">Hyperion</DialogTitle>
+			<DialogTitle class="font-geist text-body font-medium">Hyperion</DialogTitle>
 		</div>
 	{/snippet}
 
