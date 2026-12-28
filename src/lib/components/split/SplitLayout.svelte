@@ -8,13 +8,14 @@
 
 	interface Props {
 		controller: SplitController<T>;
+		oncontextmenu?: (event: MouseEvent, tab: Tab<T>) => void;
 		tab: Snippet<[tab: Tab<T>]>;
 		content: Snippet<[tab: Tab<T>]>;
 		actions?: Snippet<[pane: Pane<T>]>;
 		empty?: Snippet<[pane: Pane<T>]>;
 	}
 
-	const { controller, tab: tabLabel, content, actions, empty }: Props = $props();
+	const { controller, tab: tabLabel, content, actions, empty, oncontextmenu }: Props = $props();
 
 	const uid = $props.id();
 
@@ -226,6 +227,7 @@
 		onclick={() => controller.activate(tab.id)}
 		onauxclick={(event) => event.button === 1 && controller.closeTab(tab.id)}
 		onpointerdown={(event) => controller.startDrag(event, tab)}
+		oncontextmenu={(event) => oncontextmenu?.(event, tab)}
 	>
 		{@render tabLabel(tab)}
 

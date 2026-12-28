@@ -5,6 +5,8 @@
 	import ButtonGroup from "#lib/components/ui/ButtonGroup.svelte";
 	import Empty from "#lib/components/ui/Empty.svelte";
 	import { IconClose, IconSplitDown, IconSplitRight, IconSplits } from "#lib/icons.ts";
+	import { createTabMenu } from "#lib/menus/tab-menu.ts";
+	import { openMenu } from "#lib/menus/util.ts";
 
 	import SplitLayout from "./SplitLayout.svelte";
 	import TabContent from "./TabContent.svelte";
@@ -31,7 +33,10 @@
 	}
 </script>
 
-<SplitLayout controller={app.splits}>
+<SplitLayout
+	controller={app.splits}
+	oncontextmenu={(event, tab) => openMenu(event, () => createTabMenu(tab))}
+>
 	{#snippet tab(tab)}
 		<TabLabel {tab} />
 	{/snippet}
