@@ -33,6 +33,9 @@ const markFill = "#ff6900";
 // Optical alignment for Icon Composer
 const markTransform = "translate(222.47 182.47) scale(0.60392)";
 
+// Optical sizing for flat variant
+const flatScale = 0.92;
+
 const pngs = {
 	"32x32.png": 32,
 	"64x64.png": 64,
@@ -106,6 +109,10 @@ async function generateFlat(tmp: string) {
 		"300",
 		logoPath,
 		"-resize",
+		`${Math.round(1024 * flatScale)}x`,
+		"-gravity",
+		"center",
+		"-extent",
 		"1024x1024",
 		master,
 	]);
