@@ -9,7 +9,9 @@
 	let blurred = $state(true);
 </script>
 
-{#await data.fetch(data.id) then emote}
+{#await data.fetch(data.id)}
+	<div class="embed h-20 w-full max-w-100 rounded-lg border bg-surface-1" data-type="emote"></div>
+{:then emote}
 	{#if emote}
 		<ui.EmbedCard href={url.href} label={emote.displayName} type="emote">
 			{#snippet media()}

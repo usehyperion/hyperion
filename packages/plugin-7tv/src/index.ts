@@ -120,6 +120,11 @@ export default class SevenTv extends Plugin.withSettings({
 	 */
 	readonly #selves = new Map<string, Promise<string | null>>();
 
+	/**
+	 * The emotes linked in chat keyed by their id.
+	 */
+	readonly #embeddedEmotes = new Map<string, Promise<EmbeddedEmote | null>>();
+
 	readonly #socket = new EventSocket({
 		log: this.log,
 		onDispatch: (dispatch) => {
@@ -374,8 +379,12 @@ export default class SevenTv extends Plugin.withSettings({
 		const [, section, id] = url.pathname.split("/");
 
 		return official && section === "emotes" && id
-			? { id, fetch: (emoteId) => this.#fetchEmbeddedEmote(emoteId) }
+			? { id, fetch: (emoteId) => this.#embeddedEmote(emoteId) }
 			: null;
+	}
+
+	#embeddedEmote(id: string) {
+		return this.#embeddedEmotes.getOrInsertComputed(id, () => this.#fetchEmbeddedEmote(id));
 	}
 
 	async #fetchEmbeddedEmote(id: string): Promise<EmbeddedEmote | null> {
@@ -393,6 +402,8 @@ export default class SevenTv extends Plugin.withSettings({
 				owner: emote.owner?.mainConnection?.platformDisplayName ?? null,
 			};
 		} catch (error) {
+			// Let the next mount retry.
+			this.#embeddedEmotes.delete(id);
 			this.log.warn("Failed to fetch emote embed", error);
 			return null;
 		}
