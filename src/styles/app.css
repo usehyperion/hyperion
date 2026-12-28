@@ -161,7 +161,7 @@
 }
 
 @theme {
-	--font-geist: "Geist", sans-serif;
+	--font-stack-sans: "Stack Sans Headline", sans-serif;
 
 	--spacing-title-bar: 2.25rem;
 

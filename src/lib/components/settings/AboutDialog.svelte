@@ -102,9 +102,9 @@
 <Dialog id={dialogs.about} class="max-w-sm" {onOpenChange}>
 	{#snippet header()}
 		<div class="flex items-center gap-2.5">
-			<img class="size-8" src="/logo.svg" alt="" />
+			<img class="size-6" src="/logo.svg" alt="" />
 
-			<DialogTitle class="font-geist text-body font-medium">Hyperion</DialogTitle>
+			<DialogTitle class="font-stack-sans text-title font-medium">Hyperion</DialogTitle>
 		</div>
 	{/snippet}
 
