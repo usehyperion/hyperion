@@ -9,6 +9,7 @@
 	const { tab }: Props = $props();
 
 	const channel = $derived(app.channels.get(tab.id));
+	const name = $derived(channel?.user.displayName ?? tab.id);
 </script>
 
 {#if channel}
@@ -22,4 +23,4 @@
 	/>
 {/if}
 
-<span class="truncate">{channel?.user.displayName ?? tab.id}</span>
+<span class="truncate" title={name}>{name}</span>

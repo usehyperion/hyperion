@@ -37,6 +37,7 @@
 
 	const target = $derived(controller.drag?.target ?? null);
 	const dropIndex = $derived(target && "index" in target ? target.index : undefined);
+	const marked = $derived(controller.panes.length > 1 ? controller.focused : null);
 
 	const dropRect = $derived(
 		dropIndex === undefined
@@ -79,18 +80,34 @@
 		}
 	}
 
-	function navigateTabs(event: KeyboardEvent, pane: Pane<T>) {
+	function handleTabKeys(event: KeyboardEvent, pane: Pane<T>) {
 		const offset = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+		const close = event.key === "Delete" || event.key === "Backspace";
 
-		if (!offset || event.altKey || !(event.currentTarget instanceof HTMLElement)) {
+		if (event.altKey || !pane.active || !(offset || close)) {
 			return;
 		}
 
 		event.preventDefault();
 		controller.focus(pane.id);
-		controller.cycle(offset);
+
+		if (offset) {
+			controller.cycle(offset);
+		} else {
+			controller.closeTab(pane.active);
+		}
 
 		document.getElementById(`${uid}-tab-${controller.focused?.active}`)?.focus();
+	}
+
+	function scrollTabs(event: WheelEvent & { currentTarget: HTMLElement }) {
+		if (!event.deltaX) {
+			event.currentTarget.scrollLeft += event.deltaY;
+		}
+	}
+
+	function scrollIntoView(element: HTMLElement) {
+		element.scrollIntoView({ block: "nearest", inline: "nearest" });
 	}
 </script>
 
@@ -103,13 +120,18 @@
 			onpointerdowncapture={() => controller.focus(pane.id)}
 			style:inset={inset(rect)}
 		>
-			<div class="tab-bar flex h-bar shrink-0 items-center border-b bg-surface-1">
+			<div class="tab-bar relative flex h-bar shrink-0 items-center border-b bg-surface-1">
+				{#if pane === marked && !pane.active}
+					{@render focusMark()}
+				{/if}
+
 				<div
 					class="flex h-full min-w-0 grow scrollbar-none items-stretch overflow-x-auto"
 					role="tablist"
 					tabindex="-1"
 					data-split-tabs={pane.id}
-					onkeydown={(event) => navigateTabs(event, pane)}
+					onkeydown={(event) => handleTabKeys(event, pane)}
+					onwheel={scrollTabs}
 				>
 					{#each pane.tabs as tab, index (tab.id)}
 						{@render tabButton(tab, pane, index)}
@@ -122,7 +144,7 @@
 
 				{#if actions}
 					<div
-						class="tab-bar-actions flex shrink-0 items-center gap-x-1 px-1 text-fg-muted"
+						class="tab-bar-actions flex h-full shrink-0 items-center gap-x-1 border-l px-1 text-fg-muted"
 					>
 						{@render actions(pane)}
 					</div>
@@ -204,6 +226,10 @@
 	</div>
 {/if}
 
+{#snippet focusMark()}
+	<div class="split-focus absolute inset-x-0 top-0 h-0.5 bg-fg" aria-hidden="true"></div>
+{/snippet}
+
 {#snippet tabButton(tab: Tab<T>, pane: Pane<T>, index: number)}
 	{const active = $derived(pane.active === tab.id)}
 
@@ -212,8 +238,10 @@
 	<div
 		id="{uid}-tab-{tab.id}"
 		class={[
-			"tab group flex h-full max-w-48 shrink-0 items-center gap-1.5 border-r ps-3 pe-1.5 text-body select-none",
-			active ? "bg-surface-0 text-fg" : "text-fg-muted hover:bg-surface-0/50 hover:text-fg",
+			"tab group relative flex h-full max-w-48 min-w-32 items-center gap-1.5 border-r ps-3 pe-1.5 text-body -outline-offset-2 select-none",
+			active
+				? "shrink-0 bg-surface-2 text-fg"
+				: "text-fg-muted hover:bg-surface-2/50 hover:text-fg",
 			controller.drag?.tab.id === tab.id && "opacity-50",
 			target?.paneId === pane.id &&
 				dropIndex === index &&
@@ -228,12 +256,17 @@
 		onauxclick={(event) => event.button === 1 && controller.closeTab(tab.id)}
 		onpointerdown={(event) => controller.startDrag(event, tab)}
 		oncontextmenu={(event) => oncontextmenu?.(event, tab)}
+		{@attach active && scrollIntoView}
 	>
+		{#if active && pane === marked}
+			{@render focusMark()}
+		{/if}
+
 		{@render tabLabel(tab)}
 
 		<button
 			class={[
-				"tab-close ml-auto flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-surface-2",
+				"tab-close ml-auto flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-surface-3",
 				!active && "opacity-0 group-hover:opacity-100",
 			]}
 			tabindex="-1"
