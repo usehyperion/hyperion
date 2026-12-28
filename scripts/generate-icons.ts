@@ -5,7 +5,8 @@
  * - The logo's three shapes are written into the Icon Composer document as layers, which ictool
  *   renders into the macOS ICNS. Only this gets the background.
  *
- * The logo must keep its Top, Middle, and Bottom groups, each with one path.
+ * The logo must keep its Top, Middle, and Bottom groups, each with one path. Its gradients must use
+ * `userSpaceOnUse` because ImageMagick renders bounding box gradients as a solid color.
  */
 
 import { execFile } from "node:child_process";
@@ -25,8 +26,15 @@ const iconDoc = join(outDir, "Hyperion.icon");
 // https://developer.apple.com/download/all/?q=Icon%20Composer
 const ictool = "/Applications/Icon Composer.app/Contents/Executables/ictool";
 
+// Icon Composer derives its own gradient from a solid fill. The gradient in the logo is matched to
+// that result, so the layers must not use it.
+const markFill = "#ff6900";
+
 // Optical alignment for Icon Composer
 const markTransform = "translate(222.47 182.47) scale(0.60392)";
+
+// Optical sizing for flat variant
+const flatScale = 0.92;
 
 const pngs = {
 	"32x32.png": 32,
@@ -59,13 +67,8 @@ async function exists(path: string) {
 
 async function readLogo() {
 	const svg = await readFile(logoPath, "utf8");
-	const fill = /fill:\s*(#[\da-f]{3,8})/i.exec(svg)?.[1];
 
-	if (!fill) {
-		throw new Error(`No fill color found in ${logoPath}`);
-	}
-
-	const shapes = Object.fromEntries(
+	return Object.fromEntries(
 		["Top", "Middle", "Bottom"].map((id) => {
 			const d = new RegExp(`<g id="${id}">\\s*<path[^>]*\\sd="([^"]+)"`).exec(svg)?.[1];
 
@@ -76,17 +79,15 @@ async function readLogo() {
 			return [id.toLowerCase(), d];
 		}),
 	);
-
-	return { fill, shapes };
 }
 
 // Tauri v3 will support .icon files so just doing this preemptively
-async function writeIconLayers({ fill, shapes }: Awaited<ReturnType<typeof readLogo>>) {
+async function writeIconLayers(shapes: Record<string, string>) {
 	await Promise.all(
 		Object.entries(shapes).map(([name, d]) => {
 			const svg = [
 				`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">`,
-				`\t<path transform="${markTransform}" fill="${fill}" d="${d}"/>`,
+				`\t<path transform="${markTransform}" fill="${markFill}" d="${d}"/>`,
 				"</svg>",
 				"",
 			].join("\n");
@@ -95,7 +96,7 @@ async function writeIconLayers({ fill, shapes }: Awaited<ReturnType<typeof readL
 		}),
 	);
 
-	console.log(`Updated layers in ${iconDoc} (fill ${fill})`);
+	console.log(`Updated layers in ${iconDoc}`);
 }
 
 async function generateFlat(tmp: string) {
@@ -108,6 +109,10 @@ async function generateFlat(tmp: string) {
 		"300",
 		logoPath,
 		"-resize",
+		`${Math.round(1024 * flatScale)}x`,
+		"-gravity",
+		"center",
+		"-extent",
 		"1024x1024",
 		master,
 	]);
