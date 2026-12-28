@@ -41,7 +41,7 @@
 			{/if}
 
 			{@render details(expanded, () => (expanded = !expanded))}
-			{@render hide(() => (pin.hidden = true))}
+			{@render hide(() => pin.hide())}
 		</div>
 	</div>
 

@@ -8,6 +8,10 @@ export abstract class Notice {
 
 	protected abstract remove(): void;
 
+	public hide() {
+		this.hidden = true;
+	}
+
 	public dispose() {
 		if (this.#timer !== null) {
 			clearTimeout(this.#timer);

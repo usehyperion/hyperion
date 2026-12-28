@@ -44,7 +44,7 @@
 			{/if}
 
 			{@render details(expanded, () => (expanded = !expanded))}
-			{@render hide(() => (poll.hidden = true))}
+			{@render hide(() => poll.hide())}
 		</div>
 	</div>
 

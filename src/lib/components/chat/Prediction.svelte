@@ -103,7 +103,7 @@
 			{/if}
 
 			{@render details(expanded, () => (expanded = !expanded))}
-			{@render hide(() => (prediction.hidden = true))}
+			{@render hide(() => prediction.hide())}
 		</div>
 	</div>
 
