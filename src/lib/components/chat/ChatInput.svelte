@@ -128,10 +128,12 @@
 			return;
 		}
 
+		const modified = event.ctrlKey || event.metaKey || event.altKey;
+
 		if (suggesting) {
 			// ui-sdk ignores shift+tab so the cycling behavior needs to be done
 			// manually; kinda gross but it works.
-			if (event.key === "Tab") {
+			if (event.key === "Tab" && !modified) {
 				event.preventDefault();
 
 				event.currentTarget.dispatchEvent(
@@ -146,10 +148,7 @@
 			return;
 		}
 
-		// With a modifier, the arrow keys move the cursor or switch splits.
-		const modified = event.ctrlKey || event.metaKey || event.altKey;
-
-		if (event.key === "Tab") {
+		if (event.key === "Tab" && !modified) {
 			event.preventDefault();
 			completer.tab(event.shiftKey);
 		} else if (event.key === "Escape") {
