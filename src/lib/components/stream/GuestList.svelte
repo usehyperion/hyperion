@@ -25,7 +25,8 @@
 			<Button
 				{...props}
 				title="Live with {guests.map((guest) => guest.displayName).join(', ')}"
-				class="guest-list h-6 gap-1.5 px-1.5 text-detail font-normal tabular-nums"
+				class="guest-list gap-1.5 text-detail font-normal tabular-nums"
+				size="sm"
 				variant="ghost"
 				aria-label="View {guests.length} guests"
 			>
@@ -91,8 +92,8 @@
 		</div>
 
 		{#if viewers != null}
-			<div class="flex items-center text-detail text-live tabular-nums">
-				<IconViewers class="mr-1" />
+			<div class="flex items-center gap-1 text-detail text-live tabular-nums">
+				<IconViewers />
 				{viewers}
 			</div>
 		{/if}

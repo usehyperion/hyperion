@@ -29,7 +29,7 @@
 	}: Props = $props();
 
 	const stepper = cn(
-		"flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-fg-muted control-focus",
+		"flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-fg-muted",
 		"hover:bg-surface-3 hover:text-fg data-disabled:cursor-not-allowed data-disabled:opacity-40",
 		"[&_svg]:size-3",
 	);

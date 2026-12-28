@@ -131,7 +131,7 @@
 		<Input {placeholder} maxlength={titleMax} bind:value={title} />
 	</Field>
 
-	<FieldSet class="gap-1.5" legend="{label}s">
+	<FieldSet class="gap-2" legend="{label}s">
 		{#each options as _, index (index)}
 			<div class="flex items-center gap-1">
 				<Input

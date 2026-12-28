@@ -40,12 +40,12 @@
 </script>
 
 <header
-	class="stream-header @container flex h-8 shrink-0 items-center gap-0.5 border-b border-line bg-surface-2 px-1 text-detail"
+	class="stream-header @container flex h-bar shrink-0 items-center border-b border-line bg-surface-2 px-1 text-detail"
 	data-live={stream.live}
 	bind:this={header}
 >
 	{#if !stream.loaded}
-		<div class="stream-loading flex h-6 items-center gap-1.5 px-1.5 text-fg-muted">
+		<div class="stream-loading flex h-control-sm items-center gap-1.5 px-2 text-fg-muted">
 			<IconLoading class="size-3.5 animate-spin text-fg-faint" aria-hidden="true" />
 			Loading stream...
 		</div>
@@ -61,7 +61,7 @@
 				{#snippet trigger(props)}
 					<div
 						{...props}
-						class="stream-uptime hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted tabular-nums @2xs:flex"
+						class="stream-uptime hidden h-control-sm shrink-0 items-center gap-1 rounded-sm px-2 text-fg-muted tabular-nums @2xs:flex"
 					>
 						<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
 
@@ -79,7 +79,7 @@
 				{#snippet trigger(props)}
 					<div
 						{...props}
-						class="stream-last-seen hidden h-6 shrink-0 items-center gap-1 rounded-control px-1.5 text-fg-muted @2xs:flex"
+						class="stream-last-seen hidden h-control-sm shrink-0 items-center gap-1 rounded-sm px-2 text-fg-muted @2xs:flex"
 					>
 						<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
 

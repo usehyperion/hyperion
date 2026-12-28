@@ -78,7 +78,7 @@
 
 	<div class="flex items-center gap-1.5">
 		<ColorPickerSwatch
-			class="size-control-sm shrink-0 rounded-[5px] bg-(--color-picker-color) shadow-[inset_0_0_0_1px_var(--color-line-strong)]"
+			class="size-control-sm shrink-0 rounded-sm bg-(--color-picker-color) shadow-[inset_0_0_0_1px_var(--color-line-strong)]"
 		/>
 
 		<ColorPickerInput

@@ -77,7 +77,7 @@
 
 			{#if clearable}
 				<InputClear
-					class="me-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-fg-muted control-focus hover:bg-surface-3 hover:text-fg [&_svg]:size-3"
+					class="me-1 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-fg-muted hover:bg-surface-3 hover:text-fg [&_svg]:size-3"
 					aria-label={clearLabel}
 				>
 					<IconClear aria-hidden="true" />

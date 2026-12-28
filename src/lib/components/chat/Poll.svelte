@@ -28,7 +28,7 @@
 	const leading = $derived(Math.max(0, ...poll.choices.map((c) => c.votes)));
 </script>
 
-<div class="poll p-2 text-body" data-status={poll.status}>
+<div class="poll px-3 py-2 text-body" data-status={poll.status}>
 	<div class="poll-header mb-1 flex items-center gap-1 text-caption text-fg-muted">
 		<IconPoll class="size-3 shrink-0" />
 
@@ -38,7 +38,7 @@
 
 		<span class="ml-auto shrink-0 whitespace-nowrap">{status}</span>
 
-		<div class="flex shrink-0 items-center gap-0.5">
+		<div class="-me-1 flex shrink-0 items-center gap-0.5">
 			{#if poll.active && poll.channel.isMod}
 				<NoticeAction icon={IconEndPoll} tooltip="End poll" onclick={() => poll.end()} />
 			{/if}

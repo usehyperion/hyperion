@@ -43,10 +43,7 @@
 					{@render media()}
 				</div>
 			{:else if Icon}
-				<div
-					class="mb-1 flex size-8 shrink-0 items-center justify-center rounded-control border border-line bg-surface-2 text-fg-muted"
-					data-slot="empty-icon"
-				>
+				<div class="mb-1 icon-tile" data-slot="empty-icon">
 					<Icon class="size-4" aria-hidden="true" />
 				</div>
 			{/if}

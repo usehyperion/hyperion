@@ -31,7 +31,7 @@
 	});
 </script>
 
-<div class="flex items-center gap-x-2">
+<div class="flex items-center gap-2">
 	<Button size="sm" disabled={!bytes} onclick={clearCache}>
 		<IconClearCache /> Free up {size}
 	</Button>

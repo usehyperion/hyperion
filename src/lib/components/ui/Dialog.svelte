@@ -66,7 +66,7 @@
 	>
 		{#if header}
 			<header
-				class="flex flex-col gap-1 border-b border-line px-4 py-3"
+				class="flex flex-col gap-0.5 border-b border-line px-4 py-3"
 				data-slot="dialog-header"
 			>
 				{@render header()}
@@ -87,7 +87,7 @@
 		{/if}
 
 		<div
-			class={cn("flex min-h-0 grow flex-col gap-3 overflow-y-auto p-4", bodyClass)}
+			class={cn("flex min-h-0 grow flex-col gap-4 overflow-y-auto p-4", bodyClass)}
 			data-slot="dialog-body"
 		>
 			{@render children?.()}

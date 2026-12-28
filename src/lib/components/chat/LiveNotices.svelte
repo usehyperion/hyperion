@@ -56,7 +56,6 @@
 				class="live-notices-nav flex items-center gap-1 border-b px-1 py-0.5 text-detail text-fg-muted"
 			>
 				<Button
-					class="size-5"
 					size="icon-sm"
 					variant="ghost"
 					aria-label="Previous notice"
@@ -67,25 +66,28 @@
 
 				<span class="truncate">{active?.label}</span>
 
-				<div class="ml-auto flex items-center gap-1">
+				<div class="ml-auto flex items-center">
 					{#each notices as notice, i (notice.label)}
 						<button
-							class={[
-								"status-dot size-1.5 rounded-full transition-colors",
-								i === index ? "bg-fg" : "bg-fg-muted opacity-40",
-							]}
+							class="flex h-control-sm w-4 items-center justify-center rounded-sm"
 							type="button"
 							aria-label="Show {notice.label}"
 							aria-current={i === index}
 							onclick={() => (selected = i)}
-						></button>
+						>
+							<span
+								class={[
+									"status-dot size-1.5 rounded-full transition-colors",
+									i === index ? "bg-fg" : "bg-fg-muted opacity-40",
+								]}
+							></span>
+						</button>
 					{/each}
 
-					<span class="ml-0.5 tabular-nums">{index + 1}/{notices.length}</span>
+					<span class="ml-1 tabular-nums">{index + 1}/{notices.length}</span>
 				</div>
 
 				<Button
-					class="size-5"
 					size="icon-sm"
 					variant="ghost"
 					aria-label="Next notice"

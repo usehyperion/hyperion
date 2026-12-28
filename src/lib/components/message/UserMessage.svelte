@@ -95,10 +95,11 @@
 </div>
 
 {#snippet content(bordered: boolean)}
+	<!-- A highlight's margin and border already take up 5px of the 12px gutter. -->
 	<div
 		class={[
 			"message-body py-(--message-spacing) not-group-aria-disabled:hover:bg-tint",
-			bordered ? "px-1.5" : "px-3",
+			bordered ? "px-1.75" : "px-3",
 		]}
 	>
 		{#if message.reply}
@@ -114,7 +115,7 @@
 				disabled={!inChat}
 				onclick={() => message.channel.chat.jumpTo(parentId)}
 			>
-				<IconRepliedTo class="ml-1 shrink-0 scale-x-125 text-fg-muted" />
+				<IconRepliedTo class="ml-0.5 shrink-0 scale-x-125 text-fg-muted" />
 
 				<div class="line-clamp-1 text-detail">
 					<span style={viewer?.user.mentionStyle}>

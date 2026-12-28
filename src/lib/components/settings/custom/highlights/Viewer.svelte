@@ -30,7 +30,7 @@
 	}
 </script>
 
-<ul class="@container divide-y divide-line rounded-panel border border-line">
+<ul class="@container divide-y divide-line panel">
 	{#each kinds as kind (kind.type)}
 		<Row label={kind.label} bind:config={viewers[kind.type]}>
 			<kind.icon

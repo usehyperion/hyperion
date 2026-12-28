@@ -23,13 +23,13 @@
 	const fraction = $derived(pin.duration ? clamp(0, remaining / (pin.duration * 1000), 1) : 0);
 </script>
 
-<div class="pin relative p-2 text-body">
+<div class="pin relative px-3 py-2 text-body">
 	<div class="pin-header mb-1 flex items-center gap-1 text-detail text-fg-muted">
 		<IconPin class="size-3" />
 
 		<span>Pinned by <Username user={pin.pinner} /></span>
 
-		<div class="ml-auto flex items-center gap-0.5">
+		<div class="-me-1 ml-auto flex items-center gap-0.5">
 			{#if pin.message.channel.isMod}
 				<NoticeAction
 					icon={IconPinDuration}

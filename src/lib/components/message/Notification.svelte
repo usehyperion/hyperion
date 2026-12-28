@@ -38,16 +38,16 @@
 		{const stops = $derived(colors[event.color] ?? colors.PRIMARY)}
 
 		<div
-			class="notification my-1 border-x-4 [border-image-slice:1]"
+			class="notification my-0.5 border-x-4 [border-image-slice:1]"
 			data-type={event.type}
 			data-color={event.color}
 			style:--user-color={message.author.color}
 			style:border-image-source="linear-gradient({stops[0]}, {stops[1]})"
 		>
 			<div
-				class="notification-header flex items-center bg-surface-2 px-2.5 py-1.5 text-detail font-medium"
+				class="notification-header flex items-center gap-1.5 bg-surface-2 px-2 py-1.5 text-detail font-medium"
 			>
-				<IconAnnouncement class="mr-2 -scale-x-100" /> Announcement
+				<IconAnnouncement class="-scale-x-100" /> Announcement
 			</div>
 
 			<div class="notification-body bg-tint p-2">
@@ -64,7 +64,7 @@
 			--user-color={message.author.color}
 		>
 			{#if event.type === "bits_badge_tier"}
-				<div class="flex gap-1">
+				<div class="flex gap-1.5">
 					<IconBitsBadge class="first-line-icon" />
 
 					<p>
@@ -77,7 +77,7 @@
 			{:else if event.type === "charity_donation"}
 				{const amount = $derived(event.donation_amount / 10 ** event.exponent)}
 
-				<div class="flex gap-1">
+				<div class="flex gap-1.5">
 					<IconCharity class="first-line-icon" />
 
 					<div class="flex flex-col gap-0.5">
@@ -142,7 +142,7 @@
 					for <span class="font-medium">{event.bits}</span> bits!
 				</p>
 			{:else if event.type === "watch_streak"}
-				<div class="flex gap-1">
+				<div class="flex gap-1.5">
 					<IconWatchStreak class="first-line-icon" />
 
 					<p>

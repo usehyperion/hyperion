@@ -29,7 +29,7 @@
 >
 	{#snippet children(state)}
 		<SegmentedControlIndicator
-			class="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) -z-1 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-[5px] control-raised transition-[top,left,width,height] duration-200 ease-out-quart motion-reduce:transition-none"
+			class="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) -z-1 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-sm control-raised transition-[top,left,width,height] duration-200 ease-out-quart motion-reduce:transition-none"
 		/>
 
 		{@render content?.(state)}

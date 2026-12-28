@@ -18,7 +18,7 @@
 	>
 		{#each themes as theme (theme.value)}
 			<Radio
-				class="group flex cursor-pointer flex-col overflow-hidden rounded-panel border border-line bg-surface-1 text-left control-focus transition-colors hover:border-line-strong data-checked:border-fg"
+				class="group flex cursor-pointer flex-col overflow-hidden panel text-left transition-colors hover:border-line-strong data-checked:border-fg"
 				value={theme.value}
 			>
 				<span class="block aspect-4/3 w-full border-b border-line">
@@ -37,7 +37,7 @@
 					{/if}
 				</span>
 
-				<span class="flex items-center gap-2 px-2.5 py-2">
+				<span class="flex items-center gap-2 px-3 py-2">
 					<span
 						class="flex size-3.5 shrink-0 items-center justify-center rounded-full border border-fg-faint bg-surface-2 transition-colors group-data-checked:border-fg group-data-checked:bg-fg"
 					>

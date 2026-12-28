@@ -31,7 +31,7 @@
 
 		{#if variant === "segmented"}
 			<TabsIndicator
-				class="absolute top-(--active-tab-top) left-(--active-tab-left) -z-1 h-(--active-tab-height) w-(--active-tab-width) rounded-[5px] control-raised transition-[top,left,width,height] duration-200 ease-out-quart data-[activation-direction=none]:transition-none motion-reduce:transition-none"
+				class="absolute top-(--active-tab-top) left-(--active-tab-left) -z-1 h-(--active-tab-height) w-(--active-tab-width) rounded-sm control-raised transition-[top,left,width,height] duration-200 ease-out-quart data-[activation-direction=none]:transition-none motion-reduce:transition-none"
 			/>
 		{/if}
 	{/snippet}

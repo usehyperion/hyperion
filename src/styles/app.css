@@ -145,7 +145,15 @@
 	--spacing-control-sm: 1.5rem;
 	--spacing-control: 1.75rem;
 	--spacing-control-lg: 2rem;
+	--spacing-bar: 2rem;
 
+	/*
+	 * Use `panel` for cards and popups, `control` for controls, `sm` for anything nested in a
+	 * control or as short as `control-sm`, and `xs` for inline text.
+	 */
+	--radius-*: initial;
+	--radius-xs: 0.125rem;
+	--radius-sm: 0.25rem;
 	--radius-control: 0.375rem;
 	--radius-panel: 0.625rem;
 }
@@ -210,6 +218,11 @@
 		-moz-osx-font-smoothing: grayscale;
 	}
 
+	:focus-visible {
+		outline: 1.5px solid var(--color-focus);
+		outline-offset: 1px;
+	}
+
 	button {
 		cursor: pointer;
 	}
@@ -226,7 +239,7 @@
 		padding: 0.2rem 0.3rem;
 		font-size: 85%;
 		font-family: var(--font-mono);
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		background-color: var(--color-surface-2);
 	}
 }

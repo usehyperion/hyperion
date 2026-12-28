@@ -15,9 +15,7 @@
 
 <div class="space-y-6">
 	<header class="settings-category-header flex items-center gap-3">
-		<div
-			class="settings-category-icon flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-fg-muted"
-		>
+		<div class="settings-category-icon icon-tile">
 			<category.icon />
 		</div>
 

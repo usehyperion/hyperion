@@ -47,7 +47,7 @@
 		if (!open) error = null;
 	}}
 >
-	<RadioGroup.Root class="gap-2.5" aria-label="Pin duration" bind:value={mode}>
+	<RadioGroup.Root aria-label="Pin duration" bind:value={mode}>
 		<Field layout="choice" label="For a set duration">
 			<RadioGroup.Item value="duration" />
 		</Field>

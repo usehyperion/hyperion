@@ -108,27 +108,27 @@
 		</div>
 	{/snippet}
 
-	{#if failed && !info}
+	{#if info}
+		<dl class="divide-y divide-line panel text-detail">
+			{#each rows as row (row.label)}
+				<div class="flex items-baseline justify-between gap-4 px-3 py-1.5">
+					<dt class="shrink-0 text-fg-muted">{row.label}</dt>
+
+					<dd class="truncate text-right font-mono tabular-nums">
+						{#if row.href}
+							<Link class="font-normal" href={row.href} variant="inline">
+								{row.value}
+							</Link>
+						{:else}
+							{row.value}
+						{/if}
+					</dd>
+				</div>
+			{/each}
+		</dl>
+	{:else if failed}
 		<p class="text-detail text-fg-muted">Version details are unavailable.</p>
 	{/if}
-
-	<dl class="divide-y divide-line rounded-control border border-line bg-inset text-detail">
-		{#each rows as row (row.label)}
-			<div class="flex items-baseline justify-between gap-4 px-2.5 py-1.5">
-				<dt class="shrink-0 text-fg-muted">{row.label}</dt>
-
-				<dd class="truncate text-right font-mono tabular-nums">
-					{#if row.href}
-						<Link class="font-normal" href={row.href} variant="inline">
-							{row.value}
-						</Link>
-					{:else}
-						{row.value}
-					{/if}
-				</dd>
-			</div>
-		{/each}
-	</dl>
 
 	{#snippet footer()}
 		<Button class="mr-auto" size="sm" variant="ghost" disabled={!info} onclick={copyInfo}>

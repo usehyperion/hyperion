@@ -136,7 +136,7 @@
 			{#snippet children(state)}
 				{#each results(state.trigger, state.query) as suggestion (suggestion.value)}
 					<TriggerMenuItem
-						class="suggestion flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 py-1 text-body select-none data-highlighted:bg-surface-3"
+						class="suggestion flex min-h-8 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-body select-none data-highlighted:bg-surface-3"
 						data-type={suggestion.type}
 						value={suggestion.value}
 						label={suggestion.display}

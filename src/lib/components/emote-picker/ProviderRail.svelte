@@ -14,7 +14,7 @@
 <div class="emote-set-rail flex flex-col gap-3 overflow-y-auto p-2">
 	{#each groups as group (group.id)}
 		<button
-			class="emote-set-button group"
+			class="emote-set-button group rounded-full"
 			type="button"
 			data-active={activeId === group.id || undefined}
 			onclick={() => onselect(group.id)}

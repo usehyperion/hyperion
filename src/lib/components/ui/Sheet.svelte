@@ -34,7 +34,7 @@
 
 	<DrawerContent
 		class={cn(
-			"relative flex h-full w-80 max-w-[85vw] flex-col border-l border-line bg-surface-1 text-fg shadow-popup outline-none",
+			"relative flex h-full w-80 max-w-[85vw] flex-col border-l border-line-strong bg-surface-1 text-fg shadow-popup outline-none",
 			className,
 		)}
 		{initialFocus}

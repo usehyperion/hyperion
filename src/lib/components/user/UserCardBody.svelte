@@ -188,7 +188,7 @@
 
 	<div class="user-card-header flex items-start gap-3 p-3">
 		<a
-			class="shrink-0 rounded-full control-focus"
+			class="shrink-0 rounded-full"
 			href={profileUrl}
 			target="_blank"
 			rel="noopener noreferrer"
@@ -248,7 +248,7 @@
 
 					{#if !showAllBadges && hidden > 0}
 						<button
-							class="rounded-xs px-0.5 text-caption text-fg-muted control-focus transition-colors hover:text-fg"
+							class="rounded-xs px-0.5 text-caption text-fg-muted transition-colors hover:text-fg"
 							type="button"
 							onclick={() => (showAllBadges = true)}
 							aria-label="Show {hidden} more badges"
@@ -336,7 +336,7 @@
 				{const prev = $derived(messages[i - 1])}
 
 				{#if !prev || prev.timestamp.toDateString() !== message.timestamp.toDateString()}
-					<DateSeparator class="my-1" date={message.timestamp} />
+					<DateSeparator date={message.timestamp} />
 				{/if}
 
 				<div

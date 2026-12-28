@@ -128,7 +128,7 @@
 				{/each}
 			</Tabs.List>
 
-			<Separator />
+			<Separator class="my-1" />
 
 			<SidebarActions />
 		</div>
@@ -174,11 +174,3 @@
 		</div>
 	</Tabs.Root>
 </Dialog>
-
-<style>
-	@layer components {
-		:global(#settings-tabs [data-slot="separator"]) {
-			margin: calc(var(--spacing) * 1) 0;
-		}
-	}
-</style>

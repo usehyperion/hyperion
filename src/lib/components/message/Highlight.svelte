@@ -44,17 +44,17 @@
 	</div>
 {:else if config.style === "default" || config.style === "compact"}
 	<div
-		class={cn("highlight m-1 box-border overflow-hidden rounded-md border", className)}
+		class={cn("highlight mx-1 my-0.5 overflow-hidden rounded-control border", className)}
 		data-type={type}
 		data-style={config.style}
 		style:border-color={config.color}
 	>
 		{#if config.style === "default"}
 			<div
-				class="highlight-header flex items-center bg-surface-2 px-2.5 py-1.5 text-detail font-medium"
+				class="highlight-header flex items-center bg-surface-2 px-1.75 py-1.5 text-detail font-medium"
 			>
-				<div class="flex">
-					<decoration.icon class="first-line-icon mr-2 [--icon-size:--spacing(4)]" />
+				<div class="flex gap-1.5">
+					<decoration.icon class="first-line-icon [--icon-size:--spacing(4)]" />
 
 					{decoration.label}
 
@@ -64,7 +64,7 @@
 				</div>
 
 				{#if type === "custom"}
-					<div class="ml-auto flex items-center gap-2.5">
+					<div class="ml-auto flex items-center gap-2">
 						{#if config.matchCase}
 							<CaseSensitive class="size-4" />
 						{/if}

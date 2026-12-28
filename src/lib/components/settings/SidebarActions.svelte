@@ -15,24 +15,24 @@
 	}
 </script>
 
-<div class="space-y-0.5 *:w-full *:justify-start">
-	<Button class="text-fg-muted" variant="ghost" onclick={openLogDir}>
+<!-- Lines the labels up with the category tabs above, which have larger icons and a border. -->
+<div class="space-y-1 *:w-full *:justify-start *:gap-2.25">
+	<Button variant="ghost" onclick={openLogDir}>
 		<IconOpenFolder />
-		<span class="text-body">Open logs</span>
+		Open logs
 	</Button>
 
 	<DialogTrigger controller={dialogController(dialogs.about)}>
 		{#snippet render({ props })}
-			<Button {...props} class="text-fg-muted" variant="ghost">
+			<Button {...props} variant="ghost">
 				<IconAbout />
-				<span class="text-body">About</span>
+				About
 			</Button>
 		{/snippet}
 	</DialogTrigger>
 
 	{#if app.user}
 		<Button
-			class="text-fg-muted"
 			variant="ghost"
 			onclick={async () => {
 				closeDialog(dialogs.settings);
@@ -40,7 +40,7 @@
 			}}
 		>
 			<IconLogOut />
-			<span class="text-body">Log out</span>
+			Log out
 		</Button>
 	{/if}
 </div>

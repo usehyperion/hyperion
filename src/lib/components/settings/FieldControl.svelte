@@ -54,11 +54,7 @@
 		</Field>
 	{:else if field.type === "radio"}
 		<Field label={field.label} description={described} disabled={field.disabled?.()}>
-			<RadioGroup.Root
-				class="mt-1 gap-2.5"
-				disabled={field.disabled?.()}
-				bind:value={settings.state[field.id]}
-			>
+			<RadioGroup.Root disabled={field.disabled?.()} bind:value={settings.state[field.id]}>
 				{#each field.items as option (option.value)}
 					{#snippet optionDescription()}
 						{#if option.description}

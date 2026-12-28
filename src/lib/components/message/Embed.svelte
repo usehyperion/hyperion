@@ -82,7 +82,7 @@
 	<target.provider.component {url} data={target.data} ui={pluginUi} />
 {:else if target.type === "spotify"}
 	<div
-		class="embed w-full max-w-100 overflow-hidden rounded-lg border bg-surface-1"
+		class="embed w-full max-w-100 overflow-hidden rounded-panel border bg-surface-1"
 		data-type="spotify"
 	>
 		<iframe
@@ -98,7 +98,7 @@
 {:else}
 	{#await clips.getOrInsertComputed(target.slug, fetchClip)}
 		<div
-			class="embed h-20 w-full max-w-100 rounded-lg border bg-surface-1"
+			class="embed h-20 w-full max-w-100 rounded-panel border bg-surface-1"
 			data-type="clip"
 		></div>
 	{:then clip}
@@ -112,7 +112,7 @@
 				/>
 
 				<div
-					class="absolute right-1.5 bottom-1.5 rounded bg-black/75 px-1 py-0.5
+					class="absolute right-1.5 bottom-1.5 rounded-sm bg-black/75 px-1 py-0.5
 						text-caption font-medium text-white tabular-nums"
 				>
 					{formatClipLength(clip.durationSeconds)}

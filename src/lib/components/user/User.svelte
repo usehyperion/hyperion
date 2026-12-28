@@ -31,7 +31,7 @@
 
 {#snippet name(className: string, style: string | null, text: string)}
 	<button
-		class="{className} font-semibold wrap-break-word disabled:cursor-default"
+		class="{className} rounded-xs font-semibold wrap-break-word disabled:cursor-default"
 		{style}
 		type="button"
 		disabled={nested}

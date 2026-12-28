@@ -41,13 +41,13 @@
 	{#snippet trigger(props)}
 		<button
 			{...props}
-			class="flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-[5px] control-focus transition-colors hover:bg-surface-3 aria-expanded:bg-surface-3"
+			class="flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-surface-3 aria-expanded:bg-surface-3"
 			title="Style and color"
 			aria-label="{label} style and color"
 		>
 			<span
 				class={[
-					"relative size-3.5 overflow-hidden rounded-[3px] transition-opacity group-data-[enabled=false]/row:opacity-40",
+					"relative size-3.5 overflow-hidden rounded-sm transition-opacity group-data-[enabled=false]/row:opacity-40",
 					config.style === "background"
 						? "bg-(--highlight)/40"
 						: "border-[1.5px] border-(--highlight)",

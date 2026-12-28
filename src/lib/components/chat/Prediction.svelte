@@ -73,7 +73,7 @@
 	}
 </script>
 
-<div class="prediction p-2 text-body" data-status={prediction.status}>
+<div class="prediction px-3 py-2 text-body" data-status={prediction.status}>
 	<div class="prediction-header mb-1 flex items-center gap-1 text-caption text-fg-muted">
 		<IconPrediction class="size-3 shrink-0" />
 
@@ -83,7 +83,7 @@
 
 		<span class="ml-auto shrink-0 whitespace-nowrap">{status}</span>
 
-		<div class="flex shrink-0 items-center gap-0.5">
+		<div class="-me-1 flex shrink-0 items-center gap-0.5">
 			{#if prediction.channel.isMod}
 				{#if prediction.status === "ACTIVE"}
 					<NoticeAction

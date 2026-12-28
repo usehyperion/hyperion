@@ -11,7 +11,6 @@
 	import { buttonVariants } from "#lib/components/ui/Button.svelte";
 	import Tooltip from "#lib/components/ui/Tooltip.svelte";
 	import { IconCollapse, IconExpand, IconHide } from "#lib/icons.ts";
-	import { cn } from "#lib/util/styles.ts";
 
 	import NoticeAction from "./NoticeAction.svelte";
 
@@ -23,7 +22,7 @@
 
 	const { icon: Icon, tooltip, dialog, disabled, ...rest }: Props = $props();
 
-	const className = cn(buttonVariants({ size: "icon-sm", variant: "ghost" }), "size-5");
+	const className = buttonVariants({ size: "icon-sm", variant: "ghost" });
 </script>
 
 <Tooltip>

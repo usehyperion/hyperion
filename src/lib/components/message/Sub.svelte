@@ -34,7 +34,7 @@
 	data-type={sub.type}
 	--user-color={message.author.color}
 >
-	<div class="flex gap-1">
+	<div class="flex gap-1.5">
 		{#if sub.type === "sub_or_resub" || sub.type === "prime_paid_upgrade" || sub.type === "gift_paid_upgrade"}
 			{#if sub.type === "sub_or_resub" && sub.sub_plan === "Prime"}
 				<PrimeCrown class="first-line-icon fill-current" />

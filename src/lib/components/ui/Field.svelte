@@ -39,7 +39,7 @@
 	const uid = $props.id();
 
 	const layouts = {
-		stack: "flex flex-col gap-1.5",
+		stack: "flex flex-col gap-2",
 		inline: "grid grid-cols-[minmax(6rem,38%)_minmax(0,1fr)] items-center gap-x-3 gap-y-1",
 		row: "flex items-center justify-between gap-4",
 	};

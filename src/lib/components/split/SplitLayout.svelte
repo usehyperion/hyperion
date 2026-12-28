@@ -102,7 +102,7 @@
 			onpointerdowncapture={() => controller.focus(pane.id)}
 			style:inset={inset(rect)}
 		>
-			<div class="tab-bar flex h-8 shrink-0 items-center border-b bg-surface-1">
+			<div class="tab-bar flex h-bar shrink-0 items-center border-b bg-surface-1">
 				<div
 					class="flex h-full min-w-0 grow scrollbar-none items-stretch overflow-x-auto"
 					role="tablist"
@@ -143,7 +143,7 @@
 	{#each visible as { tab, pane, rect } (tab.id)}
 		<div
 			id="{uid}-content-{tab.id}"
-			class="split-content absolute mt-8 outline-none"
+			class="split-content absolute mt-bar outline-none"
 			role="tabpanel"
 			tabindex="-1"
 			aria-labelledby="{uid}-tab-{tab.id}"
@@ -177,7 +177,7 @@
 
 	{#if target && dropRect}
 		<div
-			class="pointer-events-none absolute z-20 mt-8"
+			class="pointer-events-none absolute z-20 mt-bar"
 			aria-hidden="true"
 			data-split-drop
 			style:inset={inset(dropRect)}
@@ -194,7 +194,7 @@
 
 {#if controller.drag}
 	<div
-		class="pointer-events-none fixed top-0 left-0 z-50 flex items-center gap-1.5 rounded bg-surface-0 px-2 py-1 text-body shadow-popup"
+		class="pointer-events-none fixed top-0 left-0 z-50 flex items-center gap-1.5 rounded-control border border-line-strong bg-surface-1 px-2 py-1 text-body shadow-popup"
 		aria-hidden="true"
 		data-split-preview
 		style:translate="{controller.drag.x + 12}px {controller.drag.y + 12}px"
@@ -211,7 +211,7 @@
 	<div
 		id="{uid}-tab-{tab.id}"
 		class={[
-			"tab group flex h-full max-w-48 shrink-0 items-center gap-x-1.5 border-r px-2 text-body select-none",
+			"tab group flex h-full max-w-48 shrink-0 items-center gap-1.5 border-r ps-3 pe-1.5 text-body select-none",
 			active ? "bg-surface-0 text-fg" : "text-fg-muted hover:bg-surface-0/50 hover:text-fg",
 			controller.drag?.tab.id === tab.id && "opacity-50",
 			target?.paneId === pane.id &&

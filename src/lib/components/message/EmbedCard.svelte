@@ -6,12 +6,12 @@
 
 <div
 	class={[
-		"embed group relative flex h-20 w-full max-w-100 gap-3 overflow-hidden rounded-lg border bg-surface-1",
+		"embed group relative flex h-20 w-full max-w-100 gap-3 overflow-hidden rounded-panel border bg-surface-1",
 		"transition-[background-color,border-color] hover:border-line-strong hover:bg-tint",
 	]}
 	data-type={type}
 >
-	<a class="absolute inset-0 z-10 rounded-lg" {href} target="_blank" aria-label={label}></a>
+	<a class="absolute inset-0 z-10 rounded-panel" {href} target="_blank" aria-label={label}></a>
 
 	<div class="relative shrink-0">
 		{@render media()}

@@ -72,8 +72,8 @@
 
 			<p class="line-clamp-2">{channel.stream.title}</p>
 
-			<div class="flex items-center text-live">
-				<IconViewers class="mr-1 size-3" />
+			<div class="flex items-center gap-1 text-live">
+				<IconViewers class="size-3" />
 
 				<p class="text-detail">
 					<NumberFlow class="tabular-nums" value={channel.stream.viewers} /> viewers

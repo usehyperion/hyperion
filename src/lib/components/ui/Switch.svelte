@@ -19,7 +19,7 @@
 
 <Switch
 	class={cn(
-		"peer inline-flex h-4 w-7 shrink-0 items-center rounded-full border border-line-strong bg-surface-3 p-px control-focus transition-colors",
+		"peer inline-flex h-4 w-7 shrink-0 items-center rounded-full border border-line-strong bg-surface-3 p-px transition-colors",
 		"data-checked:border-fg data-checked:bg-fg",
 		"data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-danger",
 		className,

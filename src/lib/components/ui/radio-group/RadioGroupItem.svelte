@@ -14,7 +14,7 @@
 
 <Radio
 	class={cn(
-		"peer inline-flex size-3.5 shrink-0 items-center justify-center rounded-full border border-fg-faint bg-surface-2 control-focus transition-colors",
+		"peer inline-flex size-3.5 shrink-0 items-center justify-center rounded-full border border-fg-faint bg-surface-2 transition-colors",
 		"hover:not-data-disabled:border-fg-muted data-checked:border-fg data-checked:bg-fg",
 		"aria-invalid:border-danger data-disabled:cursor-not-allowed data-disabled:opacity-50",
 		className,

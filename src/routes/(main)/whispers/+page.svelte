@@ -41,7 +41,7 @@
 
 					<li>
 						<a
-							class="whisper-list-item flex items-center gap-3 px-4 py-3 transition-colors hover:bg-tint focus-visible:bg-tint focus-visible:outline-2 focus-visible:-outline-offset-2"
+							class="whisper-list-item flex items-center gap-3 px-4 py-3 -outline-offset-2 transition-colors hover:bg-tint focus-visible:bg-tint"
 							data-unread={whisper.unread > 0 || undefined}
 							href={resolve("/(main)/whispers/[id]", { id })}
 						>

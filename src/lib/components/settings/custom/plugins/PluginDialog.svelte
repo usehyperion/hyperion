@@ -34,13 +34,13 @@
 
 	{#if !enabled}
 		<p
-			class="rounded-control border border-line bg-surface-2 px-2.5 py-2 text-caption text-fg-muted"
+			class="rounded-control border border-line bg-surface-2 px-3 py-2 text-caption text-fg-muted"
 		>
 			Turn on {manifest.name} to change its settings.
 		</p>
 	{/if}
 
-	<div class="space-y-5 divide-y divide-line *:not-last:pb-5">
+	<div class="space-y-6 divide-y divide-line *:not-last:pb-6">
 		{#each field.fields as subField (subField)}
 			<FieldControl field={subField} />
 		{/each}

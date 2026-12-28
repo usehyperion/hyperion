@@ -89,7 +89,8 @@
 	{#snippet render({ props })}
 		<Button
 			{...props}
-			class="viewer-count h-6 gap-1 px-1.5 text-detail font-normal tabular-nums"
+			class="viewer-count text-detail font-normal tabular-nums"
+			size="sm"
 			variant="ghost"
 			title="Viewer list"
 		>
@@ -180,13 +181,13 @@
 					<span class="tabular-nums">{section.chatters.length.toLocaleString()}</span>
 				</h3>
 
-				<ul class="px-1.5">
+				<ul class="px-1">
 					{#each section.chatters as chatter (chatter.login)}
 						{const user = $derived(chatter.user)}
 
 						<li class="[contain-intrinsic-size:auto_1.75rem] [content-visibility:auto]">
 							<button
-								class="flex h-7 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-body transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none disabled:opacity-50"
+								class="flex h-control w-full min-w-0 items-center gap-1.5 rounded-sm px-2 text-left text-body -outline-offset-2 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 disabled:opacity-50"
 								disabled={resolving === chatter.login}
 								onclick={(event) => select(chatter, event.currentTarget)}
 							>

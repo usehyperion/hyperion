@@ -109,7 +109,7 @@
 		{#if row.type === "group"}
 			<button
 				class={[
-					"flex h-full w-full min-w-0 items-center gap-2 border-b border-line px-3 text-left text-body font-medium text-fg control-focus -outline-offset-2 transition-colors",
+					"flex h-full w-full min-w-0 items-center gap-2 border-b border-line px-3 text-left text-body font-medium text-fg -outline-offset-2 transition-colors",
 					row.open ? "bg-surface-2" : "bg-surface-1 hover:bg-surface-2",
 				]}
 				type="button"

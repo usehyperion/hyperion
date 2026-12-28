@@ -38,7 +38,7 @@
 		<button
 			{...props}
 			title={stream.title}
-			class="stream-title flex h-6 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control px-1.5 text-left control-focus transition-colors hover:bg-surface-3 aria-expanded:bg-surface-3"
+			class="stream-title flex h-control-sm min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm px-2 text-left transition-colors hover:bg-surface-3 aria-expanded:bg-surface-3"
 			type="button"
 			aria-label="Stream info: {stream.title}"
 		>
@@ -51,9 +51,9 @@
 	{/snippet}
 
 	<div class="@container">
-		<div class="flex flex-col gap-2 @md:flex-row @md:items-start">
+		<div class="flex flex-col gap-3 @md:flex-row @md:items-start">
 			<a
-				class="group relative block w-full shrink-0 overflow-hidden rounded-control border border-line bg-surface-2 control-focus @md:w-56"
+				class="group relative block w-full shrink-0 overflow-hidden rounded-control border border-line bg-surface-2 @md:w-56"
 				href="https://www.twitch.tv/{username}"
 				target="_blank"
 				rel="noopener noreferrer"

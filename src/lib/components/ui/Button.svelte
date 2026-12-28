@@ -6,7 +6,7 @@
 		base: [
 			"inline-flex w-max shrink-0 items-center justify-center",
 			"font-medium whitespace-nowrap no-underline select-none",
-			"cursor-pointer control-focus",
+			"cursor-pointer",
 			"transition-[background-color,border-color,color] duration-100 ease-out-quart",
 			"disabled:cursor-not-allowed disabled:opacity-50",
 			"data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -16,10 +16,10 @@
 		variants: {
 			size: {
 				default: "h-control gap-1.5 rounded-control px-2.5 text-body",
-				sm: "h-control-sm gap-1 rounded-[5px] px-2 text-caption",
+				sm: "h-control-sm gap-1 rounded-sm px-2 text-caption",
 				lg: "h-control-lg gap-1.5 rounded-control px-3 text-body",
 				icon: "size-control rounded-control",
-				"icon-sm": "size-control-sm rounded-[5px]",
+				"icon-sm": "size-control-sm rounded-sm",
 				"icon-lg": "size-control-lg rounded-control",
 				none: "",
 			},

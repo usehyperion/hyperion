@@ -44,7 +44,7 @@
 	}
 </script>
 
-<ul class="divide-y divide-line rounded-panel border border-line" bind:this={list}>
+<ul class="divide-y divide-line panel" bind:this={list}>
 	{#each keywords as config, i (config)}
 		{const label = $derived(config.pattern || "Empty keyword")}
 
@@ -63,7 +63,7 @@
 				{#snippet end()}
 					{#each flags as flag (flag.key)}
 						<Toggle
-							class="flex size-5 cursor-pointer items-center justify-center rounded-sm text-fg-faint control-focus transition-colors hover:text-fg aria-pressed:bg-accent/15 aria-pressed:text-accent [&_svg]:size-3.5"
+							class="flex size-5 cursor-pointer items-center justify-center rounded-sm text-fg-faint transition-colors hover:text-fg aria-pressed:bg-accent/15 aria-pressed:text-accent [&_svg]:size-3.5"
 							title={flag.label}
 							aria-label={flag.label}
 							bind:pressed={keywords[i][flag.key]}
@@ -92,13 +92,15 @@
 	<li>
 		<button
 			class={[
-				"flex h-9 w-full cursor-pointer items-center gap-2 rounded-b-panel px-2.5 text-fg-muted control-focus transition-colors hover:bg-tint hover:text-fg [&_svg]:size-3.5",
+				"flex h-9 w-full cursor-pointer items-center gap-1.5 rounded-b-panel ps-1.75 pe-3 text-fg-muted transition-colors hover:bg-tint hover:text-fg [&_svg]:size-3.5",
 				keywords.length === 0 && "rounded-t-panel",
 			]}
 			type="button"
 			onclick={add}
 		>
-			<IconAdd aria-hidden="true" />
+			<span class="flex size-control-sm items-center justify-center">
+				<IconAdd aria-hidden="true" />
+			</span>
 			Add keyword
 		</button>
 	</li>

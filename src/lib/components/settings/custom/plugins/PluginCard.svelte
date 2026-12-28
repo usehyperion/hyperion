@@ -24,14 +24,9 @@
 	const count = $derived(field.fields.length);
 </script>
 
-<article class="rounded-panel border border-line bg-surface-0" aria-labelledby="{uid}-name">
+<article class="panel" aria-labelledby="{uid}-name">
 	<div class="flex items-start gap-3 p-3">
-		<div
-			class={[
-				"flex size-8 shrink-0 items-center justify-center rounded-control border border-line bg-surface-2 transition-colors",
-				enabled ? "text-fg" : "text-fg-faint",
-			]}
-		>
+		<div class={["icon-tile transition-colors", enabled ? "text-fg" : "text-fg-faint"]}>
 			<IconPlugins class="size-4" aria-hidden="true" />
 		</div>
 

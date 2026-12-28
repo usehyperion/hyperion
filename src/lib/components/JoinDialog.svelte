@@ -22,6 +22,7 @@
 	import { cn } from "#lib/util/styles.ts";
 
 	import Avatar from "./ui/Avatar.svelte";
+	import Button from "./ui/Button.svelte";
 	import Dialog from "./ui/Dialog.svelte";
 
 	type Filter = "all" | "live";
@@ -224,19 +225,20 @@
 				<IconLoading class="size-4 shrink-0 animate-spin text-fg-muted" />
 			{/if}
 
-			<DialogClose
-				class="flex size-7 shrink-0 items-center justify-center rounded-control text-fg-muted control-focus transition-colors hover:bg-surface-3 hover:text-fg"
-				aria-label="Close"
-			>
-				<IconClose class="size-4" />
+			<DialogClose>
+				{#snippet render({ props })}
+					<Button {...props} class="-me-1" size="icon" variant="ghost" aria-label="Close">
+						<IconClose class="size-4" />
+					</Button>
+				{/snippet}
 			</DialogClose>
 		</div>
 
-		<div class="join-filters flex items-center gap-4 border-b border-line px-3 text-detail">
+		<div class="join-filters flex items-center border-b border-line px-1 text-detail">
 			{#each filters as { key, label } (key)}
 				<button
 					class={cn(
-						"join-filter -mb-px border-b py-2 font-medium transition-colors",
+						"join-filter -mb-px border-b px-2 py-2 font-medium -outline-offset-2 transition-colors",
 						filter === key
 							? "border-fg text-fg"
 							: "border-transparent text-fg-muted hover:text-fg",
@@ -250,13 +252,13 @@
 			{/each}
 		</div>
 
-		<div class="max-h-96 min-h-32 overflow-y-auto p-1.5">
+		<div class="max-h-96 min-h-32 overflow-y-auto p-1">
 			{#if error}
 				<p class="px-2 py-1.5 text-detail text-danger">{error}</p>
 			{/if}
 
 			{#if rows.length}
-				<div class="section-label flex items-center gap-1.5 px-2 pt-1 pb-1.5">
+				<div class="section-label flex items-center gap-1.5 px-2 pt-2 pb-1">
 					{#if isSearch}
 						<IconChannels class="size-4" />
 						Channels
@@ -270,7 +272,7 @@
 					<!-- svelte-ignore a11y_no_static_element_interactions -- keyboard nav lives on the search input -->
 					<div
 						class={cn(
-							"join-result group flex items-center rounded-control transition-colors",
+							"join-result group flex items-center rounded-sm transition-colors",
 							active === index ? "bg-surface-3" : "hover:bg-tint",
 						)}
 						data-active={active === index || undefined}
@@ -278,7 +280,7 @@
 						onmouseenter={() => (active = index)}
 					>
 						<button
-							class="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left"
+							class="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-2 py-1.5 text-left -outline-offset-2"
 							type="button"
 							onclick={() => join(item.login, item)}
 						>
@@ -314,14 +316,15 @@
 						{#if isSearch}
 							<IconJoin class="mr-2 size-3.5 shrink-0 text-fg-muted" />
 						{:else}
-							<button
-								class="mr-1 flex size-7 shrink-0 items-center justify-center rounded-control text-fg-muted opacity-0 transition-[opacity,color] group-hover:opacity-100 hover:text-fg focus-visible:opacity-100"
-								type="button"
+							<Button
+								class="mr-1 opacity-0 transition-[opacity,background-color,color] group-hover:opacity-100 focus-visible:opacity-100"
+								size="icon-sm"
+								variant="ghost"
 								aria-label="Remove from recent searches"
 								onclick={(event) => removeRecent(event, item.id)}
 							>
-								<IconRemove class="size-3.5" />
-							</button>
+								<IconRemove />
+							</Button>
 						{/if}
 					</div>
 				{/each}

@@ -45,16 +45,16 @@
 	const topMostActive = $derived(modes.find((m) => m.active));
 </script>
 
-<Popover class="w-max p-2 text-detail" aria-label="Chat restrictions">
+<Popover class="w-max text-detail" aria-label="Chat restrictions">
 	{#snippet trigger(props)}
 		<button
 			{...props}
 			class={[
-				"chat-restrictions flex items-center rounded-sm text-detail control-focus",
+				"chat-restrictions flex h-control-sm items-center gap-1.5 rounded-sm text-detail",
 				topMostActive ? "text-warning" : "text-fg-faint",
 			]}
 		>
-			<div class="status-dot mr-1 size-1.5 rounded-full bg-current/50"></div>
+			<div class="status-dot size-1.5 rounded-full bg-current/50"></div>
 
 			{topMostActive?.label ?? "No restrictions"}
 		</button>
@@ -62,8 +62,13 @@
 
 	<ul class="space-y-1">
 		{#each modes as mode (mode.label)}
-			<li class={["flex items-center", mode.active ? "text-warning" : "text-fg-muted"]}>
-				<div class="status-dot mr-1 size-1.5 rounded-full bg-current/50"></div>
+			<li
+				class={[
+					"flex items-center gap-1.5",
+					mode.active ? "text-warning" : "text-fg-muted",
+				]}
+			>
+				<div class="status-dot size-1.5 rounded-full bg-current/50"></div>
 
 				{mode.label}
 

@@ -32,7 +32,7 @@
 
 <Checkbox
 	class={cn(
-		"peer inline-flex size-3.5 shrink-0 items-center justify-center rounded-[3px] border border-fg-faint bg-surface-2 text-fg-inverse control-focus transition-colors",
+		"peer inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm border border-fg-faint bg-surface-2 text-fg-inverse transition-colors",
 		"hover:not-data-disabled:border-fg-muted",
 		"data-checked:border-fg data-checked:bg-fg data-indeterminate:border-fg data-indeterminate:bg-fg",
 		"aria-invalid:border-danger data-disabled:cursor-not-allowed data-disabled:opacity-50",

@@ -70,8 +70,7 @@
 	{#if app.user}
 		<div class="col-start-2 flex min-w-0 items-center gap-1.5 px-1.5" data-tauri-drag-region>
 			<Button
-				class="relative size-min p-1 text-fg-muted"
-				size="icon"
+				size="icon-sm"
 				variant="ghost"
 				onclick={() => sidebar.toggle()}
 				aria-label="Toggle sidebar"
@@ -80,7 +79,7 @@
 			</Button>
 
 			<DialogTrigger
-				class="channel-search flex w-64 min-w-0 items-center justify-center gap-2 rounded-md bg-surface-1 px-2 py-1 text-detail text-fg-muted ring-1 ring-line transition-[background-color,scale] hover:bg-surface-3 active:scale-[0.96]"
+				class="channel-search flex h-control-sm w-64 min-w-0 items-center justify-center gap-2 rounded-control border border-line bg-surface-1 px-2 text-detail text-fg-muted transition-[background-color,border-color,scale] hover:border-line-strong hover:bg-surface-3 active:scale-[0.96]"
 				controller={dialogController(dialogs.join)}
 			>
 				<IconSearch class="shrink-0" />
@@ -90,9 +89,9 @@
 			<JoinDialog />
 
 			<Link
-				class="relative size-min p-1 text-fg-muted"
+				class="relative"
 				href={resolve("whispers")}
-				size="icon"
+				size="icon-sm"
 				variant="ghost"
 				aria-label={hasUnread ? "Go to whispers (unread)" : "Go to whispers"}
 			>
@@ -119,8 +118,8 @@
 					{#snippet trigger(props)}
 						<Button
 							{...props}
-							class="update-button size-min p-1 text-success"
-							size="icon"
+							class="update-button text-success"
+							size="icon-sm"
 							variant="ghost"
 							aria-label={label}
 							onclick={() => updater.restart()}
@@ -135,13 +134,7 @@
 
 			<DialogTrigger controller={dialogController(dialogs.settings)}>
 				{#snippet render({ props })}
-					<Button
-						{...props}
-						class="size-min p-1 text-fg-muted"
-						size="icon"
-						variant="ghost"
-						aria-label="Open settings"
-					>
+					<Button {...props} size="icon-sm" variant="ghost" aria-label="Open settings">
 						<IconSettings />
 					</Button>
 				{/snippet}

@@ -15,7 +15,7 @@
 	}
 </script>
 
-<div class="flex items-center gap-x-2">
+<div class="flex items-center gap-2">
 	<Button size="sm" onclick={openThemeDir}>Open folder</Button>
 
 	<Button
@@ -31,11 +31,7 @@
 </div>
 
 {#if themes.size}
-	<RadioGroup.Root
-		class="gap-2"
-		aria-label="Theme"
-		bind:value={settings.state["appearance.theme"]}
-	>
+	<RadioGroup.Root aria-label="Theme" bind:value={settings.state["appearance.theme"]}>
 		{#each themes as [id, theme] (id)}
 			{#snippet details()}
 				{#if theme.description}
@@ -60,7 +56,7 @@
 			{/snippet}
 
 			<Field
-				class="rounded-panel border border-line bg-surface-1 p-3 transition-colors hover:border-line-strong has-data-checked:border-line-strong has-data-checked:bg-surface-2"
+				class="panel p-3 transition-colors hover:border-line-strong has-data-checked:border-line-strong has-data-checked:bg-surface-2"
 				layout="choice"
 				trailing
 				label={theme.name}

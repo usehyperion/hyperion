@@ -74,7 +74,7 @@
 
 					<div
 						class={[
-							"whisper-message flex items-start gap-2.5 px-5 py-3 transition-colors hover:bg-tint",
+							"whisper-message flex items-start gap-3 px-4 py-3 transition-colors hover:bg-tint",
 							!isNewDay && "border-t",
 						]}
 					>
@@ -101,11 +101,11 @@
 
 	<div class="p-2">
 		{#if sendError}
-			<p class="mb-1 text-body text-danger">{sendError}</p>
+			<p class="mb-1 px-3 text-body text-danger">{sendError}</p>
 		{/if}
 
 		<Input
-			class="whisper-input h-12"
+			class="whisper-input h-10 rounded-panel px-3"
 			autocapitalize="off"
 			autocorrect="off"
 			placeholder="Send a message"
