@@ -12,7 +12,7 @@
 	class="chat-error rounded-t-panel border border-b-0 border-line bg-tint px-3 py-2 text-detail transition-colors duration-200 has-[+div_input:focus-visible]:border-line-strong"
 >
 	<div class="flex gap-1.5">
-		<IconWarning class="first-line-icon text-warning" />
+		<IconWarning class="first-line-icon text-warning [--icon-size:--spacing(3)]" />
 
 		<p class="text-fg-muted">{message}</p>
 	</div>

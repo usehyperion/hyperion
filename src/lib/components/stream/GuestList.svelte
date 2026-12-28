@@ -88,7 +88,7 @@
 
 		{#if viewers != null}
 			<div class="flex items-center gap-1 text-detail text-live tabular-nums">
-				<IconViewers />
+				<IconViewers class="size-3" />
 				{viewers}
 			</div>
 		{/if}

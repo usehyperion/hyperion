@@ -130,7 +130,7 @@
 					<span class="text-line">&bullet;</span>
 
 					<span class="flex shrink-0 items-center gap-1">
-						<IconViews />
+						<IconViews class="size-3" />
 						{clip.viewCount}
 					</span>
 

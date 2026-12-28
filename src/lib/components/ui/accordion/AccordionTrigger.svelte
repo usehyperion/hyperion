@@ -3,7 +3,7 @@
 	import type { ClassValue } from "svelte/elements";
 	import { AccordionHeader, AccordionTrigger } from "@ui-sdk/svelte/accordion";
 
-	import { IconAdd, IconIndeterminate } from "#lib/icons.ts";
+	import { IconCollapse, IconExpand } from "#lib/icons.ts";
 	import { cn } from "#lib/util/styles.ts";
 
 	interface Props extends ComponentProps<typeof AccordionTrigger> {
@@ -25,12 +25,9 @@
 			{@render content?.(state)}
 
 			{#if state.open}
-				<IconIndeterminate
-					class="ml-auto size-3.5 shrink-0 text-fg-muted"
-					aria-hidden="true"
-				/>
+				<IconCollapse class="ml-auto size-3.5 shrink-0 text-fg-muted" aria-hidden="true" />
 			{:else}
-				<IconAdd class="ml-auto size-3.5 shrink-0 text-fg-muted" aria-hidden="true" />
+				<IconExpand class="ml-auto size-3.5 shrink-0 text-fg-muted" aria-hidden="true" />
 			{/if}
 		{/snippet}
 	</AccordionTrigger>

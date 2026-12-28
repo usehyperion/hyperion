@@ -3,19 +3,21 @@ import type { SVGAttributes } from "svelte/elements";
 
 export type SvgComponent = Component<SVGAttributes<SVGSVGElement>>;
 
+// Each icon has one meaning so that people don't need to read a label. Before reusing an icon under
+// a second name, make sure that both names describe the same idea.
+
 // General actions
 export { default as IconAdd } from "~icons/hugeicons/add-01";
-export { default as IconClear } from "~icons/hugeicons/cancel-01";
+export { default as IconClear } from "~icons/hugeicons/cancel-circle";
 export { default as IconClose } from "~icons/hugeicons/cancel-01";
 export { default as IconCopied } from "~icons/hugeicons/tick-02";
 export { default as IconCopy } from "~icons/hugeicons/copy-01";
 export { default as IconDelete } from "~icons/hugeicons/delete-02";
-export { default as IconHide } from "~icons/hugeicons/cancel-01";
+export { default as IconHide } from "~icons/hugeicons/view-off-slash";
 export { default as IconLoading } from "~icons/hugeicons/loading-03";
 export { default as IconOpenFolder } from "~icons/hugeicons/folder-open";
 export { default as IconPopout } from "~icons/hugeicons/square-arrow-up-right";
 export { default as IconRefresh } from "~icons/hugeicons/refresh";
-export { default as IconRemove } from "~icons/hugeicons/cancel-01";
 export { default as IconReset } from "~icons/hugeicons/reload";
 export { default as IconSearch } from "~icons/hugeicons/search-01";
 
@@ -64,6 +66,7 @@ export { default as IconCategory } from "~icons/hugeicons/game-controller-03";
 export { default as IconChannels } from "~icons/hugeicons/live-streaming-02";
 export { default as IconEphemeral } from "~icons/hugeicons/timer-02";
 export { default as IconGuests } from "~icons/hugeicons/user-multiple";
+export { default as IconLastSeen } from "~icons/hugeicons/time-quarter-pass";
 export { default as IconRecent } from "~icons/hugeicons/time-quarter-pass";
 export { default as IconUptime } from "~icons/hugeicons/clock-01";
 export { default as IconViewers } from "~icons/hugeicons/user-group";
@@ -72,11 +75,11 @@ export { default as IconViewers } from "~icons/hugeicons/user-group";
 export { default as IconBan } from "~icons/hugeicons/auction";
 export { default as IconCancelReply } from "~icons/hugeicons/cancel-circle";
 export { default as IconPin } from "~icons/hugeicons/pin";
-export { default as IconPinDuration } from "~icons/hugeicons/clock-01";
+export { default as IconPinDuration } from "~icons/hugeicons/timer-01";
 export { default as IconRepliedTo } from "~icons/hugeicons/arrow-move-up-right";
 export { default as IconReply } from "~icons/hugeicons/arrow-move-up-left";
 export { default as IconSend } from "~icons/hugeicons/sent";
-export { default as IconTimeout } from "~icons/hugeicons/clock-01";
+export { default as IconTimeout } from "~icons/hugeicons/hourglass";
 export { default as IconUnpin } from "~icons/hugeicons/pin-off";
 export { default as IconViews } from "~icons/hugeicons/view";
 

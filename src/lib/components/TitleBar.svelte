@@ -82,7 +82,7 @@
 				class="channel-search flex h-control-sm w-64 min-w-0 items-center justify-center gap-2 rounded-control border border-line bg-surface-1 px-2 text-detail text-fg-muted transition-[background-color,border-color,scale] hover:border-line-strong hover:bg-surface-3 active:scale-[0.96]"
 				controller={dialogController(dialogs.join)}
 			>
-				<IconSearch class="shrink-0" />
+				<IconSearch class="size-3 shrink-0" />
 				<span class="truncate">Search channels</span>
 			</DialogTrigger>
 

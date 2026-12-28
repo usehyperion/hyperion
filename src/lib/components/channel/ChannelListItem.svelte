@@ -48,11 +48,11 @@
 
 {#snippet indicators()}
 	{#if channel.pinned}
-		<IconPin />
+		<IconPin class="size-3 shrink-0" />
 	{/if}
 
 	{#if channel.ephemeral}
-		<IconEphemeral />
+		<IconEphemeral class="size-3 shrink-0" />
 	{/if}
 {/snippet}
 

@@ -3,7 +3,7 @@
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import Tooltip from "#lib/components/ui/Tooltip.svelte";
-	import { IconLoading, IconUptime } from "#lib/icons.ts";
+	import { IconLastSeen, IconLoading, IconUptime } from "#lib/icons.ts";
 	import { everyMinute, everySecond } from "#lib/util/clock.ts";
 
 	import GuestList from "./GuestList.svelte";
@@ -81,7 +81,7 @@
 						{...props}
 						class="stream-last-seen hidden h-control-sm shrink-0 items-center gap-1 rounded-sm px-2 text-fg-muted @2xs:flex"
 					>
-						<IconUptime class="size-3.5 text-fg-faint" aria-hidden="true" />
+						<IconLastSeen class="size-3.5 text-fg-faint" aria-hidden="true" />
 
 						<span class="sr-only">Last seen</span>
 						{lastSeen}

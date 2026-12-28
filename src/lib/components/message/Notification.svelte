@@ -47,7 +47,7 @@
 			<div
 				class="notification-header flex items-center gap-1.5 bg-surface-2 px-2 py-1.5 text-detail font-medium"
 			>
-				<IconAnnouncement class="-scale-x-100" /> Announcement
+				<IconAnnouncement class="size-3 -scale-x-100" /> Announcement
 			</div>
 
 			<div class="notification-body bg-tint p-2">

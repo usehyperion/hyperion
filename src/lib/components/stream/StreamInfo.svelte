@@ -3,7 +3,13 @@
 
 	import type { Channel } from "#lib/models/channel.svelte.ts";
 	import Popover from "#lib/components/ui/Popover.svelte";
-	import { IconCategory, IconChannels, IconExpand, IconPopout, IconUptime } from "#lib/icons.ts";
+	import {
+		IconCategory,
+		IconChannels,
+		IconExpand,
+		IconLastSeen,
+		IconPopout,
+	} from "#lib/icons.ts";
 	import { everyMinute } from "#lib/util/clock.ts";
 
 	interface Props {
@@ -77,7 +83,7 @@
 						class="stream-thumbnail-placeholder flex aspect-video w-full flex-col items-center justify-center gap-1.5 text-detail text-fg-faint"
 						aria-hidden="true"
 					>
-						<IconChannels class="size-6" />
+						<IconChannels class="size-4" />
 						{stream.live ? "No preview" : "Offline"}
 					</div>
 				{/if}
@@ -96,7 +102,7 @@
 
 				{#if stream.game}
 					<div class="flex items-center gap-1 text-detail text-accent">
-						<IconCategory class="shrink-0" />
+						<IconCategory class="size-3 shrink-0" />
 
 						{#if stream.game.slug}
 							<a
@@ -117,7 +123,7 @@
 
 				{#if !stream.live}
 					<div class="flex items-center gap-1 text-detail text-fg-muted">
-						<IconUptime class="shrink-0 text-fg-faint" aria-hidden="true" />
+						<IconLastSeen class="size-3 shrink-0 text-fg-faint" aria-hidden="true" />
 
 						<span
 							title={stream.lastSeenAt

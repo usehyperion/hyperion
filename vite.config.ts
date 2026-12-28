@@ -36,8 +36,8 @@ export default defineConfig({
 			},
 			iconCustomizer(collection, _icon, props) {
 				if (collection === "hugeicons") {
-					props.width = "1em";
-					props.height = "1em";
+					props.width = "14";
+					props.height = "14";
 				}
 			},
 		}),

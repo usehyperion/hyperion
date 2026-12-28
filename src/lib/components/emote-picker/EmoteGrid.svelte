@@ -42,7 +42,7 @@
 
 	import Avatar from "#lib/components/ui/Avatar.svelte";
 	import { emoteSources } from "#lib/emotes.ts";
-	import { IconAdd, IconIndeterminate } from "#lib/icons.ts";
+	import { IconCollapse, IconExpand } from "#lib/icons.ts";
 
 	interface Props {
 		class?: ClassValue;
@@ -127,12 +127,15 @@
 				<span class="truncate">{row.group.owner.displayName}</span>
 
 				{#if row.open}
-					<IconIndeterminate
+					<IconCollapse
 						class="ml-auto size-3.5 shrink-0 text-fg-muted"
 						aria-hidden="true"
 					/>
 				{:else}
-					<IconAdd class="ml-auto size-3.5 shrink-0 text-fg-muted" aria-hidden="true" />
+					<IconExpand
+						class="ml-auto size-3.5 shrink-0 text-fg-muted"
+						aria-hidden="true"
+					/>
 				{/if}
 			</button>
 		{:else if row.type === "set"}

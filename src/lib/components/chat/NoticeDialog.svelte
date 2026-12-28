@@ -15,7 +15,7 @@
 	import FieldSet from "#lib/components/ui/FieldSet.svelte";
 	import Input from "#lib/components/ui/Input.svelte";
 	import Select from "#lib/components/ui/Select.svelte";
-	import { IconAdd, IconRemove } from "#lib/icons.ts";
+	import { IconAdd, IconDelete } from "#lib/icons.ts";
 	import { closeDialog } from "#lib/shell/dialog.ts";
 
 	const MIN_OPTIONS = 2;
@@ -149,7 +149,7 @@
 						aria-label="Remove {noun}"
 						onclick={() => options.splice(index, 1)}
 					>
-						<IconRemove />
+						<IconDelete />
 					</Button>
 				{/if}
 			</div>

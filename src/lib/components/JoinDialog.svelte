@@ -9,10 +9,10 @@
 	import {
 		IconChannels,
 		IconClose,
+		IconDelete,
 		IconJoin,
 		IconLoading,
 		IconRecent,
-		IconRemove,
 	} from "#lib/icons.ts";
 	import { log } from "#lib/log.ts";
 	import { closeDialog, dialogs } from "#lib/shell/dialog.ts";
@@ -323,14 +323,14 @@
 								aria-label="Remove from recent searches"
 								onclick={(event) => removeRecent(event, item.id)}
 							>
-								<IconRemove />
+								<IconDelete />
 							</Button>
 						{/if}
 					</div>
 				{/each}
 			{:else if searching}
 				<p class="flex items-center gap-2 px-2 py-8 text-detail text-fg-muted">
-					<IconLoading class="animate-spin" />
+					<IconLoading class="size-3 animate-spin" />
 					Searching&hellip;
 				</p>
 			{:else if isSearch}
