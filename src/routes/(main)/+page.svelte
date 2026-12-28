@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createHotkey, createHotkeys } from "@tanstack/svelte-hotkeys";
 	import { DialogTrigger } from "@ui-sdk/svelte/dialog";
+	import { tick } from "svelte";
 
 	import type { SplitDirection } from "#lib/splits/types.ts";
 	import { app } from "#lib/app.svelte.ts";
@@ -20,11 +21,13 @@
 		} else if (pane) {
 			app.splits.closePane(pane.id);
 		}
+
+		void focusInput();
 	});
 
 	createHotkeys([
-		{ hotkey: "Mod+Tab", callback: () => app.splits.cycle(1) },
-		{ hotkey: "Mod+Shift+Tab", callback: () => app.splits.cycle(-1) },
+		{ hotkey: "Control+Tab", callback: () => cycle(1) },
+		{ hotkey: "Control+Shift+Tab", callback: () => cycle(-1) },
 	]);
 
 	createHotkeys([
@@ -34,10 +37,20 @@
 		{ hotkey: "Mod+Alt+ArrowRight", callback: () => navigate("right") },
 	]);
 
+	function cycle(offset: number) {
+		app.splits.cycle(offset);
+		void focusInput();
+	}
+
 	function navigate(direction: SplitDirection) {
 		if (app.splits.navigate(direction)) {
-			app.focused?.chat.input?.focus();
+			void focusInput();
 		}
+	}
+
+	async function focusInput() {
+		await tick();
+		app.focused?.chat.input?.focus();
 	}
 </script>
 
