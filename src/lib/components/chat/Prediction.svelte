@@ -107,7 +107,7 @@
 		</div>
 	</div>
 
-	<p class="prediction-title mb-1.5 font-medium">{prediction.title}</p>
+	<p class={["prediction-title font-medium", expanded && "mb-1.5"]}>{prediction.title}</p>
 
 	{#if expanded}
 		<ul class="flex flex-col gap-1.5">

@@ -48,7 +48,7 @@
 		</div>
 	</div>
 
-	<p class="poll-title mb-1.5 font-medium">{poll.title}</p>
+	<p class={["poll-title font-medium", expanded && "mb-1.5"]}>{poll.title}</p>
 
 	{#if expanded}
 		<ul class="flex flex-col gap-1.5">
