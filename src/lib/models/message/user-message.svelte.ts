@@ -1,3 +1,4 @@
+import type { MessageHighlight } from "#lib/chat/highlights.ts";
 import type { Channel } from "#lib/models/channel.svelte.ts";
 import type { Viewer } from "#lib/models/viewer.svelte.ts";
 import type {
@@ -12,6 +13,7 @@ import type {
 } from "#lib/twitch/irc.ts";
 import type { AutoModFragment, ChannelPointReward } from "#lib/twitch/pubsub.ts";
 import { app } from "#lib/app.svelte.ts";
+import { highlightOf, matchesKeyword } from "#lib/chat/highlights.ts";
 import {
 	allowHeldMessageMutation,
 	deleteMessageMutation,
@@ -21,6 +23,7 @@ import { log } from "#lib/log.ts";
 import { Badge } from "#lib/models/badge.ts";
 import { User } from "#lib/models/user.svelte.ts";
 import { badgeProviders } from "#lib/plugins/registry.ts";
+import { settings } from "#lib/settings.ts";
 
 import type { MessageFragment } from "./fragment";
 import type { MessageInit } from "./message.svelte";
@@ -222,6 +225,11 @@ export class UserMessage extends Message {
 	public readonly reply: Reply | null;
 
 	/**
+	 * The viewer or keyword highlight the message matches, if highlights are enabled.
+	 */
+	public readonly highlight = $derived.by(() => this.#matchHighlight());
+
+	/**
 	 * The source channel for the message if it was sent in a shared chat. By default, this is the
 	 * same value as {@linkcode channel}.
 	 */
@@ -326,6 +334,29 @@ export class UserMessage extends Message {
 	 */
 	public async deny() {
 		await this.#updateHeldMessage(false);
+	}
+
+	#matchHighlight(): MessageHighlight | null {
+		if (!settings.state["highlights.enabled"]) {
+			return null;
+		}
+
+		const viewers = settings.state["highlights.viewers"];
+		const type = highlightOf(this.text, this.viewer, app.user?.username, viewers);
+
+		if (type) {
+			return { type, config: viewers[type] };
+		}
+
+		if (this.author.id === app.user?.id) {
+			return null;
+		}
+
+		const keyword = settings.state["highlights.keywords"].find(
+			(config) => config.enabled && matchesKeyword(this.text, config),
+		);
+
+		return keyword ? { type: "custom", config: keyword } : null;
 	}
 
 	#populateBadges() {

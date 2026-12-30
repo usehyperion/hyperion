@@ -18,13 +18,9 @@
 		class?: string;
 		data: T[];
 		showJumpButton?: boolean;
-
-		/**
-		 * Whether older items should be loaded with {@linkcode onloadmore} when scrolled near the
-		 * top.
-		 */
 		lazy?: boolean;
 		getKey: (item: T, index: number) => string | number;
+		getMarkerColor?: (item: T) => string | null;
 		onloadmore?: () => Promise<unknown>;
 
 		/**
@@ -32,6 +28,16 @@
 		 */
 		onpause?: (paused: boolean) => void;
 		children: Snippet<[item: T, index: number]>;
+	}
+
+	interface MarkedItem {
+		index: number;
+		color: string;
+	}
+
+	interface Marker {
+		color: string;
+		top: number;
 	}
 
 	// Arbitrary; corresponds to how much of the bottom of the list needs to be
@@ -47,17 +53,24 @@
 		showJumpButton = true,
 		lazy = false,
 		getKey,
+		getMarkerColor,
 		onloadmore,
 		onpause,
 		children,
 	}: Props = $props();
 
 	let list: Virtualizer<T> | undefined;
-	let scrollingPaused = $state(false);
-	let lastSeen = $state.raw<T>();
-	let countSnapshot = $state(0);
-
 	let loading = false;
+
+	// Virtua caches item sizes by index, so it has to be told when items were added or removed at
+	// the start rather than at the end. Only while scrolled up, where it keeps the items being
+	// read in place; at the bottom, its scroll adjustment would read as scrolling away and pause.
+	let first: T | undefined;
+
+	let scrollingPaused = $state(false);
+	let countSnapshot = $state(0);
+	let lastSeen = $state.raw<T>();
+	let markers = $state.raw<Marker[]>([]);
 
 	const newCount = $derived.by(() => {
 		if (!scrollingPaused) {
@@ -74,11 +87,6 @@
 
 	const hasNew = $derived(newCount > 0);
 
-	// Virtua caches item sizes by index, so it has to be told when items were added or removed at
-	// the start rather than at the end. Only while scrolled up, where it keeps the items being
-	// read in place; at the bottom, its scroll adjustment would read as scrolling away and pause.
-	let first: T | undefined;
-
 	const shift = $derived.by(() => {
 		void data.length;
 
@@ -86,6 +94,30 @@
 		first = data[0];
 
 		return shifted && scrollingPaused;
+	});
+
+	const marked = $derived.by(() => {
+		const items: MarkedItem[] = [];
+
+		if (!getMarkerColor || settings.state["chat.hideScrollbar"]) {
+			return items;
+		}
+
+		for (const [index, item] of data.entries()) {
+			const color = getMarkerColor(item);
+
+			if (color) {
+				items.push({ index, color });
+			}
+		}
+
+		return items;
+	});
+
+	// Offsets of new items can only be read once the list's effects have taken them in, which
+	// happens before this runs.
+	$effect(() => {
+		placeMarkers(marked);
 	});
 
 	$effect(() => {
@@ -117,6 +149,22 @@
 	export function scrollToIndex(index: number) {
 		setPaused(true);
 		list?.scrollToIndex(index, { align: "center" });
+	}
+
+	function placeMarkers(items: MarkedItem[]) {
+		const handle = list;
+		const scrollSize = handle?.getScrollSize() ?? 0;
+
+		// Everything is in view when nothing overflows, so there's nothing to point out.
+		if (!handle || !items.length || scrollSize <= handle.getViewportSize()) {
+			markers = [];
+			return;
+		}
+
+		markers = items.map(({ index, color }) => ({
+			color,
+			top: handle.getItemOffset(index) / scrollSize,
+		}));
 	}
 
 	function scrollToEnd() {
@@ -194,6 +242,7 @@
 				onscroll={handleScroll}
 				onresize={() => {
 					// Covers both the viewport and the items resizing
+					placeMarkers(marked);
 					if (!scrollingPaused) scrollToEnd();
 				}}
 				bind:this={list}
@@ -201,6 +250,19 @@
 		</ScrollAreaViewport>
 
 		{#if !settings.state["chat.hideScrollbar"]}
+			<div
+				class="pointer-events-none absolute inset-y-0.5 right-0.5 w-1.5"
+				aria-hidden="true"
+			>
+				{#each markers as marker}
+					<div
+						class="gutter-marker absolute inset-x-0 h-0.5"
+						style:top="{marker.top * 100}%"
+						style:background-color={marker.color}
+					></div>
+				{/each}
+			</div>
+
 			<ScrollAreaScrollbar
 				class="w-2.5 p-0.5 opacity-0 transition-opacity duration-150 data-visible:opacity-50"
 				orientation="vertical"

@@ -37,6 +37,26 @@
 			}
 		});
 	});
+
+	function markerColor(message: Message) {
+		if (!message.isUser()) {
+			return null;
+		}
+
+		if (message.event) {
+			return message.source.user.color;
+		}
+
+		if (message.autoMod || message.redemption) {
+			return null;
+		}
+
+		if (message.highlighted) {
+			return message.source.user.color;
+		}
+
+		return message.highlight?.config.color ?? null;
+	}
 </script>
 
 <svelte:window
@@ -54,6 +74,7 @@
 	class="chat text-body"
 	data={chat.messages}
 	getKey={(message) => message.id}
+	getMarkerColor={markerColor}
 	onpause={(paused) => (chat.paused = paused)}
 	bind:this={scroller}
 >
